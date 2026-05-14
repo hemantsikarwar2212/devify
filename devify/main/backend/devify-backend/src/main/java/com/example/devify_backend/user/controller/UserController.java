@@ -1,0 +1,34 @@
+package com.example.devify_backend.user.controller;
+
+import com.example.devify_backend.user.dto.CreateUserRequest;
+import com.example.devify_backend.user.entity.User;
+import com.example.devify_backend.user.service.UserService;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.security.core.Authentication;
+
+@RestController
+@RequestMapping("/users")
+public class UserController {
+
+  private final UserService userService;
+
+  public UserController(UserService userService) {
+    this.userService = userService;
+  }
+
+  @PostMapping
+  public User createUser(@RequestBody CreateUserRequest request) {
+    return userService.createUser(request);
+  }
+
+  @GetMapping("/profile")
+  public String profile() {
+    return "Protected Profile API";
+  }
+  
+  @GetMapping("/me")
+  public String currentUser(Authentication authentication) {
+
+    return authentication.getName();
+  }
+}
