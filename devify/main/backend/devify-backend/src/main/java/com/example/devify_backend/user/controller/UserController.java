@@ -4,7 +4,9 @@ import com.example.devify_backend.user.dto.CreateUserRequest;
 import com.example.devify_backend.user.entity.User;
 import com.example.devify_backend.user.service.UserService;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
+
 
 @RestController
 @RequestMapping("/users")
@@ -31,4 +33,11 @@ public class UserController {
 
     return authentication.getName();
   }
+
+
+  @PreAuthorize("hasRole('ADMIN')")
+@GetMapping("/admin")
+public String adminOnly() {
+    return "Welcome Admin";
+}
 }
