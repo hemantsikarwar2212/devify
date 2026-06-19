@@ -1,0 +1,38 @@
+package com.example.devify_backend.session.entity;
+
+import lombok.Getter;
+import lombok.Setter;
+import lombok.AllArgsConstructor;
+import lombok.NoArgsConstructor;
+import java.time.LocalDateTime;
+import com.example.devify_backend.user.entity.User;
+import jakarta.persistence.*;
+
+
+@Getter
+@Setter
+@AllArgsConstructor
+@NoArgsConstructor
+@Entity
+@Table(name = "sessions")
+public class Session {
+
+
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @ManyToOne
+    @JoinColumn(name = "user_id", nullable = false)
+    private User user;
+
+    @Column(unique = true, nullable = false)
+    private String refreshToken;
+
+    private LocalDateTime createdAt;
+
+    private LocalDateTime expiresAt;
+
+    private boolean revoked;
+}

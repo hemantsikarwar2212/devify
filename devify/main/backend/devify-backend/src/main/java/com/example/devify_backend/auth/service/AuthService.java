@@ -8,19 +8,29 @@ import com.example.devify_backend.user.repository.UserRepository;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+
+//for session management
+import com.example.devify_backend.session.service.SessionService;
+import com.example.devify_backend.session.entity.Session;
+import com.example.devify_backend.auth.dto.LoginResponse;
+
 @Service
 public class AuthService {
 
   private final UserRepository userRepository;
   private final PasswordEncoder passwordEncoder;
   private final JwtService jwtService;
+  private final SessionService sessionService;
 
-  public AuthService(UserRepository userRepository,
-      PasswordEncoder passwordEncoder, JwtService jwtService) {
-    this.userRepository = userRepository;
-    this.passwordEncoder = passwordEncoder;
-    this.jwtService = jwtService;
-  }
+public AuthService(UserRepository userRepository,
+    PasswordEncoder passwordEncoder,
+    JwtService jwtService,
+    SessionService sessionService){
+      this.userRepository = userRepository;
+      this.passwordEncoder = passwordEncoder;
+      this.jwtService = jwtService;
+      this.sessionService = sessionService;
+    }
 
   public String login(LoginRequest request) {
 
