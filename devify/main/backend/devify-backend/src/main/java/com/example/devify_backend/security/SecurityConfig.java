@@ -34,7 +34,9 @@ public class SecurityConfig {
             .requestMatchers(
                 "/health",
                 "/users",
-                "/auth/login")
+                "/auth/login",
+                "/auth/refresh",
+                "/auth/logout")
             .permitAll()
             .anyRequest().authenticated())
         .addFilterBefore(

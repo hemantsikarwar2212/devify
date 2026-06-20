@@ -16,8 +16,9 @@ public class SessionService {
   public SessionService(SessionRepository sessionRepository) {
     this.sessionRepository = sessionRepository;
   }
-
+// create a new session for a user
   public Session createSession(User user) {
+
 
     Session session = new Session();
 
@@ -33,4 +34,34 @@ public class SessionService {
 
     return sessionRepository.save(session);
   }
+
+
+// validate a session, check if the session is revoked or expired.
+  public Session validateSession(String refreshToken) {
+
+    Session session = sessionRepository
+        .findByRefreshToken(refreshToken)
+        .orElseThrow(() -> new RuntimeException("Session not found"));
+
+    if (session.isRevoked()) {
+      throw new RuntimeException("Session revoked");
+    }
+
+    if (session.getExpiresAt().isBefore(LocalDateTime.now())) {
+      throw new RuntimeException("Session expired");
+    }
+
+    return session;
+  }
+
+// revoke a session
+public void revokeSession(String refreshToken) {
+
+  Session session = validateSession(refreshToken);
+
+  session.setRevoked(true);
+
+  sessionRepository.save(session);
+}
+
 }

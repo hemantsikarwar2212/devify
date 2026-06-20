@@ -1,23 +1,54 @@
 package com.example.devify_backend.auth.controller;
-
+// for rest controller
 import org.springframework.web.bind.annotation.*;
 import com.example.devify_backend.auth.dto.LoginRequest;
 import com.example.devify_backend.auth.service.AuthService;
-
+// for login response
 import com.example.devify_backend.auth.dto.LoginResponse;
+
+// for refresh token
+import com.example.devify_backend.auth.dto.RefreshRequest;
+import com.example.devify_backend.auth.dto.RefreshResponse;
+
+
+// for logout request
+import com.example.devify_backend.auth.dto.LogoutRequest;
+import com.example.devify_backend.auth.dto.LogoutResponse;
 
 @RestController
 @RequestMapping("/auth")
 class AuthController{
   private final AuthService authService;
 
+
+  // constructor for dependency injection
   public AuthController(AuthService authService) {
     this.authService = authService;
   }
 
+
+  // login a user and return a login response
   @PostMapping("/login")
   public LoginResponse login(@RequestBody LoginRequest request) {
     return authService.login(request);
   }
 
+
+
+  // refresh a token and return a refresh response
+  @PostMapping("/refresh")
+  public RefreshResponse refresh( 
+      @RequestBody RefreshRequest request) {
+
+    return authService.refresh(request);
+  }
+
+
+
+  // logout a user and return a logout response
+
+  @PostMapping("/logout")
+  public LogoutResponse logout(@RequestBody LogoutRequest request) {
+    return authService.logout(request);
+  }
 }
