@@ -9,6 +9,9 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 
+import com.example.devify_backend.auth.dto.LoginResponse;
+import com.example.devify_backend.session.entity.Session;
+
 //for session management
 import com.example.devify_backend.session.service.SessionService;
 import com.example.devify_backend.session.entity.Session;
@@ -32,16 +35,22 @@ public AuthService(UserRepository userRepository,
       this.sessionService = sessionService;
     }
 
-  public String login(LoginRequest request) {
+  public LoginResponse login(LoginRequest request) {
 
     User user = userRepository.findByEmail(request.email)
         .orElseThrow(() ->  new InvalidCredentialsException("User not found"));
 
     boolean passwordMatches = passwordEncoder.matches(request.password, user.getPassword());
-
     if (!passwordMatches) {
       throw new InvalidCredentialsException("Invalid password");
     }
-    return jwtService.generateToken(user.getEmail());
+
+    String accessToken = jwtService.generateToken(user.getEmail());
+
+    Session session = sessionService.createSession(user);
+
+    String refreshToken = session.getRefreshToken();
+
+    return new LoginResponse(accessToken, refreshToken);
   }
 }

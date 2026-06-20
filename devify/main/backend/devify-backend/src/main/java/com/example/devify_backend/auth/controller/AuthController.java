@@ -4,6 +4,8 @@ import org.springframework.web.bind.annotation.*;
 import com.example.devify_backend.auth.dto.LoginRequest;
 import com.example.devify_backend.auth.service.AuthService;
 
+import com.example.devify_backend.auth.dto.LoginResponse;
+
 @RestController
 @RequestMapping("/auth")
 class AuthController{
@@ -14,7 +16,7 @@ class AuthController{
   }
 
   @PostMapping("/login")
-  public String login(@RequestBody LoginRequest request) {
+  public LoginResponse login(@RequestBody LoginRequest request) {
     return authService.login(request);
   }
 
