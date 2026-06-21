@@ -5,8 +5,15 @@ import com.example.devify_backend.session.repository.SessionRepository;
 import com.example.devify_backend.user.entity.User;
 import org.springframework.stereotype.Service;
 
+
 import java.time.LocalDateTime;
 import java.util.UUID;
+
+
+// imports for sessionException handling -------
+import com.example.devify_backend.exception.SessionExpiredException;
+import com.example.devify_backend.exception.SessionNotFoundException;
+import com.example.devify_backend.exception.SessionRevokedException;
 
 @Service
 public class SessionService {
@@ -41,14 +48,17 @@ public class SessionService {
 
     Session session = sessionRepository
         .findByRefreshToken(refreshToken)
-        .orElseThrow(() -> new RuntimeException("Session not found"));
+        .orElseThrow(() -> new SessionNotFoundException(
+            "Session not found"));
 
     if (session.isRevoked()) {
-      throw new RuntimeException("Session revoked");
+      throw new SessionRevokedException(
+          "Session revoked");
     }
 
     if (session.getExpiresAt().isBefore(LocalDateTime.now())) {
-      throw new RuntimeException("Session expired");
+      throw new SessionExpiredException(
+          "Session expired");
     }
 
     return session;
