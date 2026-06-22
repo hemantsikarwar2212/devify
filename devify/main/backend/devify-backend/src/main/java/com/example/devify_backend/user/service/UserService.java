@@ -8,6 +8,8 @@ import com.example.devify_backend.user.repository.UserRepository;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import com.example.devify_backend.exception.UserAlreadyExistsException;
+
 @Service
 public class UserService {
 
@@ -21,6 +23,11 @@ public UserService(UserRepository userRepository,
 }
   public User createUser(CreateUserRequest request) {
 
+
+    if (userRepository.findByEmail(request.email).isPresent()) {
+      throw new UserAlreadyExistsException(
+          "Email already registered");
+    }
     User user = new User();
 
     user.setName(request.name);

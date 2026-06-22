@@ -8,6 +8,8 @@ import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
 import java.util.UUID;
+import java.util.List;
+
 
 
 // imports for sessionException handling -------
@@ -74,4 +76,19 @@ public void revokeSession(String refreshToken) {
   sessionRepository.save(session);
 }
 
+
+
+
+
+
+// revoke all sessions for a user
+public void revokeAllSessions(
+        User user)
+{
+  List<Session> sessions = sessionRepository.findByUser(user);
+  for (Session session : sessions) {
+    session.setRevoked(true);
+  }
+  sessionRepository.saveAll(sessions);
+}
 }

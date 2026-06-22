@@ -5,26 +5,26 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
+import java.time.LocalDateTime;
+
 @RestControllerAdvice
 public class GlobalExceptionHandler {
   
-  // handle invalid credentials exception
+  // API Error for Invalid Credentials Exception
   @ExceptionHandler(InvalidCredentialsException.class)
-  public ResponseEntity<String> handleInvalidCredentials(
+  public ResponseEntity<ApiError> handleInvalidCredentials(
       InvalidCredentialsException ex) {
 
-    return new ResponseEntity<>(
-        ex.getMessage(),
-        HttpStatus.UNAUTHORIZED);
+   return buildErrorResponse(ex.getMessage(), HttpStatus.UNAUTHORIZED);
   }
 
 
 // handle session expired exception
   @ExceptionHandler(SessionExpiredException.class)
-  public ResponseEntity<String> handleSessionExpired(
+  public ResponseEntity<ApiError> handleSessionExpired(
       SessionExpiredException ex) {
 
-    return new ResponseEntity<>(
+    return buildErrorResponse(
         ex.getMessage(),
         HttpStatus.UNAUTHORIZED);
   }
@@ -32,10 +32,10 @@ public class GlobalExceptionHandler {
 
   // handle session revoked exception
   @ExceptionHandler(SessionRevokedException.class)
-  public ResponseEntity<String> handleSessionRevoked(
+  public ResponseEntity<ApiError> handleSessionRevoked(
       SessionRevokedException ex) {
 
-    return new ResponseEntity<>(
+    return buildErrorResponse(
         ex.getMessage(),
         HttpStatus.UNAUTHORIZED);
   }
@@ -43,13 +43,53 @@ public class GlobalExceptionHandler {
 
   // handle session not found exception
   @ExceptionHandler(SessionNotFoundException.class)
-  public ResponseEntity<String> handleSessionNotFound(
+  public ResponseEntity<ApiError> handleSessionNotFound(
       SessionNotFoundException ex) {
 
-    return new ResponseEntity<>(
+    return buildErrorResponse(
         ex.getMessage(),
         HttpStatus.UNAUTHORIZED);
   }
 
 
+
+// handle generic exception :: for unexpected errors like database errors, etc.
+  @ExceptionHandler(Exception.class)
+  public ResponseEntity<ApiError> handleGenericException(
+      Exception ex) {
+
+    return buildErrorResponse(
+        "Something went wrong",
+        HttpStatus.INTERNAL_SERVER_ERROR);
+  }
+
+
+  // handle user already exists exception
+@ExceptionHandler(UserAlreadyExistsException.class)
+public ResponseEntity<ApiError> handleUserAlreadyExists(
+    UserAlreadyExistsException ex) {
+
+    return buildErrorResponse(
+        ex.getMessage(),
+        HttpStatus.CONFLICT);
+  }
+
+
+
+
+// build error response for all exceptions
+
+  private ResponseEntity<ApiError> buildErrorResponse(
+      String message,
+      HttpStatus status) {
+
+    ApiError error = new ApiError(
+        message,
+        status.value(),
+        LocalDateTime.now().toString());
+
+    return new ResponseEntity<>(
+        error,
+        status);
+  }
 }
