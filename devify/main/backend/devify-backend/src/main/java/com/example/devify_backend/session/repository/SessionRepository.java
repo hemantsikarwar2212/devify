@@ -13,6 +13,6 @@ public interface SessionRepository
 
       Optional<Session> findByRefreshToken(String refreshToken);
       
-      Optional<Session> findById(Long id);
-      List<Session> findByUser(User user);
+  
+      List<Session> findAllByUser(User user);
 }

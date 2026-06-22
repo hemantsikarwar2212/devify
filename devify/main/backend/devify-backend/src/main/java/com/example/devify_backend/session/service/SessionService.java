@@ -5,10 +5,12 @@ import com.example.devify_backend.session.repository.SessionRepository;
 import com.example.devify_backend.user.entity.User;
 import org.springframework.stereotype.Service;
 
+import java.util.*;
 
 import java.time.LocalDateTime;
 import java.util.UUID;
 import java.util.List;
+import com.example.devify_backend.session.dto.SessionResponse;
 
 
 
@@ -77,6 +79,22 @@ public void revokeSession(String refreshToken) {
 }
 
 
+// get all sessions for a user
+public List<SessionResponse> getUserSessions(
+    User user) {
+
+  List<Session> sessions = sessionRepository.findAllByUser(user);
+
+  List<SessionResponse> responses = new ArrayList<>();
+
+  for (Session session : sessions) {
+
+    responses.add(
+        toSessionResponse(session));
+  }
+
+  return responses;
+}
 
 
 
@@ -85,10 +103,21 @@ public void revokeSession(String refreshToken) {
 public void revokeAllSessions(
         User user)
 {
-  List<Session> sessions = sessionRepository.findByUser(user);
+  List<Session> sessions = sessionRepository.findAllByUser(user);
   for (Session session : sessions) {
     session.setRevoked(true);
   }
   sessionRepository.saveAll(sessions);
+}
+
+// convert session to session response
+private SessionResponse toSessionResponse(
+    Session session) {
+
+  return new SessionResponse(
+      session.getId(),
+      session.getCreatedAt().toString(),
+      session.getExpiresAt().toString(),
+      session.isRevoked());
 }
 }
