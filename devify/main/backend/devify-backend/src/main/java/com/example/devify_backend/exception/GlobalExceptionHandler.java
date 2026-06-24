@@ -75,10 +75,13 @@ public ResponseEntity<ApiError> handleUserAlreadyExists(
   }
 
 
+  @ExceptionHandler(SessionAccessDeniedException.class)
+  public ResponseEntity<ApiError> SessionAccessDeniedException(SessionAccessDeniedException ex){
+    return buildErrorResponse(ex.getMessage(),HttpStatus.FORBIDDEN);
+  }
 
 
 // build error response for all exceptions
-
   private ResponseEntity<ApiError> buildErrorResponse(
       String message,
       HttpStatus status) {

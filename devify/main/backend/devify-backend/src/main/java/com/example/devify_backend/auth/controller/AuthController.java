@@ -15,6 +15,13 @@ import com.example.devify_backend.auth.dto.RefreshResponse;
 import com.example.devify_backend.auth.dto.LogoutRequest;
 import com.example.devify_backend.auth.dto.LogoutResponse;
 
+//imports for sessions
+import java.util.List;
+import org.springframework.security.core.Authentication;
+import com.example.devify_backend.session.dto.SessionResponse;
+
+import com.example.devify_backend.auth.dto.LogoutDeviceRequest;
+
 @RestController
 @RequestMapping("/auth")
 class AuthController{
@@ -50,5 +57,24 @@ class AuthController{
   @PostMapping("/logout")
   public LogoutResponse logout(@RequestBody LogoutRequest request) {
     return authService.logout(request);
+  }
+
+
+  @GetMapping("/sessions")
+  public List<SessionResponse> getMySessions(Authentication authentication){
+    return authService.getMySessions(authentication.getName());
+  }
+
+
+  @PostMapping("/logout-device")
+  public LogoutResponse logoutSession(@RequestBody LogoutDeviceRequest request,
+    Authentication authentication){
+    return authService.logoutDevice(request.getSessionId(), authentication.getName());
+  }
+
+
+  @PostMapping("/logout-All")
+  public LogoutResponse logoutAll(Authentication authentication){
+    return authService.logoutAllDevices(authentication.getName());
   }
 }

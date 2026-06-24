@@ -3,6 +3,7 @@ package com.example.devify_backend.auth.service;
 
 import com.example.devify_backend.auth.dto.LoginRequest;
 import com.example.devify_backend.exception.InvalidCredentialsException;
+import com.example.devify_backend.exception.SessionAccessDeniedException;
 import com.example.devify_backend.security.JwtService;
 import com.example.devify_backend.user.entity.User;
 import com.example.devify_backend.user.repository.UserRepository;
@@ -16,6 +17,7 @@ import com.example.devify_backend.auth.dto.RefreshResponse;
 // for logout request
 import com.example.devify_backend.auth.dto.LogoutRequest;
 import com.example.devify_backend.auth.dto.LogoutResponse;
+// import com.example.devify_backend.auth.dto.LogoutDeviceRequest;
 
 
 // for login response
@@ -24,6 +26,11 @@ import com.example.devify_backend.session.entity.Session;
 
 //for session management
 import com.example.devify_backend.session.service.SessionService;
+
+import java.util.List;
+import com.example.devify_backend.session.dto.SessionResponse;
+
+
 
 
 @Service
@@ -83,6 +90,68 @@ public AuthService(UserRepository userRepository,
 public LogoutResponse logout(LogoutRequest request) {
   sessionService.revokeSession(request.getRefreshToken());
   return new LogoutResponse("Logged out successfully");
+}
+
+
+
+// get all sessions for current user
+public List<SessionResponse> getMySessions(
+    String email) {
+
+  User user = userRepository
+      .findByEmail(email)
+      .orElseThrow(() -> new InvalidCredentialsException(
+          "User not found"));
+
+  return sessionService.getUserSessions(user);
+}
+
+
+// logout Device logic using session ID;
+public LogoutResponse logoutDevice(
+    Long sessionId,
+    String email) {
+
+  User currentUser = userRepository
+      .findByEmail(email)
+      .orElseThrow(() -> new InvalidCredentialsException(
+          "User not found"));
+
+  Session session = sessionService.findSessionById(
+      sessionId);
+
+  if (!session.getUser().getId()
+      .equals(currentUser.getId())) {
+
+    throw new SessionAccessDeniedException(
+        "You cannot access this session");
+  }
+
+  if (session.isRevoked()) {
+    return new LogoutResponse(
+        "Session already logged out");
+  }
+
+  sessionService.revokeSessionById(
+      sessionId);
+
+  return new LogoutResponse(
+      "Session logged out successfully");
+}
+
+//logout all device functionality ::::::
+public LogoutResponse logoutAllDevices(
+    String email) {
+
+  User user = userRepository
+      .findByEmail(email)
+      .orElseThrow(() -> new InvalidCredentialsException(
+          "User not found"));
+
+  sessionService.revokeAllSessions(user);
+
+  return new LogoutResponse(
+      "Logged out from all devices");
 }
 
 }

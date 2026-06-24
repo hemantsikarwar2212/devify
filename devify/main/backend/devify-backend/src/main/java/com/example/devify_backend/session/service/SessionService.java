@@ -9,7 +9,7 @@ import java.util.*;
 
 import java.time.LocalDateTime;
 import java.util.UUID;
-import java.util.List;
+
 import com.example.devify_backend.session.dto.SessionResponse;
 
 
@@ -119,5 +119,31 @@ private SessionResponse toSessionResponse(
       session.getCreatedAt().toString(),
       session.getExpiresAt().toString(),
       session.isRevoked());
+}
+
+
+
+
+public Session findSessionById(
+    Long sessionId) {
+
+  return sessionRepository
+      .findById(sessionId)
+      .orElseThrow(() -> new SessionNotFoundException(
+          "Session not found"));
+}
+
+
+
+// Method to revoke a session using ID ---; 
+public void revokeSessionById(
+    Long sessionId) {
+
+  Session session = findSessionById(
+      sessionId);
+
+  session.setRevoked(true);
+
+  sessionRepository.save(session);
 }
 }
