@@ -1,0 +1,156 @@
+package com.example.devify_backend.auth.service;
+
+import com.example.devify_backend.auth.dto.LoginRequest;
+import com.example.devify_backend.exception.InvalidCredentialsException;
+import com.example.devify_backend.exception.SessionAccessDeniedException;
+import com.example.devify_backend.security.JwtService;
+import com.example.devify_backend.user.entity.User;
+import com.example.devify_backend.user.repository.UserRepository;
+
+import jakarta.transaction.Transactional;
+
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+
+// for refresh token
+import com.example.devify_backend.auth.dto.RefreshRequest;
+import com.example.devify_backend.auth.dto.RefreshResponse;
+
+// for logout request
+import com.example.devify_backend.auth.dto.LogoutRequest;
+import com.example.devify_backend.auth.dto.LogoutResponse;
+// import com.example.devify_backend.auth.dto.LogoutDeviceRequest;
+
+// for login response
+import com.example.devify_backend.auth.dto.LoginResponse;
+import com.example.devify_backend.session.entity.Session;
+
+//for session management
+import com.example.devify_backend.session.service.SessionService;
+
+import java.util.List;
+import com.example.devify_backend.session.dto.SessionResponse;
+
+@Service
+public class AuthService {
+
+  private final UserRepository userRepository;
+  private final PasswordEncoder passwordEncoder;
+  private final JwtService jwtService;
+  private final SessionService sessionService;
+
+  // constructor for dependency injection
+  public AuthService(UserRepository userRepository,
+      PasswordEncoder passwordEncoder,
+      JwtService jwtService,
+      SessionService sessionService) {
+    this.userRepository = userRepository;
+    this.passwordEncoder = passwordEncoder;
+    this.jwtService = jwtService;
+    this.sessionService = sessionService;
+  }
+
+  // login a user and return a login response
+  public LoginResponse login(LoginRequest request) {
+
+    User user = userRepository.findByEmail(request.email)
+        .orElseThrow(() -> new InvalidCredentialsException("User not found"));
+
+    boolean passwordMatches = passwordEncoder.matches(request.password, user.getPassword());
+    if (!passwordMatches) {
+      throw new InvalidCredentialsException("Invalid password");
+    }
+
+    String accessToken = jwtService.generateToken(user.getEmail());
+
+    Session session = sessionService.createSession(user);
+
+    String refreshToken = session.getRefreshToken();
+
+    return new LoginResponse(accessToken, refreshToken);
+  }
+
+  // refresh a token and return a refresh response
+  @Transactional
+  public RefreshResponse refresh(RefreshRequest request) {
+
+    Session session = sessionService.validateSession(
+        request.getRefreshToken());
+
+    String accessToken = jwtService.generateToken(
+        session.getUser().getEmail());
+
+    Session newSession = sessionService.createSession(
+        session.getUser());
+
+    sessionService.revokeSession(request.getRefreshToken());
+
+    return new RefreshResponse(accessToken, newSession.getRefreshToken());
+  }
+
+  // logout a user and return a logout response
+  public LogoutResponse logout(LogoutRequest request) {
+    sessionService.revokeSession(request.getRefreshToken());
+    return new LogoutResponse("Logged out successfully");
+  }
+
+  // get all sessions for current user
+  public List<SessionResponse> getMySessions(
+      String email) {
+
+    User user = userRepository
+        .findByEmail(email)
+        .orElseThrow(() -> new InvalidCredentialsException(
+            "User not found"));
+
+    return sessionService.getUserSessions(user);
+  }
+
+  // logout Device logic using session ID;
+  public LogoutResponse logoutDevice(
+      Long sessionId,
+      String email) {
+
+    User currentUser = userRepository
+        .findByEmail(email)
+        .orElseThrow(() -> new InvalidCredentialsException(
+            "User not found"));
+
+    Session session = sessionService.findSessionById(
+        sessionId);
+
+    if (!session.getUser().getId()
+        .equals(currentUser.getId())) {
+
+      throw new SessionAccessDeniedException(
+          "You cannot access this session");
+    }
+
+    if (session.isRevoked()) {
+      return new LogoutResponse(
+          "Session already logged out");
+    }
+
+    sessionService.revokeSessionById(
+        sessionId);
+
+    return new LogoutResponse(
+        "Session logged out successfully");
+  }
+
+  // logout all device functionality ::::::
+  public LogoutResponse logoutAllDevices(
+      String email) {
+
+    User user = userRepository
+        .findByEmail(email)
+        .orElseThrow(() -> new InvalidCredentialsException(
+            "User not found"));
+
+    sessionService.revokeAllSessions(user);
+
+    return new LogoutResponse(
+        "Logged out from all devices");
+  }
+
+}
