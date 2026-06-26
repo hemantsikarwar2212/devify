@@ -6,7 +6,6 @@ import com.example.devify_backend.exception.SessionAccessDeniedException;
 import com.example.devify_backend.security.JwtService;
 import com.example.devify_backend.user.entity.User;
 import com.example.devify_backend.user.repository.UserRepository;
-
 import jakarta.transaction.Transactional;
 
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -61,7 +60,7 @@ public class AuthService {
       throw new InvalidCredentialsException("Invalid password");
     }
 
-    String accessToken = jwtService.generateToken(user.getEmail());
+    String accessToken = jwtService.generateToken(user);
 
     Session session = sessionService.createSession(user);
 
@@ -77,8 +76,7 @@ public class AuthService {
     Session session = sessionService.validateSession(
         request.getRefreshToken());
 
-    String accessToken = jwtService.generateToken(
-        session.getUser().getEmail());
+    String accessToken = jwtService.generateToken(session.getUser());
 
     Session newSession = sessionService.createSession(
         session.getUser());

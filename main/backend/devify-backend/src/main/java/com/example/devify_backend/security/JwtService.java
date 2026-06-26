@@ -8,6 +8,10 @@ import org.springframework.stereotype.Service;
 
 import java.security.Key;
 import java.util.Date;
+import java.util.HashMap;
+import java.util.Map; 
+
+import com.example.devify_backend.user.entity.User;
 
 @Service
 public class JwtService {
@@ -17,12 +21,16 @@ public class JwtService {
   
 
   //JWT 
-  public String generateToken(String email) {
+  public String generateToken(User user) {
 
     Key key = Keys.hmacShaKeyFor(secretKey.getBytes());
+    Map<String, Object> claims = new HashMap<>();
+
+claims.put("role", user.getRole().name());
 
     return Jwts.builder()
-        .setSubject(email)
+    .setClaims(claims)
+        .setSubject(user.getEmail())
         .setIssuedAt(new Date())
         .setExpiration(
             new Date(System.currentTimeMillis() + 1000*60*60))
