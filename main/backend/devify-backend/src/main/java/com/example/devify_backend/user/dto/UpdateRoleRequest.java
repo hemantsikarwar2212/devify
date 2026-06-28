@@ -1,6 +1,6 @@
 package com.example.devify_backend.user.dto;
 
-import com.example.devify_backend.user.entity.Role;
+import com.example.devify_backend.user.enums.Role;
 import lombok.Data; 
 import lombok.NoArgsConstructor;
 import lombok.AllArgsConstructor;

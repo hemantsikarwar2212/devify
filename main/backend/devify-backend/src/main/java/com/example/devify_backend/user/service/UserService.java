@@ -12,6 +12,9 @@ import com.example.devify_backend.exception.UserAlreadyExistsException;
 import com.example.devify_backend.user.dto.UpdateRoleRequest;
 import com.example.devify_backend.exception.UserNotFoundException;
 
+import com.example.devify_backend.auth.dto.UpdateRoleResponse;
+
+
 @Service
 public class UserService {
 
@@ -41,11 +44,12 @@ public UserService(UserRepository userRepository,
   }
 
   
-  public User updateRole(Long userId,UpdateRoleRequest request){
+  public UpdateRoleResponse updateRole(Long userId,UpdateRoleRequest request){
           User user = userRepository.findById(userId).orElseThrow(
             () -> new UserNotFoundException("User Not Found")
           );  
 user.setRole(request.getRole());
-return userRepository.save(user);
+User savedUser = userRepository.save(user);
+return new UpdateRoleResponse("Role updated successfully",savedUser.getRole());
   }
 }

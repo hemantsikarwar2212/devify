@@ -1,5 +1,6 @@
 package com.example.devify_backend.auth.dto;
 
+import com.example.devify_backend.user.enums.Role;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -9,5 +10,5 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 public class UpdateRoleResponse {
     private String message;
-    private String role;
+    private Role role;
 }
