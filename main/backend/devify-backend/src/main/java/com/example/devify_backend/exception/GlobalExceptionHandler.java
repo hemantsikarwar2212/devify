@@ -95,4 +95,15 @@ public ResponseEntity<ApiError> handleUserAlreadyExists(
         error,
         status);
   }
+
+
+  //User Not Found
+  @ExceptionHandler(UserNotFoundException.class)
+  public ResponseEntity<ApiError> UserNotFoundException(
+      UserNotFoundException ex) {
+
+    return buildErrorResponse(
+        ex.getMessage(),
+        HttpStatus.NOT_FOUND);
+  }
 }

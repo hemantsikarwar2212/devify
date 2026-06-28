@@ -9,6 +9,8 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import com.example.devify_backend.exception.UserAlreadyExistsException;
+import com.example.devify_backend.user.dto.UpdateRoleRequest;
+import com.example.devify_backend.exception.UserNotFoundException;
 
 @Service
 public class UserService {
@@ -23,7 +25,7 @@ public UserService(UserRepository userRepository,
 }
   public User createUser(CreateUserRequest request) {
 
-
+    //Check User Exists
     if (userRepository.findByEmail(request.email).isPresent()) {
       throw new UserAlreadyExistsException(
           "Email already registered");
@@ -36,5 +38,14 @@ public UserService(UserRepository userRepository,
     user.setRole(Role.USER);
 
     return userRepository.save(user);
+  }
+
+  
+  public User updateRole(Long userId,UpdateRoleRequest request){
+          User user = userRepository.findById(userId).orElseThrow(
+            () -> new UserNotFoundException("User Not Found")
+          );  
+user.setRole(request.getRole());
+return userRepository.save(user);
   }
 }
