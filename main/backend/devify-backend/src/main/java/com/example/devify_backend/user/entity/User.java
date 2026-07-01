@@ -24,4 +24,10 @@ public class User {
 
   @Enumerated(EnumType.STRING)
   private Role role;
+
+  @Column(nullable = false, columnDefinition = "boolean default false")
+  private boolean enabled;
+
+  @Column(nullable = false, columnDefinition = "boolean default false")
+  private boolean emailVerified;
 }

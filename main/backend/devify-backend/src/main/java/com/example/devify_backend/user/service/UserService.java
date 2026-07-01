@@ -3,6 +3,7 @@ package com.example.devify_backend.user.service;
 import com.example.devify_backend.user.dto.CreateUserRequest;
 import com.example.devify_backend.user.entity.User;
 import com.example.devify_backend.user.enums.Role;
+
 import com.example.devify_backend.user.repository.UserRepository;
 
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -13,6 +14,11 @@ import com.example.devify_backend.user.dto.UpdateRoleRequest;
 import com.example.devify_backend.exception.UserNotFoundException;
 
 import com.example.devify_backend.auth.dto.UpdateRoleResponse;
+import com.example.devify_backend.verification.service.VerificationService;
+
+import org.springframework.transaction.annotation.Transactional;
+
+
 
 
 @Service
@@ -21,11 +27,16 @@ public class UserService {
  private final UserRepository userRepository;
 private final PasswordEncoder passwordEncoder;
 
+private final VerificationService verificationService;
+
 public UserService(UserRepository userRepository,
-                   PasswordEncoder passwordEncoder) {
+                   PasswordEncoder passwordEncoder, VerificationService verificationService) {
     this.userRepository = userRepository;
     this.passwordEncoder = passwordEncoder;
+    this.verificationService = verificationService;
 }
+
+@Transactional
   public User createUser(CreateUserRequest request) {
 
     //Check User Exists
@@ -33,6 +44,7 @@ public UserService(UserRepository userRepository,
       throw new UserAlreadyExistsException(
           "Email already registered");
     }
+
     User user = new User();
 
     user.setName(request.name);
@@ -40,10 +52,23 @@ public UserService(UserRepository userRepository,
     user.setPassword(passwordEncoder.encode(request.password));
     user.setRole(Role.USER);
 
-    return userRepository.save(user);
+    user.setEnabled(false);
+    user.setEmailVerified(false);
+
+
+   User savedUser = userRepository.save(user);
+
+   //Generate verification token
+   verificationService.createVerificationToken(savedUser);
+
+  
+
+   return savedUser;
   }
 
   
+
+  //Updating the Role of the user
   public UpdateRoleResponse updateRole(Long userId,UpdateRoleRequest request){
           User user = userRepository.findById(userId).orElseThrow(
             () -> new UserNotFoundException("User Not Found")
