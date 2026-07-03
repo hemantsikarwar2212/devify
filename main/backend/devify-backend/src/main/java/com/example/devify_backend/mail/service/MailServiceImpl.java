@@ -14,24 +14,25 @@ public class MailServiceImpl implements MailService {
         this.mailSender = mailSender;
     }
 
-    @Override
-    public void sendVerificationEmail(
-            String to,
-            String verificationLink) {
+  
+@Override
+public void sendVerificationEmail(
+        String to,
+        String verificationLink) {
 
-        // We'll implement this next.
-        SimpleMailMessage message = new SimpleMailMessage();
+    SimpleMailMessage message = new SimpleMailMessage();
 
-message.setTo(to);
-message.setSubject("Verify your Devify account");
+    message.setFrom("hemant.sikarwar7300@gmail.com");
+    message.setTo(to);
+    message.setSubject("Verify your Devify account");
 
-message.setText(
-    "Welcome to Devify!\n\n" +
-    "Please verify your email by clicking the link below:\n\n" +
-    verificationLink +
-    "\n\nThis link will expire in 24 hours."
-);
+    message.setText(
+        "Welcome to Devify!\n\n" +
+        "Please verify your email by clicking the link below:\n\n" +
+        verificationLink +
+        "\n\nThis link will expire in 24 hours."
+    );
 
-mailSender.send(message);
-    }
+    mailSender.send(message);
+}
 }

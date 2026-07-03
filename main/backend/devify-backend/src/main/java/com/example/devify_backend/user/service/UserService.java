@@ -18,6 +18,10 @@ import com.example.devify_backend.verification.service.VerificationService;
 
 import org.springframework.transaction.annotation.Transactional;
 
+import com.example.devify_backend.mail.service.MailService;
+
+import com.example.devify_backend.verification.entity.EmailVerificationToken;
+
 
 
 
@@ -28,12 +32,17 @@ public class UserService {
 private final PasswordEncoder passwordEncoder;
 
 private final VerificationService verificationService;
+private final MailService mailService;
 
 public UserService(UserRepository userRepository,
-                   PasswordEncoder passwordEncoder, VerificationService verificationService) {
+                   PasswordEncoder passwordEncoder,
+                    VerificationService verificationService,
+                    MailService mailService) {
     this.userRepository = userRepository;
     this.passwordEncoder = passwordEncoder;
     this.verificationService = verificationService;
+    this.mailService = mailService;
+    
 }
 
 @Transactional
@@ -59,9 +68,19 @@ public UserService(UserRepository userRepository,
    User savedUser = userRepository.save(user);
 
    //Generate verification token
-   verificationService.createVerificationToken(savedUser);
+  //  verificationService.createVerificationToken(savedUser);
 
-  
+EmailVerificationToken verificationToken =
+        verificationService.createVerificationToken(savedUser);
+
+String verificationLink =
+        "http://localhost:8080/auth/verify?token="
+        + verificationToken.getToken();
+
+mailService.sendVerificationEmail(
+        savedUser.getEmail(),
+        verificationLink);
+
 
    return savedUser;
   }
