@@ -41,7 +41,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     String token = authHeader.substring(7);
 
     String email = jwtService.extractEmail(token);
-    System.out.println("token: " + token);
+    //System.out.println("token: " + token);
 
     if (email != null &&
         SecurityContextHolder.getContext().getAuthentication() == null) {
@@ -55,10 +55,10 @@ UsernamePasswordAuthenticationToken authentication =
                 null,
                 userDetails.getAuthorities()
         );
-          System.out.println("Authenticated user: " + email);
+          //System.out.println("Authenticated user: " + email);
       SecurityContextHolder.getContext()
           .setAuthentication(authentication);
-          System.out.println("Authentication set for user: " + email);
+          //System.out.println("Authentication set for user: " + email);
     }
 
     filterChain.doFilter(request, response);

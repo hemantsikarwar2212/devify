@@ -7,5 +7,5 @@ import com.example.devify_backend.verification.entity.EmailVerificationToken;
 
 @Repository
 public interface EmailVerificationTokenRepository extends JpaRepository<EmailVerificationToken, UUID> {
-    
+    Optional<EmailVerificationToken> findByToken(String token);
 }
