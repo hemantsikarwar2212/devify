@@ -6,6 +6,7 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 import java.time.LocalDateTime;
+import com.example.devify_backend.exception.verificationException.EmailNotVerifiedException;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
@@ -105,5 +106,11 @@ public ResponseEntity<ApiError> handleUserAlreadyExists(
     return buildErrorResponse(
         ex.getMessage(),
         HttpStatus.NOT_FOUND);
+  }
+
+
+  @ExceptionHandler(EmailNotVerifiedException.class)
+  public ResponseEntity<ApiError> EmailNotVerifiedException (EmailNotVerifiedException ex){
+    return buildErrorResponse(ex.getMessage(),HttpStatus.FORBIDDEN);
   }
 }

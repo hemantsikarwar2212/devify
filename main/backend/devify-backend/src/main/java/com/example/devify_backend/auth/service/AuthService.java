@@ -30,6 +30,8 @@ import com.example.devify_backend.session.service.SessionService;
 import java.util.List;
 import com.example.devify_backend.session.dto.SessionResponse;
 
+
+import com.example.devify_backend.exception.verificationException.EmailNotVerifiedException;
 @Service
 public class AuthService {
 
@@ -54,11 +56,18 @@ public class AuthService {
 
     User user = userRepository.findByEmail(request.email)
         .orElseThrow(() -> new InvalidCredentialsException("User not found"));
+        
 
     boolean passwordMatches = passwordEncoder.matches(request.password, user.getPassword());
     if (!passwordMatches) {
       throw new InvalidCredentialsException("Invalid password");
     }
+
+    // check if email is verified
+if (!user.isEnabled()) {
+    throw new EmailNotVerifiedException(
+            "Please verify your email before logging in.");
+}
 
     String accessToken = jwtService.generateToken(user);
 
