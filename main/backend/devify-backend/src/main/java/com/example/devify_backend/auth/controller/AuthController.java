@@ -21,16 +21,22 @@ import org.springframework.security.core.Authentication;
 import com.example.devify_backend.session.dto.SessionResponse;
 
 import com.example.devify_backend.auth.dto.LogoutDeviceRequest;
+import org.springframework.http.ResponseEntity;
+
+
+import com.example.devify_backend.verification.service.VerificationService;
 
 @RestController
 @RequestMapping("/auth")
 class AuthController{
   private final AuthService authService;
+  private final VerificationService verificationService;
 
 
   // constructor for dependency injection
-  public AuthController(AuthService authService) {
+  public AuthController(AuthService authService,VerificationService verificationService) {
     this.authService = authService;
+    this.verificationService = verificationService;
   }
 
 
@@ -77,4 +83,13 @@ class AuthController{
   public LogoutResponse logoutAll(Authentication authentication){
     return authService.logoutAllDevices(authentication.getName());
   }
+
+  @GetMapping("/verify")
+public ResponseEntity<String> verifyEmail(
+        @RequestParam String token) {
+
+    verificationService.verifyEmailToken(token);
+
+    return ResponseEntity.ok("Email verified successfully");
+}
 }

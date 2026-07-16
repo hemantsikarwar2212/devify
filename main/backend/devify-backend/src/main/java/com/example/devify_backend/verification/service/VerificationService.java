@@ -15,17 +15,21 @@ import com.example.devify_backend.exception.verificationException.VerificationTo
 import com.example.devify_backend.exception.verificationException.EmailAlreadyVerifiedException;
 import java.util.Base64;
 
+import com.example.devify_backend.user.repository.UserRepository;
+
 
 @Service
 public class VerificationService {
 
 //Dependency injection 
-private final EmailVerificationTokenRepository repository;
+private final EmailVerificationTokenRepository emailVerificationTokenRepository;
+private final UserRepository userRepository;
 
 
 //constructor 
-public VerificationService(EmailVerificationTokenRepository repository){
-    this.repository = repository;
+public VerificationService(EmailVerificationTokenRepository emailVerificationTokenRepository,UserRepository userRepository){
+    this.emailVerificationTokenRepository = emailVerificationTokenRepository;
+    this.userRepository = userRepository;
 }
 
 //method to create verification token
@@ -45,7 +49,7 @@ public EmailVerificationToken createVerificationToken(
                         .createdAt(now)
                         .expiresAt(now.plusHours(24))
                         .build();
-           return repository.save(token);
+           return emailVerificationTokenRepository.save(token);
         }
 
 
@@ -61,9 +65,9 @@ private String generateVerificationToken(){
 
 //method to verify the token
 @Transactional
-public void verifyToken(String token) {
+public void verifyEmailToken(String token) {
 
-    EmailVerificationToken emailVerificationToken = repository.findByToken(token)
+    EmailVerificationToken emailVerificationToken = emailVerificationTokenRepository.findByToken(token)
     .orElseThrow(() -> new InvalidVerificationTokenException("Invalid  Verification Token"));
 
     if (emailVerificationToken.getVerifiedAt() != null) {
@@ -77,6 +81,15 @@ if (emailVerificationToken.getExpiresAt()
     throw new VerificationTokenExpiredException(
             "Verification token has expired");
 }
+
+User user = emailVerificationToken.getUser();
+user.setEnabled(true);
+user.setEmailVerified(true);
+emailVerificationToken.setVerifiedAt(LocalDateTime.now());
+// userRepository.save(user);
+// emailVerificationTokenRepository.save(emailVerificationToken);
+
+
 }
 
 }

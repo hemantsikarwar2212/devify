@@ -42,6 +42,7 @@ public class SecurityConfig {
             .requestMatchers(
                 "/health",
                 "/users",
+                "/auth/verify",
                 "/auth/login",
                 "/auth/refresh",
                 "/auth/logout")
