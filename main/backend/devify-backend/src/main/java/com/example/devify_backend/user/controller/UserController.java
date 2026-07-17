@@ -10,6 +10,10 @@ import org.springframework.security.core.Authentication;
 import com.example.devify_backend.user.dto.UpdateRoleRequest;
 import com.example.devify_backend.auth.dto.UpdateRoleResponse;
 
+import org.springframework.http.ResponseEntity;
+
+import com.example.devify_backend.user.dto.UserResponse;
+
 
 @RestController
 @RequestMapping("/users")
@@ -20,7 +24,7 @@ public class UserController {
   public UserController(UserService userService) {
     this.userService = userService;
   }
-  
+
 @PostMapping
 public ResponseEntity<UserResponse> createUser(
         @RequestBody CreateUserRequest request) {

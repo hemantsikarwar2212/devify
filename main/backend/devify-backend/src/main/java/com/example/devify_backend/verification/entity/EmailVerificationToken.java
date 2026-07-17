@@ -34,8 +34,8 @@ private LocalDateTime expiresAt;
 @Column(nullable = true)
 private LocalDateTime verifiedAt;
 
-@Column(nullable = false)
-private boolean revoked = false;
+  @Column(nullable = false)
+  private boolean revoked = false;
 
 private LocalDateTime revokedAt;
     
