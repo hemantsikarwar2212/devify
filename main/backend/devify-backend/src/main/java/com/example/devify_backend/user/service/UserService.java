@@ -22,6 +22,7 @@ import com.example.devify_backend.mail.service.MailService;
 
 import com.example.devify_backend.verification.entity.EmailVerificationToken;
 
+import com.example.devify_backend.user.dto.UserResponse;
 
 
 
@@ -34,10 +35,12 @@ private final PasswordEncoder passwordEncoder;
 private final VerificationService verificationService;
 private final MailService mailService;
 
+
 public UserService(UserRepository userRepository,
                    PasswordEncoder passwordEncoder,
                     VerificationService verificationService,
-                    MailService mailService) {
+                    MailService mailService
+                    ) {
     this.userRepository = userRepository;
     this.passwordEncoder = passwordEncoder;
     this.verificationService = verificationService;
@@ -46,7 +49,7 @@ public UserService(UserRepository userRepository,
 }
 
 @Transactional
-  public User createUser(CreateUserRequest request) {
+  public UserResponse createUser(CreateUserRequest request) {
 
     //Check User Exists
     if (userRepository.findByEmail(request.email).isPresent()) {
@@ -82,7 +85,14 @@ mailService.sendVerificationEmail(
         verificationLink);
 
 
-   return savedUser;
+   return new UserResponse(
+        savedUser.getId(),
+        savedUser.getName(),
+        savedUser.getEmail(),
+        savedUser.getRole(),
+        savedUser.isEnabled(),
+        savedUser.isEmailVerified()
+);
   }
 
   

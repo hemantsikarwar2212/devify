@@ -20,11 +20,14 @@ public class UserController {
   public UserController(UserService userService) {
     this.userService = userService;
   }
+  
+@PostMapping
+public ResponseEntity<UserResponse> createUser(
+        @RequestBody CreateUserRequest request) {
 
-  @PostMapping
-  public User createUser(@RequestBody CreateUserRequest request) {
-    return userService.createUser(request);
-  }
+    return ResponseEntity.ok(
+            userService.createUser(request));
+}
 
   @GetMapping("/profile")
   public String profile() {
