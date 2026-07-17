@@ -26,6 +26,10 @@ import org.springframework.http.ResponseEntity;
 
 import com.example.devify_backend.verification.service.VerificationService;
 
+import com.example.devify_backend.verification.dto.ResendVerificationRequest;
+import com.example.devify_backend.verification.dto.ResendVerificationResponse;
+
+
 @RestController
 @RequestMapping("/auth")
 class AuthController{
@@ -84,6 +88,9 @@ class AuthController{
     return authService.logoutAllDevices(authentication.getName());
   }
 
+
+
+//////Email verification endpoints ///////////////////////
   @GetMapping("/verify")
 public ResponseEntity<String> verifyEmail(
         @RequestParam String token) {
@@ -91,5 +98,14 @@ public ResponseEntity<String> verifyEmail(
     verificationService.verifyEmailToken(token);
 
     return ResponseEntity.ok("Email verified successfully");
+}
+
+
+@PostMapping("/resend-verification")
+public ResponseEntity<ResendVerificationResponse> resendVerification(
+        @RequestBody ResendVerificationRequest request) {
+
+    return ResponseEntity.ok(
+            verificationService.resendVerificationEmail(request));
 }
 }

@@ -33,5 +33,10 @@ private LocalDateTime createdAt;
 private LocalDateTime expiresAt;
 @Column(nullable = true)
 private LocalDateTime verifiedAt;
+
+@Column(nullable = false)
+private boolean revoked = false;
+
+private LocalDateTime revokedAt;
     
 }
