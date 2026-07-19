@@ -30,6 +30,11 @@ import com.example.devify_backend.verification.dto.ResendVerificationRequest;
 import com.example.devify_backend.verification.dto.ResendVerificationResponse;
 
 
+import com.example.devify_backend.passwordreset.dto.ForgetPasswordRequest;
+import com.example.devify_backend.passwordreset.dto.ForgetPasswordResponse;
+import com.example.devify_backend.passwordreset.service.PasswordResetService;
+
+
 @RestController
 @RequestMapping("/auth")
 class AuthController{
@@ -108,4 +113,13 @@ public ResponseEntity<ResendVerificationResponse> resendVerification(
     return ResponseEntity.ok(
             verificationService.resendVerificationEmail(request));
 }
+
+
+@PostMapping("/forget-password")
+public ResponseEntity<ForgetPasswordResponse> forgetPassword(
+        @RequestBody ForgetPasswordRequest request) {
+    return ResponseEntity.ok(
+            passwordResetService.forgetPassword(request));
+}
+
 }
