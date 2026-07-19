@@ -34,6 +34,7 @@ private LocalDateTime expiresAt;
 @Column(nullable = true)
 private LocalDateTime verifiedAt;
 
+  @Builder.Default
   @Column(nullable = false)
   private boolean revoked = false;
 
