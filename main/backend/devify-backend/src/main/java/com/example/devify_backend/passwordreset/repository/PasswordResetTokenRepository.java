@@ -1,4 +1,4 @@
-package  com.example.devify_backend.passwordreset.respository;
+package com.example.devify_backend.passwordreset.repository;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
