@@ -28,6 +28,8 @@ import java.security.SecureRandom;
 import java.util.Base64;
 import java.util.List;
 
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import com.example.devify_backend.exception.passwordResetException.SamePasswordException;
 
 
 
@@ -36,23 +38,32 @@ import java.util.List;
 @Service
 public class PasswordResetService {
 
+    //password reset token repository
+    private final PasswordResetTokenRepository passwordResetTokenRepository;
+    //user repository
+    private final UserRepository userRepository;
+    //mail service
+    private final MailService mailService;
+    //session service
+    private final SessionService sessionService;
+    //reset password url
     private static final String RESET_PASSWORD_URL = "http://localhost:8080/auth/reset-password?token=";
 
-    private final PasswordResetTokenRepository passwordResetTokenRepository;
-    private final UserRepository userRepository;
-    private final MailService mailService;
-    private final SessionService sessionService;
+    private BCryptPasswordEncoder passwordEncoder;
+    
 
     public PasswordResetService(
             PasswordResetTokenRepository passwordResetTokenRepository,
             UserRepository userRepository,
             MailService mailService,
-            SessionService sessionService) {
+            SessionService sessionService,
+            BCryptPasswordEncoder passwordEncoder) {
 
         this.passwordResetTokenRepository = passwordResetTokenRepository;
         this.userRepository = userRepository;
         this.mailService = mailService;
         this.sessionService = sessionService;
+        this.passwordEncoder = passwordEncoder;
     }
 //
 
@@ -84,6 +95,7 @@ return new ForgotPasswordResponse(
 }
 
 
+// method to reset password
 @Transactional
 public ResetPasswordResponse resetPassword(
         ResetPasswordRequest request) {
@@ -92,8 +104,24 @@ public ResetPasswordResponse resetPassword(
 
     User user = token.getUser();
 
-    // We'll implement the remaining steps one by one
-    
+    if (passwordEncoder.matches(
+            request.newPassword(),
+            user.getPassword())) {
+
+        throw new SamePasswordException(
+                "New password must be different from the current password.");
+    }
+
+    user.setPassword(
+            passwordEncoder.encode(request.newPassword()));
+
+    sessionService.revokeAllSessions(user);
+
+
+ LocalDateTime now = LocalDateTime.now();
+    token.setUsedAt(now);
+    token.setRevoked(true);
+token.setRevokedAt(now);
 
     return new ResetPasswordResponse(
             "Password reset successfully.");
@@ -194,4 +222,5 @@ private void revokeActiveResetTokens(User user) {
         }
     }
 }
+
 }

@@ -18,6 +18,10 @@ import com.example.devify_backend.exception.passwordResetException.InvalidPasswo
 import com.example.devify_backend.exception.passwordResetException.PasswordResetTokenExpiredException;
 import com.example.devify_backend.exception.passwordResetException.PasswordResetTokenRevokedException;
 import com.example.devify_backend.exception.passwordResetException.PasswordResetTokenUsedException;
+import com.example.devify_backend.exception.passwordResetException.SamePasswordException;
+
+
+
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
@@ -154,5 +158,12 @@ public ResponseEntity<ApiError> handleUserAlreadyExists(
   @ExceptionHandler(EmailNotVerifiedException.class)
   public ResponseEntity<ApiError> EmailNotVerifiedException (EmailNotVerifiedException ex){
     return buildErrorResponse(ex.getMessage(),HttpStatus.FORBIDDEN);
+  }
+
+
+  //Handle Same Password Exception
+  @ExceptionHandler(SamePasswordException.class)
+  public ResponseEntity<ApiError> SamePasswordException (SamePasswordException ex){
+    return buildErrorResponse(ex.getMessage(),HttpStatus.BAD_REQUEST);
   }
 }

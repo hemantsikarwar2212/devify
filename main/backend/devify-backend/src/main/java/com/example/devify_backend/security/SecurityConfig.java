@@ -46,7 +46,9 @@ public class SecurityConfig {
                 "/auth/verify",
                 "/auth/login",
                 "/auth/refresh",
-                "/auth/logout")
+                "/auth/logout",
+                "/auth/forgot-password",
+                "/auth/reset-password")
             .permitAll()
             .anyRequest().authenticated())
         .addFilterBefore(

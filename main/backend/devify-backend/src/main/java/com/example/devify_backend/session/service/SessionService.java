@@ -11,7 +11,7 @@ import java.time.LocalDateTime;
 import java.util.UUID;
 
 import com.example.devify_backend.session.dto.SessionResponse;
-
+import org.springframework.transaction.annotation.Transactional;
 
 
 // imports for sessionException handling -------
@@ -100,14 +100,19 @@ public List<SessionResponse> getUserSessions(
 
 
 // revoke all sessions for a user
-public void revokeAllSessions(
-        User user)
-{
-  List<Session> sessions = sessionRepository.findAllByUser(user);
-  for (Session session : sessions) {
-    session.setRevoked(true);
-  }
-  sessionRepository.saveAll(sessions);
+@Transactional
+public void revokeAllSessions(User user) {
+
+    List<Session> sessions = sessionRepository.findAllByUser(user);
+
+    LocalDateTime now = LocalDateTime.now();
+
+    for (Session session : sessions) {
+        if (!session.isRevoked()) {
+            session.setRevoked(true);
+           
+        }
+    }
 }
 
 // convert session to session response
