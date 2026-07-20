@@ -9,9 +9,9 @@ import com.example.devify_backend.user.repository.UserRepository;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
-import com.example.devify_backend.exception.UserAlreadyExistsException;
+import com.example.devify_backend.exception.userException.UserAlreadyExistsException;
 import com.example.devify_backend.user.dto.UpdateRoleRequest;
-import com.example.devify_backend.exception.UserNotFoundException;
+import com.example.devify_backend.exception.userException.UserNotFoundException;
 
 import com.example.devify_backend.auth.dto.UpdateRoleResponse;
 import com.example.devify_backend.verification.service.VerificationService;

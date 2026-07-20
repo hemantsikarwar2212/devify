@@ -15,9 +15,9 @@ import com.example.devify_backend.session.dto.SessionResponse;
 
 
 // imports for sessionException handling -------
-import com.example.devify_backend.exception.SessionExpiredException;
-import com.example.devify_backend.exception.SessionNotFoundException;
-import com.example.devify_backend.exception.SessionRevokedException;
+import com.example.devify_backend.exception.sessionException.SessionExpiredException;
+import com.example.devify_backend.exception.sessionException.SessionNotFoundException;
+import com.example.devify_backend.exception.sessionException.SessionRevokedException;
 
 @Service
 public class SessionService {

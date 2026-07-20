@@ -7,6 +7,17 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 import java.time.LocalDateTime;
 import com.example.devify_backend.exception.verificationException.EmailNotVerifiedException;
+import com.example.devify_backend.exception.authException.InvalidCredentialsException;
+import com.example.devify_backend.exception.sessionException.SessionAccessDeniedException;
+import com.example.devify_backend.exception.sessionException.SessionExpiredException;
+import com.example.devify_backend.exception.sessionException.SessionNotFoundException;
+import com.example.devify_backend.exception.sessionException.SessionRevokedException;
+import com.example.devify_backend.exception.userException.UserAlreadyExistsException;
+import com.example.devify_backend.exception.userException.UserNotFoundException;
+import com.example.devify_backend.exception.passwordResetException.InvalidPasswordResetTokenException;
+import com.example.devify_backend.exception.passwordResetException.PasswordResetTokenExpiredException;
+import com.example.devify_backend.exception.passwordResetException.PasswordResetTokenRevokedException;
+import com.example.devify_backend.exception.passwordResetException.PasswordResetTokenUsedException;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
@@ -75,10 +86,41 @@ public ResponseEntity<ApiError> handleUserAlreadyExists(
         HttpStatus.CONFLICT);
   }
 
-
+// handle session access denied exception
   @ExceptionHandler(SessionAccessDeniedException.class)
   public ResponseEntity<ApiError> SessionAccessDeniedException(SessionAccessDeniedException ex){
     return buildErrorResponse(ex.getMessage(),HttpStatus.FORBIDDEN);
+  }
+
+// handle invalid password reset token exception
+  @ExceptionHandler(InvalidPasswordResetTokenException.class)
+  public ResponseEntity<ApiError> handleInvalidPasswordResetToken(
+      InvalidPasswordResetTokenException ex) {
+    return buildErrorResponse(ex.getMessage(), HttpStatus.BAD_REQUEST);
+  }
+
+
+  //Handle Password Reset Token Expired Exception
+  @ExceptionHandler(PasswordResetTokenExpiredException.class)
+  public ResponseEntity<ApiError> handlePasswordResetTokenExpired(
+      PasswordResetTokenExpiredException ex) {
+    return buildErrorResponse(ex.getMessage(), HttpStatus.BAD_REQUEST);
+  }
+
+
+//Handle Password Reset Token Revoked Exception
+  @ExceptionHandler(PasswordResetTokenRevokedException.class)
+  public ResponseEntity<ApiError> handlePasswordResetTokenRevoked(
+      PasswordResetTokenRevokedException ex) {
+    return buildErrorResponse(ex.getMessage(), HttpStatus.BAD_REQUEST);
+  }
+
+
+//Handle Password Reset Token Used Exception
+  @ExceptionHandler(PasswordResetTokenUsedException.class)
+  public ResponseEntity<ApiError> handlePasswordResetTokenUsed(
+      PasswordResetTokenUsedException ex) {
+    return buildErrorResponse(ex.getMessage(), HttpStatus.BAD_REQUEST);
   }
 
 
@@ -108,7 +150,7 @@ public ResponseEntity<ApiError> handleUserAlreadyExists(
         HttpStatus.NOT_FOUND);
   }
 
-
+//Handle Email Not Verified Exception
   @ExceptionHandler(EmailNotVerifiedException.class)
   public ResponseEntity<ApiError> EmailNotVerifiedException (EmailNotVerifiedException ex){
     return buildErrorResponse(ex.getMessage(),HttpStatus.FORBIDDEN);

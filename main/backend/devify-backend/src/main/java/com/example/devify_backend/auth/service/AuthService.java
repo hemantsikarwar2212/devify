@@ -1,8 +1,8 @@
 package com.example.devify_backend.auth.service;
 
 import com.example.devify_backend.auth.dto.LoginRequest;
-import com.example.devify_backend.exception.InvalidCredentialsException;
-import com.example.devify_backend.exception.SessionAccessDeniedException;
+import com.example.devify_backend.exception.authException.InvalidCredentialsException;
+import com.example.devify_backend.exception.sessionException.SessionAccessDeniedException;
 import com.example.devify_backend.security.JwtService;
 import com.example.devify_backend.user.entity.User;
 import com.example.devify_backend.user.repository.UserRepository;

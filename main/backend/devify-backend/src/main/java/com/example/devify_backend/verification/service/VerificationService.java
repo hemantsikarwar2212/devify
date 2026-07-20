@@ -14,7 +14,7 @@ import com.example.devify_backend.exception.verificationException.InvalidVerific
 import com.example.devify_backend.exception.verificationException.VerificationTokenExpiredException;
 import com.example.devify_backend.exception.verificationException.EmailAlreadyVerifiedException;
 import java.util.Base64;
-import com.example.devify_backend.exception.UserNotFoundException;
+import com.example.devify_backend.exception.userException.UserNotFoundException;
 
 
 import com.example.devify_backend.verification.dto.ResendVerificationRequest;
@@ -155,5 +155,8 @@ private void revokeActiveVerificationTokens(User user) {
         }
     }
 }
+
+
+
 }
 

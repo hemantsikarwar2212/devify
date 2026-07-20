@@ -30,8 +30,8 @@ import com.example.devify_backend.verification.dto.ResendVerificationRequest;
 import com.example.devify_backend.verification.dto.ResendVerificationResponse;
 
 
-import com.example.devify_backend.passwordreset.dto.ForgetPasswordRequest;
-import com.example.devify_backend.passwordreset.dto.ForgetPasswordResponse;
+import com.example.devify_backend.passwordreset.dto.ForgotPasswordRequest;
+import com.example.devify_backend.passwordreset.dto.ForgotPasswordResponse;
 import com.example.devify_backend.passwordreset.service.PasswordResetService;
 
 
@@ -40,12 +40,14 @@ import com.example.devify_backend.passwordreset.service.PasswordResetService;
 class AuthController{
   private final AuthService authService;
   private final VerificationService verificationService;
+  private final PasswordResetService passwordResetService;
 
 
   // constructor for dependency injection
-  public AuthController(AuthService authService,VerificationService verificationService) {
+  public AuthController(AuthService authService,VerificationService verificationService,PasswordResetService passwordResetService) {
     this.authService = authService;
     this.verificationService = verificationService;
+    this.passwordResetService = passwordResetService;
   }
 
 
@@ -116,10 +118,10 @@ public ResponseEntity<ResendVerificationResponse> resendVerification(
 
 
 @PostMapping("/forget-password")
-public ResponseEntity<ForgetPasswordResponse> forgetPassword(
-        @RequestBody ForgetPasswordRequest request) {
+public ResponseEntity<ForgotPasswordResponse> forgotPassword(
+        @RequestBody ForgotPasswordRequest request) {
     return ResponseEntity.ok(
-            passwordResetService.forgetPassword(request));
+            passwordResetService.forgotPassword(request));
 }
 
 }

@@ -35,4 +35,26 @@ public void sendVerificationEmail(
 
     mailSender.send(message);
 }
+
+
+
+@Override
+public void sendPasswordResetEmail(
+        String to,
+        String resetLink) {
+
+    SimpleMailMessage message = new SimpleMailMessage();
+
+    message.setFrom("hemant.sikarwar7300@gmail.com");
+    message.setTo(to);
+    message.setSubject("Reset your Devify account password");
+
+    message.setText(
+        "Reset your password:\n\n" +
+        resetLink +
+        "\n\nThis link will expire in 15 minutes."
+    );
+
+    mailSender.send(message);
+}
 }

@@ -13,11 +13,14 @@ import java.util.Optional;
 
 import com.example.devify_backend.user.entity.User;
 
-import com.example.devify_backend.passwordreset.dto.ForgetPasswordRequest;
-import com.example.devify_backend.passwordreset.dto.ForgetPasswordResponse;
-
-
-
+import com.example.devify_backend.passwordreset.dto.ForgotPasswordRequest;
+import com.example.devify_backend.passwordreset.dto.ForgotPasswordResponse;
+import com.example.devify_backend.passwordreset.dto.ResetPasswordRequest;
+import com.example.devify_backend.passwordreset.dto.ResetPasswordResponse;
+import com.example.devify_backend.exception.passwordResetException.InvalidPasswordResetTokenException;
+import com.example.devify_backend.exception.passwordResetException.PasswordResetTokenExpiredException;
+import com.example.devify_backend.exception.passwordResetException.PasswordResetTokenRevokedException;
+import com.example.devify_backend.exception.passwordResetException.PasswordResetTokenUsedException;
 import com.example.devify_backend.passwordreset.entity.PasswordResetToken;
 
 import java.time.LocalDateTime;
@@ -25,8 +28,15 @@ import java.security.SecureRandom;
 import java.util.Base64;
 import java.util.List;
 
+
+
+
+
+
 @Service
 public class PasswordResetService {
+
+    private static final String RESET_PASSWORD_URL = "http://localhost:8080/auth/reset-password?token=";
 
     private final PasswordResetTokenRepository passwordResetTokenRepository;
     private final UserRepository userRepository;
@@ -47,32 +57,93 @@ public class PasswordResetService {
 //
 
     @Transactional
-public ForgetPasswordResponse forgotPassword(
-        ForgetPasswordRequest request) {
+public ForgotPasswordResponse forgotPassword(
+        ForgotPasswordRequest request) {
 
     Optional<User> optionalUser =
             userRepository.findByEmail(request.email());
 
     if (optionalUser.isEmpty()) {
-        return new ForgetPasswordResponse(
+        return new ForgotPasswordResponse(
                 "If an account with that email exists, a password reset email has been sent.");
     }
 
     User user = optionalUser.get();
 
-    revokeActiveResetTokens(user);
+   revokeActiveResetTokens(user);
 
-    // Stop here for now
-    PasswordResetToken resetToken = createResetToken(user);
+PasswordResetToken resetToken = createResetToken(user);
 
-    return new ForgetPasswordResponse(
-            "If an account with that email exists, a password reset email has been sent.");
+sendPasswordResetEmail(user, resetToken);
+
+return new ForgotPasswordResponse(
+        "If an account with that email exists, a password reset email has been sent.");
+
+
+
+}
+
+
+@Transactional
+public ResetPasswordResponse resetPassword(
+        ResetPasswordRequest request) {
+
+    PasswordResetToken token = validateResetToken(request.token());
+
+    User user = token.getUser();
+
+    // We'll implement the remaining steps one by one
+    
+
+    return new ResetPasswordResponse(
+            "Password reset successfully.");
+}
+
+// validate the reset token
+private PasswordResetToken validateResetToken(String tokenValue) {
+
+    PasswordResetToken token = passwordResetTokenRepository
+            .findByToken(tokenValue)
+            .orElseThrow(() ->
+                    new InvalidPasswordResetTokenException(
+                            "Invalid password reset token."));
+
+    if (token.isRevoked()) {
+        throw new PasswordResetTokenRevokedException(
+                "Password reset token has been revoked.");
+    }
+
+    if (token.getUsedAt() != null) {
+        throw new PasswordResetTokenUsedException(
+                "Password reset token has already been used.");
+    }
+
+    if (token.getExpiresAt().isBefore(LocalDateTime.now())) {
+        throw new PasswordResetTokenExpiredException(
+                "Password reset token has expired.");
+    }
+
+    return token;
+}
+
+
+//private method to send password reset email
+    private void sendPasswordResetEmail(
+        User user,
+        PasswordResetToken resetToken) {
+
+    String resetLink =
+            RESET_PASSWORD_URL
+                    + resetToken.getToken();
+
+    mailService.sendPasswordResetEmail(
+            user.getEmail(),
+            resetLink);
 }
 
 
 
-
-
+//private method to create reset token
 private PasswordResetToken createResetToken(User user) {
 
     LocalDateTime now = LocalDateTime.now();
@@ -89,7 +160,7 @@ private PasswordResetToken createResetToken(User user) {
 }
 
 
-
+//private method to generate reset token
 private String generateResetToken() {
 
     SecureRandom random = new SecureRandom();
@@ -106,7 +177,7 @@ private String generateResetToken() {
 
 
 
-
+//private method to revoke active reset tokens
 private void revokeActiveResetTokens(User user) {
 
     List<PasswordResetToken> tokens =
