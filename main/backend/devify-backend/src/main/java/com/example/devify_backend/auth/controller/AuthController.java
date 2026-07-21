@@ -35,9 +35,11 @@ import com.example.devify_backend.verification.dto.ResendVerificationResponse;
 // import com.example.devify_backend.passwordreset.service.PasswordResetService;
 
 
+import jakarta.validation.Valid;
+
 @RestController
 @RequestMapping("/auth")
-class AuthController{
+public class AuthController{
   private final AuthService authService;
   private final VerificationService verificationService;
   // private final PasswordResetService passwordResetService;
@@ -53,7 +55,7 @@ class AuthController{
 
   // login a user and return a login response
   @PostMapping("/login")
-  public LoginResponse login(@jakarta.validation.Valid @RequestBody LoginRequest request) {
+  public LoginResponse login(@Valid @RequestBody LoginRequest request) {
     return authService.login(request);
   }
 
@@ -62,7 +64,7 @@ class AuthController{
   // refresh a token and return a refresh response
   @PostMapping("/refresh")
   public RefreshResponse refresh( 
-      @RequestBody RefreshRequest request) {
+      @Valid @RequestBody RefreshRequest request) {
 
     return authService.refresh(request);
   }
@@ -72,7 +74,7 @@ class AuthController{
   // logout a user and return a logout response
 
   @PostMapping("/logout")
-  public LogoutResponse logout(@RequestBody LogoutRequest request) {
+  public LogoutResponse logout(@Valid @RequestBody LogoutRequest request) {
     return authService.logout(request);
   }
 
@@ -84,13 +86,13 @@ class AuthController{
 
 
   @PostMapping("/logout-device")
-  public LogoutResponse logoutSession(@RequestBody LogoutDeviceRequest request,
+  public LogoutResponse logoutSession(@Valid @RequestBody LogoutDeviceRequest request,
     Authentication authentication){
     return authService.logoutDevice(request.getSessionId(), authentication.getName());
   }
 
 
-  @PostMapping("/logout-All")
+  @PostMapping("/logout-all")
   public LogoutResponse logoutAll(Authentication authentication){
     return authService.logoutAllDevices(authentication.getName());
   }

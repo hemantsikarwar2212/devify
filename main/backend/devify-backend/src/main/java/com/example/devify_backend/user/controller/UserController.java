@@ -10,7 +10,9 @@ import org.springframework.security.core.Authentication;
 import com.example.devify_backend.user.dto.UpdateRoleRequest;
 import com.example.devify_backend.auth.dto.UpdateRoleResponse;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import jakarta.validation.Valid;
 
 import com.example.devify_backend.user.dto.UserResponse;
 
@@ -27,9 +29,9 @@ public class UserController {
 
 @PostMapping
 public ResponseEntity<UserResponse> createUser(
-        @jakarta.validation.Valid @RequestBody CreateUserRequest request) {
+        @Valid @RequestBody CreateUserRequest request) {
 
-    return ResponseEntity.ok(
+    return ResponseEntity.status(HttpStatus.CREATED).body(
             userService.createUser(request));
 }
 
@@ -55,7 +57,7 @@ public String adminOnly() {
 
  @PreAuthorize("hasRole('ADMIN')")
 @PutMapping("/{id}/role")
-public UpdateRoleResponse updateRole(@PathVariable Long id, @RequestBody UpdateRoleRequest request){
+public UpdateRoleResponse updateRole(@PathVariable Long id, @Valid @RequestBody UpdateRoleRequest request){
   return userService.updateRole(id,request);
 }
 

@@ -64,13 +64,15 @@ public class GlobalExceptionHandler {
     return buildErrorResponse(ex.getMessage(), HttpStatus.CONFLICT);
   }
 
-  // Handle session access denied / email not verified (403 Forbidden)
+  // Handle session access denied / email not verified / security access denied (403 Forbidden)
   @ExceptionHandler({
       SessionAccessDeniedException.class,
-      EmailNotVerifiedException.class
+      EmailNotVerifiedException.class,
+      org.springframework.security.access.AccessDeniedException.class,
+      org.springframework.security.authorization.AuthorizationDeniedException.class
   })
-  public ResponseEntity<ApiError> handleForbidden(RuntimeException ex) {
-    return buildErrorResponse(ex.getMessage(), HttpStatus.FORBIDDEN);
+  public ResponseEntity<ApiError> handleForbidden(Exception ex) {
+    return buildErrorResponse(ex.getMessage() != null ? ex.getMessage() : "Access denied", HttpStatus.FORBIDDEN);
   }
 
   // User Not Found (404 Not Found)
