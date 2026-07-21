@@ -31,14 +31,15 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
       HttpServletResponse response,
       FilterChain filterChain) throws ServletException, IOException {
 
-    String authHeader = request.getHeader("Authorization");
+    String authHeader = request.getHeader(SecurityConstants.AUTHORIZATION_HEADER);
 
-    if (authHeader == null || !authHeader.startsWith("Bearer ")) {
+    if (authHeader == null || !authHeader.startsWith(SecurityConstants.BEARER_PREFIX)) {
       filterChain.doFilter(request, response);
       return;
     }
 
-    String token = authHeader.substring(7);
+    String token = authHeader.substring(SecurityConstants.BEARER_PREFIX.length());
+
 
     String email = jwtService.extractEmail(token);
     //System.out.println("token: " + token);

@@ -1,9 +1,10 @@
 package com.example.devify_backend.user.service;
 
+import com.example.devify_backend.config.AppProperties;
+import com.example.devify_backend.security.SecurityConstants;
 import com.example.devify_backend.user.dto.CreateUserRequest;
 import com.example.devify_backend.user.entity.User;
 import com.example.devify_backend.user.enums.Role;
-
 import com.example.devify_backend.user.repository.UserRepository;
 
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -19,36 +20,32 @@ import com.example.devify_backend.verification.service.VerificationService;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.example.devify_backend.mail.service.MailService;
-
 import com.example.devify_backend.verification.entity.EmailVerificationToken;
-
 import com.example.devify_backend.user.dto.UserResponse;
-
-
 
 @Service
 public class UserService {
 
- private final UserRepository userRepository;
-private final PasswordEncoder passwordEncoder;
+  private final UserRepository userRepository;
+  private final PasswordEncoder passwordEncoder;
+  private final VerificationService verificationService;
+  private final MailService mailService;
+  private final AppProperties appProperties;
 
-private final VerificationService verificationService;
-private final MailService mailService;
+  public UserService(UserRepository userRepository,
+                     PasswordEncoder passwordEncoder,
+                      VerificationService verificationService,
+                      MailService mailService,
+                      AppProperties appProperties
+                      ) {
+      this.userRepository = userRepository;
+      this.passwordEncoder = passwordEncoder;
+      this.verificationService = verificationService;
+      this.mailService = mailService;
+      this.appProperties = appProperties;
+  }
 
-
-public UserService(UserRepository userRepository,
-                   PasswordEncoder passwordEncoder,
-                    VerificationService verificationService,
-                    MailService mailService
-                    ) {
-    this.userRepository = userRepository;
-    this.passwordEncoder = passwordEncoder;
-    this.verificationService = verificationService;
-    this.mailService = mailService;
-    
-}
-
-@Transactional
+  @Transactional
   public UserResponse createUser(CreateUserRequest request) {
 
     //Check User Exists
@@ -70,19 +67,18 @@ public UserService(UserRepository userRepository,
 
    User savedUser = userRepository.save(user);
 
-   //Generate verification token
-  //  verificationService.createVerificationToken(savedUser);
-
 EmailVerificationToken verificationToken =
         verificationService.createVerificationToken(savedUser);
 
 String verificationLink =
-        "http://localhost:8080/auth/verify?token="
+        appProperties.getBaseUrl() + SecurityConstants.VERIFY_EMAIL_ENDPOINT
         + verificationToken.getToken();
 
 mailService.sendVerificationEmail(
         savedUser.getEmail(),
         verificationLink);
+
+
 
 
    return new UserResponse(

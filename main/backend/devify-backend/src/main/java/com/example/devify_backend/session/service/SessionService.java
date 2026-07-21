@@ -1,5 +1,6 @@
 package com.example.devify_backend.session.service;
 
+import com.example.devify_backend.config.AppProperties;
 import com.example.devify_backend.session.entity.Session;
 import com.example.devify_backend.session.repository.SessionRepository;
 import com.example.devify_backend.user.entity.User;
@@ -23,9 +24,11 @@ import com.example.devify_backend.exception.sessionException.SessionRevokedExcep
 public class SessionService {
 
   private final SessionRepository sessionRepository;
+  private final AppProperties appProperties;
 
-  public SessionService(SessionRepository sessionRepository) {
+  public SessionService(SessionRepository sessionRepository, AppProperties appProperties) {
     this.sessionRepository = sessionRepository;
+    this.appProperties = appProperties;
   }
 // create a new session for a user
   public Session createSession(User user) {
@@ -40,11 +43,13 @@ public class SessionService {
     session.setUser(user);
     session.setRefreshToken(refreshToken);
     session.setCreatedAt(now);
-    session.setExpiresAt(now.plusDays(15));
+    session.setExpiresAt(now.plus(appProperties.getJwt().getRefreshExpiration()));
     session.setRevoked(false);
 
     return sessionRepository.save(session);
   }
+
+
 
 
 // validate a session, check if the session is revoked or expired.

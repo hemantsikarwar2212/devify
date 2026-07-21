@@ -1,9 +1,9 @@
 package com.example.devify_backend.security;
 
+import com.example.devify_backend.config.AppProperties;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.SignatureAlgorithm;
 import io.jsonwebtoken.security.Keys;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.security.Key;
@@ -16,31 +16,39 @@ import com.example.devify_backend.user.entity.User;
 @Service
 public class JwtService {
 
-  @Value("${jwt.secret}")
-  private String secretKey;
-  
+  private final AppProperties appProperties;
+
+  public JwtService(AppProperties appProperties) {
+    this.appProperties = appProperties;
+  }
 
   //JWT 
   public String generateToken(User user) {
 
-    Key key = Keys.hmacShaKeyFor(secretKey.getBytes());
+    Key key = Keys.hmacShaKeyFor(appProperties.getJwt().getSecret().getBytes());
     Map<String, Object> claims = new HashMap<>();
 
-claims.put("role", user.getRole().name());
+    claims.put(SecurityConstants.ROLE_CLAIM, user.getRole().name());
 
-    return Jwts.builder()
-    .setClaims(claims)
+    var builder = Jwts.builder()
+        .setClaims(claims)
         .setSubject(user.getEmail())
         .setIssuedAt(new Date())
         .setExpiration(
-            new Date(System.currentTimeMillis() + 1000*60*60))
-        .signWith(key, SignatureAlgorithm.HS256)
-        .compact();
+            new Date(System.currentTimeMillis() + appProperties.getJwt().getAccessExpiration().toMillis()))
+        .signWith(key, SignatureAlgorithm.HS256);
+
+    if (appProperties.getJwt().getIssuer() != null) {
+      builder.setIssuer(appProperties.getJwt().getIssuer());
+    }
+
+    return builder.compact();
   }
+
   
   public String extractEmail(String token) {
 
-    Key key = Keys.hmacShaKeyFor(secretKey.getBytes());
+    Key key = Keys.hmacShaKeyFor(appProperties.getJwt().getSecret().getBytes());
 
     return Jwts.parserBuilder()
         .setSigningKey(key)
@@ -56,4 +64,4 @@ claims.put("role", user.getRole().name());
 
     return extractedEmail.equals(email);
   }
-}
+}

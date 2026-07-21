@@ -1,0 +1,49 @@
+package com.example.devify_backend.config;
+
+import lombok.Getter;
+import lombok.Setter;
+import org.springframework.boot.context.properties.ConfigurationProperties;
+
+import java.time.Duration;
+
+@ConfigurationProperties(prefix = "app")
+@Getter
+@Setter
+public class AppProperties {
+
+    private String name;
+    private String baseUrl;
+    private String frontendUrl;
+
+    private final Mail mail = new Mail();
+    private final Jwt jwt = new Jwt();
+    private final Verification verification = new Verification();
+    private final PasswordReset passwordReset = new PasswordReset();
+
+    @Getter
+    @Setter
+    public static class Mail {
+        private String from;
+    }
+
+    @Getter
+    @Setter
+    public static class Jwt {
+        private String secret;
+        private String issuer;
+        private Duration accessExpiration;
+        private Duration refreshExpiration;
+    }
+
+    @Getter
+    @Setter
+    public static class Verification {
+        private Duration expiration;
+    }
+
+    @Getter
+    @Setter
+    public static class PasswordReset {
+        private Duration expiration;
+    }
+}

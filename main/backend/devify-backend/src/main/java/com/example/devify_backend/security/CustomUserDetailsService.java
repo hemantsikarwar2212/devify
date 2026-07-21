@@ -34,6 +34,7 @@ public class CustomUserDetailsService
         user.getPassword(),
         List.of(
             new SimpleGrantedAuthority(
-                "ROLE_" + user.getRole().name())));
+                SecurityConstants.ROLE_PREFIX + user.getRole().name())));
+
   }
 }
