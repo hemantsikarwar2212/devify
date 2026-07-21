@@ -30,4 +30,12 @@ public class User {
 
   @Column(nullable = false, columnDefinition = "boolean default false")
   private boolean emailVerified;
+
+  @org.hibernate.annotations.CreationTimestamp
+  @Column(nullable = false, updatable = false)
+  private java.time.LocalDateTime createdAt;
+
+  @org.hibernate.annotations.UpdateTimestamp
+  @Column(nullable = false)
+  private java.time.LocalDateTime updatedAt;
 }

@@ -14,7 +14,9 @@ import java.util.UUID;
 @NoArgsConstructor
 @Builder
 @Entity
-@Table(name = "email_verification_tokens")
+@Table(name = "email_verification_tokens", indexes = {
+    @Index(name = "idx_email_verification_tokens_user_id", columnList = "user_id")
+})
 public class EmailVerificationToken {
 
 //     EmailVerificationToken

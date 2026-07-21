@@ -12,7 +12,9 @@ import java.util.UUID;
 @NoArgsConstructor
 @Builder
 @Entity
-@Table(name = "password_reset_tokens")
+@Table(name = "password_reset_tokens", indexes = {
+    @Index(name = "idx_password_reset_tokens_user_id", columnList = "user_id")
+})
 public class PasswordResetToken {
 
     @Id
