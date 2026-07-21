@@ -74,6 +74,7 @@ public class SessionService {
   }
 
 // revoke a session
+@Transactional
 public void revokeSession(String refreshToken) {
 
   Session session = validateSession(refreshToken);
@@ -146,6 +147,7 @@ public Session findSessionById(
 
 
 // Method to revoke a session using ID ---; 
+@Transactional
 public void revokeSessionById(
     Long sessionId) {
 

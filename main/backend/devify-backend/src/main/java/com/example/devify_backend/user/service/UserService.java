@@ -94,6 +94,7 @@ mailService.sendVerificationEmail(
   
 
   //Updating the Role of the user
+  @Transactional
   public UpdateRoleResponse updateRole(Long userId,UpdateRoleRequest request){
           User user = userRepository.findById(userId).orElseThrow(
             () -> new UserNotFoundException("User Not Found")
