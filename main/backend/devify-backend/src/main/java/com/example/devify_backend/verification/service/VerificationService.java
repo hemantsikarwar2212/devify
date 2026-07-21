@@ -83,8 +83,13 @@ public class VerificationService {
 
     @Transactional
     public ResendVerificationResponse resendVerificationEmail(ResendVerificationRequest request){
-        User user = userRepository.findByEmail(request.email())
-            .orElseThrow(() -> new UserNotFoundException("User not found"));
+        Optional<User> optionalUser = userRepository.findByEmail(request.email());
+
+        if (optionalUser.isEmpty()) {
+            return new ResendVerificationResponse("If an account exists with that email, a verification email has been sent.");
+        }
+
+        User user = optionalUser.get();
 
         if (user.isEmailVerified()) {
             throw new EmailAlreadyVerifiedException("Email is already verified.");
@@ -100,7 +105,7 @@ public class VerificationService {
                 user.getEmail(),
                 verificationLink);
 
-        return new ResendVerificationResponse("Verification email sent successfully.");
+        return new ResendVerificationResponse("If an account exists with that email, a verification email has been sent.");
     }
 
 

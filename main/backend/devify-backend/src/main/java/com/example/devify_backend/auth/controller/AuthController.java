@@ -53,7 +53,7 @@ class AuthController{
 
   // login a user and return a login response
   @PostMapping("/login")
-  public LoginResponse login(@RequestBody LoginRequest request) {
+  public LoginResponse login(@jakarta.validation.Valid @RequestBody LoginRequest request) {
     return authService.login(request);
   }
 
@@ -110,7 +110,7 @@ public ResponseEntity<String> verifyEmail(
 
 @PostMapping("/resend-verification")
 public ResponseEntity<ResendVerificationResponse> resendVerification(
-        @RequestBody ResendVerificationRequest request) {
+        @jakarta.validation.Valid @RequestBody ResendVerificationRequest request) {
 
     return ResponseEntity.ok(
             verificationService.resendVerificationEmail(request));

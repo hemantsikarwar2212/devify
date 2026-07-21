@@ -22,6 +22,14 @@ public class JwtService {
     this.appProperties = appProperties;
   }
 
+  @jakarta.annotation.PostConstruct
+  public void validateSecretKey() {
+    String secret = appProperties.getJwt() != null ? appProperties.getJwt().getSecret() : null;
+    if (secret == null || secret.getBytes(java.nio.charset.StandardCharsets.UTF_8).length < 32) {
+      throw new IllegalStateException("JWT Secret must be defined and at least 256 bits (32 bytes) long.");
+    }
+  }
+
   //JWT 
   public String generateToken(User user) {
 

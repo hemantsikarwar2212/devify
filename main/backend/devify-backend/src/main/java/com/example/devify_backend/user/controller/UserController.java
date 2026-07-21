@@ -27,7 +27,7 @@ public class UserController {
 
 @PostMapping
 public ResponseEntity<UserResponse> createUser(
-        @RequestBody CreateUserRequest request) {
+        @jakarta.validation.Valid @RequestBody CreateUserRequest request) {
 
     return ResponseEntity.ok(
             userService.createUser(request));
@@ -44,8 +44,7 @@ public ResponseEntity<UserResponse> createUser(
     return authentication.getName();
   }
 
-
-  @PreAuthorize("hasRole('ADMIN')")
+@PreAuthorize("hasRole('ADMIN')")
 @GetMapping("/admin")
 public String adminOnly() {
     return "Welcome Admin";
@@ -54,8 +53,7 @@ public String adminOnly() {
 
 
 
-
-// @PreAuthorize("hasRole('ADMIN')")
+ @PreAuthorize("hasRole('ADMIN')")
 @PutMapping("/{id}/role")
 public UpdateRoleResponse updateRole(@PathVariable Long id, @RequestBody UpdateRoleRequest request){
   return userService.updateRole(id,request);

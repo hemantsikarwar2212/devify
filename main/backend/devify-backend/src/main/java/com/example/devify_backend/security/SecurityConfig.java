@@ -35,13 +35,13 @@ public class SecurityConfig {
     http
         .csrf(csrf -> csrf.disable())
         .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-        .exceptionHandling(exception ->
-    exception.authenticationEntryPoint(
-        authenticationEntryPoint))
+        .exceptionHandling(exception -> exception.authenticationEntryPoint(authenticationEntryPoint))
         .authorizeHttpRequests(auth -> auth
             .requestMatchers(
+                org.springframework.http.HttpMethod.POST, "/users")
+            .permitAll()
+            .requestMatchers(
                 "/health",
-                "/users",
                 "/auth/resend-verification",
                 "/auth/verify",
                 "/auth/login",

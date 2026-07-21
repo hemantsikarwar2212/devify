@@ -49,6 +49,15 @@ public class GlobalExceptionHandler {
     return buildErrorResponse(ex.getMessage(), HttpStatus.BAD_REQUEST);
   }
 
+  // Handler for DTO validation errors (@Valid failures)
+  @ExceptionHandler(org.springframework.web.bind.MethodArgumentNotValidException.class)
+  public ResponseEntity<ApiError> handleValidationException(org.springframework.web.bind.MethodArgumentNotValidException ex) {
+    String errorMessage = ex.getBindingResult().getFieldErrors().stream()
+        .map(error -> error.getField() + ": " + error.getDefaultMessage())
+        .collect(java.util.stream.Collectors.joining(", "));
+    return buildErrorResponse(errorMessage.isEmpty() ? "Validation failed" : errorMessage, HttpStatus.BAD_REQUEST);
+  }
+
   // Handle user already exists exception (409 Conflict)
   @ExceptionHandler(UserAlreadyExistsException.class)
   public ResponseEntity<ApiError> handleUserAlreadyExists(UserAlreadyExistsException ex) {

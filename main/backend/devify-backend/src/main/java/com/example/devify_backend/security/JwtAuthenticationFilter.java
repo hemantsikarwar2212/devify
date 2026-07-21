@@ -41,25 +41,24 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     String token = authHeader.substring(SecurityConstants.BEARER_PREFIX.length());
 
 
-    String email = jwtService.extractEmail(token);
-    //System.out.println("token: " + token);
+    try {
+      String email = jwtService.extractEmail(token);
 
-    if (email != null &&
-        SecurityContextHolder.getContext().getAuthentication() == null) {
+      if (email != null && SecurityContextHolder.getContext().getAuthentication() == null) {
+        UserDetails userDetails = customUserDetailsService.loadUserByUsername(email);
 
-     UserDetails userDetails =
-        customUserDetailsService.loadUserByUsername(email);
-
-UsernamePasswordAuthenticationToken authentication =
-        new UsernamePasswordAuthenticationToken(
-                userDetails,
-                null,
-                userDetails.getAuthorities()
-        );
-          //System.out.println("Authenticated user: " + email);
-      SecurityContextHolder.getContext()
-          .setAuthentication(authentication);
-          //System.out.println("Authentication set for user: " + email);
+        if (jwtService.isTokenValid(token, userDetails.getUsername())) {
+          UsernamePasswordAuthenticationToken authentication =
+              new UsernamePasswordAuthenticationToken(
+                  userDetails,
+                  null,
+                  userDetails.getAuthorities()
+              );
+          SecurityContextHolder.getContext().setAuthentication(authentication);
+        }
+      }
+    } catch (Exception ex) {
+      logger.warn("JWT authentication failed: " + ex.getMessage());
     }
 
     filterChain.doFilter(request, response);
