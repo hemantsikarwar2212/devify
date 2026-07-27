@@ -8,6 +8,6 @@ import org.springframework.web.bind.annotation.RestController;
 public class HealthController {
   @GetMapping("/health")
   public String healthCheck() {
-    return "Devify Backend is healthy!";
+    return "Devify Backend is healthy! and working fine .";
   }
 }
