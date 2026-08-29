@@ -2,7 +2,7 @@
 
 | Metric | Score (out of 10) |
 |--------|-------------------|
-| **Google OAuth2/OIDC Integration** | **10 / 10** |
+| **Google & GitHub OAuth2/OIDC Integration** | **10 / 10** |
 | **Security Design & Account Linking** | **10 / 10** |
 | **Persistence Mappings (OAuthIdentity)** | **9.5 / 10** |
 | **Spring Security configuration** | **10 / 10** |

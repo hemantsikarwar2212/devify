@@ -63,6 +63,22 @@ To enable Google OAuth2 login:
 
 ---
 
+## 3.5. Configuring GitHub Developer Credentials
+
+To enable GitHub OAuth2 login:
+
+1.  Log in to your GitHub account and navigate to **Settings** -> **Developer Settings** -> **OAuth Apps**.
+2.  Click **Register a new application** (or **New OAuth App**).
+3.  Configure the details:
+    *   **Application Name**: `Devify Backend`
+    *   **Homepage URL**: `http://localhost:8080` (or your frontend landing client path)
+    *   **Authorization callback URL**: `http://localhost:8080/login/oauth2/code/github`
+4.  Click **Register Application**.
+5.  Generate a new **Client Secret**.
+6.  Copy the generated **Client ID** and **Client Secret** into your `.env` file under `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET`.
+
+---
+
 ## 4. Building and Running the Application
 
 ### 📋 Build & Compile

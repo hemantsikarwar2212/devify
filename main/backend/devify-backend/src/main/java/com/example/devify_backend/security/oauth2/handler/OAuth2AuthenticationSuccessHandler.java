@@ -14,6 +14,7 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.oauth2.client.authentication.OAuth2AuthenticationToken;
 import org.springframework.security.oauth2.core.user.OAuth2User;
 import org.springframework.security.web.authentication.SimpleUrlAuthenticationSuccessHandler;
 import org.springframework.stereotype.Component;
@@ -51,9 +52,29 @@ public class OAuth2AuthenticationSuccessHandler extends SimpleUrlAuthenticationS
             return;
         }
 
-        OAuth2User oAuth2User = (OAuth2User) authentication.getPrincipal();
+        OAuth2AuthenticationToken oauthToken = (OAuth2AuthenticationToken) authentication;
+        String registrationId = oauthToken.getAuthorizedClientRegistrationId();
+        AuthProvider provider;
+        try {
+            provider = AuthProvider.valueOf(registrationId.toUpperCase());
+        } catch (IllegalArgumentException e) {
+            sendErrorRedirect(request, response, "Unsupported OAuth provider: " + registrationId);
+            return;
+        }
+
+        OAuth2User oAuth2User = oauthToken.getPrincipal();
         String email = oAuth2User.getAttribute("email");
-        String providerUserId = oAuth2User.getAttribute("sub");
+        String providerUserId = null;
+
+        if (AuthProvider.GOOGLE.equals(provider)) {
+            providerUserId = oAuth2User.getAttribute("sub");
+        } else if (AuthProvider.GITHUB.equals(provider)) {
+            Object idVal = oAuth2User.getAttribute("id");
+            if (idVal != null) {
+                providerUserId = idVal.toString();
+            }
+        }
+
         if (providerUserId == null) {
             providerUserId = oAuth2User.getName();
         }
@@ -65,7 +86,7 @@ public class OAuth2AuthenticationSuccessHandler extends SimpleUrlAuthenticationS
 
         // 1. Check if OAuthIdentity already exists
         Optional<OAuthIdentity> existingIdentity = oAuthIdentityRepository
-                .findByProviderAndProviderUserId(AuthProvider.GOOGLE, providerUserId);
+                .findByProviderAndProviderUserId(provider, providerUserId);
 
         User user;
         if (existingIdentity.isPresent()) {
@@ -80,19 +101,22 @@ public class OAuth2AuthenticationSuccessHandler extends SimpleUrlAuthenticationS
                     sendErrorRedirect(request, response, "Account linking not allowed for unverified local users.");
                     return;
                 }
-                // If verified, link Google account
+                // If verified, link account
                 OAuthIdentity newIdentity = OAuthIdentity.builder()
                         .user(user)
-                        .provider(AuthProvider.GOOGLE)
+                        .provider(provider)
                         .providerUserId(providerUserId)
                         .email(email)
                         .build();
                 oAuthIdentityRepository.save(newIdentity);
             } else {
-                // 3. First-time login: provision new user and link Google account
+                // 3. First-time login: provision new user and link account
                 String name = oAuth2User.getAttribute("name");
                 if (name == null) {
                     name = oAuth2User.getAttribute("given_name");
+                }
+                if (name == null) {
+                    name = oAuth2User.getAttribute("login"); // GitHub username fallback
                 }
                 if (name == null) {
                     name = email.split("@")[0];
@@ -109,7 +133,7 @@ public class OAuth2AuthenticationSuccessHandler extends SimpleUrlAuthenticationS
 
                 OAuthIdentity newIdentity = OAuthIdentity.builder()
                         .user(user)
-                        .provider(AuthProvider.GOOGLE)
+                        .provider(provider)
                         .providerUserId(providerUserId)
                         .email(email)
                         .build();
@@ -125,7 +149,7 @@ public class OAuth2AuthenticationSuccessHandler extends SimpleUrlAuthenticationS
         String targetUrl = UriComponentsBuilder.fromUriString(appProperties.getOauth2().getAuthorizedRedirectUri())
                 .queryParam("token", accessToken)
                 .queryParam("refresh_token", session.getRefreshToken())
-                .build().toUriString();
+                .build().encode().toUriString();
 
         clearAuthenticationAttributes(request);
         getRedirectStrategy().sendRedirect(request, response, targetUrl);
@@ -135,7 +159,7 @@ public class OAuth2AuthenticationSuccessHandler extends SimpleUrlAuthenticationS
             throws IOException {
         String targetUrl = UriComponentsBuilder.fromUriString(appProperties.getFrontendUrl() + "/login")
                 .queryParam("error", errorMessage)
-                .build().toUriString();
+                .build().encode().toUriString();
         clearAuthenticationAttributes(request);
         getRedirectStrategy().sendRedirect(request, response, targetUrl);
     }
