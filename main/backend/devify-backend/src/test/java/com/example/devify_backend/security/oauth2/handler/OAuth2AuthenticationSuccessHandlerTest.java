@@ -21,9 +21,12 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.security.oauth2.client.authentication.OAuth2AuthenticationToken;
 import org.springframework.security.oauth2.core.user.OAuth2User;
+import org.springframework.http.HttpHeaders;
 import org.springframework.security.web.RedirectStrategy;
 
+import java.io.IOException;
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
@@ -122,9 +125,15 @@ class OAuth2AuthenticationSuccessHandlerTest {
         verify(redirectStrategy).sendRedirect(any(), any(), redirectUrlCaptor.capture());
         
         String redirectUrl = redirectUrlCaptor.getValue();
-        assertTrue(redirectUrl.contains("token=access-token-111"));
-        assertTrue(redirectUrl.contains("refresh_token=refresh-token-111"));
-        assertTrue(redirectUrl.startsWith("http://localhost:5173/oauth2/redirect"));
+        assertFalse(redirectUrl.contains("token="));
+        assertFalse(redirectUrl.contains("refresh_token="));
+        assertEquals("http://localhost:5173/oauth2/redirect", redirectUrl);
+
+        ArgumentCaptor<String> cookieCaptor = ArgumentCaptor.forClass(String.class);
+        verify(response, times(2)).addHeader(eq(HttpHeaders.SET_COOKIE), cookieCaptor.capture());
+        List<String> cookies = cookieCaptor.getAllValues();
+        assertTrue(cookies.stream().anyMatch(c -> c.contains("access_token=access-token-111")));
+        assertTrue(cookies.stream().anyMatch(c -> c.contains("refresh_token=refresh-token-111")));
     }
 
     @Test
@@ -173,8 +182,15 @@ class OAuth2AuthenticationSuccessHandlerTest {
         ArgumentCaptor<String> redirectUrlCaptor = ArgumentCaptor.forClass(String.class);
         verify(redirectStrategy).sendRedirect(any(), any(), redirectUrlCaptor.capture());
         String redirectUrl = redirectUrlCaptor.getValue();
-        assertTrue(redirectUrl.contains("token=access-token-222"));
-        assertTrue(redirectUrl.contains("refresh_token=refresh-token-222"));
+        assertFalse(redirectUrl.contains("token="));
+        assertFalse(redirectUrl.contains("refresh_token="));
+        assertEquals("http://localhost:5173/oauth2/redirect", redirectUrl);
+
+        ArgumentCaptor<String> cookieCaptor = ArgumentCaptor.forClass(String.class);
+        verify(response, times(2)).addHeader(eq(HttpHeaders.SET_COOKIE), cookieCaptor.capture());
+        List<String> cookies = cookieCaptor.getAllValues();
+        assertTrue(cookies.stream().anyMatch(c -> c.contains("access_token=access-token-222")));
+        assertTrue(cookies.stream().anyMatch(c -> c.contains("refresh_token=refresh-token-222")));
     }
 
     @Test
@@ -209,7 +225,19 @@ class OAuth2AuthenticationSuccessHandlerTest {
         // Assert
         verify(userRepository, never()).save(any(User.class));
         verify(oAuthIdentityRepository, never()).save(any(OAuthIdentity.class));
-        verify(redirectStrategy).sendRedirect(any(), any(), anyString());
+        
+        ArgumentCaptor<String> redirectUrlCaptor = ArgumentCaptor.forClass(String.class);
+        verify(redirectStrategy).sendRedirect(any(), any(), redirectUrlCaptor.capture());
+        String redirectUrl = redirectUrlCaptor.getValue();
+        assertFalse(redirectUrl.contains("token="));
+        assertFalse(redirectUrl.contains("refresh_token="));
+        assertEquals("http://localhost:5173/oauth2/redirect", redirectUrl);
+
+        ArgumentCaptor<String> cookieCaptor = ArgumentCaptor.forClass(String.class);
+        verify(response, times(2)).addHeader(eq(HttpHeaders.SET_COOKIE), cookieCaptor.capture());
+        List<String> cookies = cookieCaptor.getAllValues();
+        assertTrue(cookies.stream().anyMatch(c -> c.contains("access_token=access-token-333")));
+        assertTrue(cookies.stream().anyMatch(c -> c.contains("refresh_token=refresh-token-333")));
     }
 
     @Test
@@ -250,6 +278,19 @@ class OAuth2AuthenticationSuccessHandlerTest {
         assertEquals(AuthProvider.GITHUB, linkedIdentity.getProvider());
         assertEquals("443322", linkedIdentity.getProviderUserId());
         assertEquals(verifiedUser, linkedIdentity.getUser());
+
+        ArgumentCaptor<String> redirectUrlCaptor = ArgumentCaptor.forClass(String.class);
+        verify(redirectStrategy).sendRedirect(any(), any(), redirectUrlCaptor.capture());
+        String redirectUrl = redirectUrlCaptor.getValue();
+        assertFalse(redirectUrl.contains("token="));
+        assertFalse(redirectUrl.contains("refresh_token="));
+        assertEquals("http://localhost:5173/oauth2/redirect", redirectUrl);
+
+        ArgumentCaptor<String> cookieCaptor = ArgumentCaptor.forClass(String.class);
+        verify(response, times(2)).addHeader(eq(HttpHeaders.SET_COOKIE), cookieCaptor.capture());
+        List<String> cookies = cookieCaptor.getAllValues();
+        assertTrue(cookies.stream().anyMatch(c -> c.contains("access_token=access-token-444")));
+        assertTrue(cookies.stream().anyMatch(c -> c.contains("refresh_token=refresh-token-444")));
     }
 
     @Test

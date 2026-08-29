@@ -13,6 +13,8 @@ import com.example.devify_backend.user.repository.UserRepository;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.ResponseCookie;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.oauth2.client.authentication.OAuth2AuthenticationToken;
 import org.springframework.security.oauth2.core.user.OAuth2User;
@@ -145,10 +147,30 @@ public class OAuth2AuthenticationSuccessHandler extends SimpleUrlAuthenticationS
         Session session = sessionService.createSession(user);
         String accessToken = jwtService.generateToken(user);
 
-        // 5. Redirect to frontend with tokens
+        // 4.5. Set cookies for transient handoff
+        boolean isSecure = request.isSecure();
+
+        ResponseCookie accessCookie = ResponseCookie.from("access_token", accessToken)
+                .secure(isSecure)
+                .httpOnly(false)
+                .path("/")
+                .maxAge(60) // valid for 1 minute
+                .sameSite("Lax")
+                .build();
+
+        ResponseCookie refreshCookie = ResponseCookie.from("refresh_token", session.getRefreshToken())
+                .secure(isSecure)
+                .httpOnly(false)
+                .path("/")
+                .maxAge(60) // valid for 1 minute
+                .sameSite("Lax")
+                .build();
+
+        response.addHeader(HttpHeaders.SET_COOKIE, accessCookie.toString());
+        response.addHeader(HttpHeaders.SET_COOKIE, refreshCookie.toString());
+
+        // 5. Redirect cleanly to frontend with no query parameters
         String targetUrl = UriComponentsBuilder.fromUriString(appProperties.getOauth2().getAuthorizedRedirectUri())
-                .queryParam("token", accessToken)
-                .queryParam("refresh_token", session.getRefreshToken())
                 .build().encode().toUriString();
 
         clearAuthenticationAttributes(request);
