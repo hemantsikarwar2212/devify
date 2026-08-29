@@ -18,17 +18,21 @@ import com.example.devify_backend.security.JwtAuthenticationEntryPoint;
 public class SecurityConfig {
   private final JwtAuthenticationFilter jwtAuthenticationFilter;
   private final JwtAuthenticationEntryPoint authenticationEntryPoint;
+  private final com.example.devify_backend.security.oauth2.handler.OAuth2AuthenticationSuccessHandler oauth2SuccessHandler;
+  private final com.example.devify_backend.security.oauth2.handler.OAuth2AuthenticationFailureHandler oauth2FailureHandler;
 
-
-  public SecurityConfig(JwtAuthenticationFilter jwtAuthenticationFilter,JwtAuthenticationEntryPoint authenticationEntryPoint) {
+  public SecurityConfig(
+      JwtAuthenticationFilter jwtAuthenticationFilter,
+      JwtAuthenticationEntryPoint authenticationEntryPoint,
+      com.example.devify_backend.security.oauth2.handler.OAuth2AuthenticationSuccessHandler oauth2SuccessHandler,
+      com.example.devify_backend.security.oauth2.handler.OAuth2AuthenticationFailureHandler oauth2FailureHandler) {
     this.jwtAuthenticationFilter = jwtAuthenticationFilter;
     this.authenticationEntryPoint = authenticationEntryPoint;
+    this.oauth2SuccessHandler = oauth2SuccessHandler;
+    this.oauth2FailureHandler = oauth2FailureHandler;
   }
 
- 
-
   @Bean
-
   public SecurityFilterChain securityFilterChain(HttpSecurity http)
       throws Exception {
 
@@ -51,11 +55,13 @@ public class SecurityConfig {
                 "/auth/reset-password")
             .permitAll()
             .anyRequest().authenticated())
+        .oauth2Login(oauth2 -> oauth2
+            .successHandler(oauth2SuccessHandler)
+            .failureHandler(oauth2FailureHandler))
         .addFilterBefore(
             jwtAuthenticationFilter,
             UsernamePasswordAuthenticationFilter.class);
 
     return http.build();
   }
-  
 }

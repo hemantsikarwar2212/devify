@@ -54,6 +54,12 @@ class SecurityConfigTest {
     @MockitoBean
     private CustomUserDetailsService customUserDetailsService;
 
+    @MockitoBean
+    private com.example.devify_backend.security.oauth2.handler.OAuth2AuthenticationSuccessHandler oauth2SuccessHandler;
+
+    @MockitoBean
+    private com.example.devify_backend.security.oauth2.handler.OAuth2AuthenticationFailureHandler oauth2FailureHandler;
+
     // =========================================================================
     // Public Endpoints (PermitAll)
     // =========================================================================
