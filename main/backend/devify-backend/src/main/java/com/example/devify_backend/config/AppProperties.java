@@ -19,6 +19,7 @@ public class AppProperties {
     private final Jwt jwt = new Jwt();
     private final Verification verification = new Verification();
     private final PasswordReset passwordReset = new PasswordReset();
+    private final Oauth2 oauth2 = new Oauth2();
 
     @Getter
     @Setter
@@ -45,5 +46,12 @@ public class AppProperties {
     @Setter
     public static class PasswordReset {
         private Duration expiration;
+    }
+
+    @Getter
+    @Setter
+    public static class Oauth2 {
+        private boolean enabled;
+        private String authorizedRedirectUri;
     }
 }
