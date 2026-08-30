@@ -1,0 +1,14 @@
+D:\devify\main\backend\devify-auth-starter\src\test\java\com\example\devify_backend\auth\controller\AuthControllerTest.java
+D:\devify\main\backend\devify-auth-starter\src\test\java\com\example\devify_backend\auth\service\AuthServiceTest.java
+D:\devify\main\backend\devify-auth-starter\src\test\java\com\example\devify_backend\config\DevifyAuthAutoConfigurationTest.java
+D:\devify\main\backend\devify-auth-starter\src\test\java\com\example\devify_backend\integration\AuthWorkflowIntegrationTest.java
+D:\devify\main\backend\devify-auth-starter\src\test\java\com\example\devify_backend\passwordreset\controller\PasswordResetControllerTest.java
+D:\devify\main\backend\devify-auth-starter\src\test\java\com\example\devify_backend\passwordreset\service\PasswordResetServiceTest.java
+D:\devify\main\backend\devify-auth-starter\src\test\java\com\example\devify_backend\security\JwtServiceTest.java
+D:\devify\main\backend\devify-auth-starter\src\test\java\com\example\devify_backend\security\oauth2\handler\OAuth2AuthenticationSuccessHandlerTest.java
+D:\devify\main\backend\devify-auth-starter\src\test\java\com\example\devify_backend\security\SecurityConfigTest.java
+D:\devify\main\backend\devify-auth-starter\src\test\java\com\example\devify_backend\session\service\SessionServiceTest.java
+D:\devify\main\backend\devify-auth-starter\src\test\java\com\example\devify_backend\TestApplication.java
+D:\devify\main\backend\devify-auth-starter\src\test\java\com\example\devify_backend\user\controller\UserControllerTest.java
+D:\devify\main\backend\devify-auth-starter\src\test\java\com\example\devify_backend\user\service\UserServiceTest.java
+D:\devify\main\backend\devify-auth-starter\src\test\java\com\example\devify_backend\verification\service\VerificationServiceTest.java

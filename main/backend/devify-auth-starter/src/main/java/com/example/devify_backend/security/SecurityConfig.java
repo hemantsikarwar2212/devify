@@ -1,25 +1,32 @@
 package com.example.devify_backend.security;
 
+import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.web.SecurityFilterChain;
-
+import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
+import com.example.devify_backend.config.AppProperties;
 import com.example.devify_backend.security.JwtAuthenticationEntryPoint;
 
-
+import java.util.ArrayList;
+import java.util.List;
 
 @Configuration
+@EnableWebSecurity
 @EnableMethodSecurity
 public class SecurityConfig {
   private final JwtAuthenticationFilter jwtAuthenticationFilter;
   private final JwtAuthenticationEntryPoint authenticationEntryPoint;
   private final com.example.devify_backend.security.oauth2.handler.OAuth2AuthenticationSuccessHandler oauth2SuccessHandler;
   private final com.example.devify_backend.security.oauth2.handler.OAuth2AuthenticationFailureHandler oauth2FailureHandler;
+
+  @org.springframework.beans.factory.annotation.Autowired(required = false)
+  private AppProperties appProperties;
 
   public SecurityConfig(
       JwtAuthenticationFilter jwtAuthenticationFilter,
@@ -33,8 +40,24 @@ public class SecurityConfig {
   }
 
   @Bean
+  @ConditionalOnMissingBean(SecurityFilterChain.class)
   public SecurityFilterChain securityFilterChain(HttpSecurity http)
       throws Exception {
+
+    List<String> permitAllPaths = new ArrayList<>(List.of(
+        "/health",
+        "/auth/resend-verification",
+        "/auth/verify",
+        "/auth/login",
+        "/auth/refresh",
+        "/auth/logout",
+        "/auth/forgot-password",
+        "/auth/reset-password"
+    ));
+
+    if (appProperties != null && appProperties.getSecurity() != null && appProperties.getSecurity().getPublicPaths() != null) {
+        permitAllPaths.addAll(appProperties.getSecurity().getPublicPaths());
+    }
 
     http
         .csrf(csrf -> csrf.disable())
@@ -44,15 +67,7 @@ public class SecurityConfig {
             .requestMatchers(
                 org.springframework.http.HttpMethod.POST, "/users")
             .permitAll()
-            .requestMatchers(
-                "/health",
-                "/auth/resend-verification",
-                "/auth/verify",
-                "/auth/login",
-                "/auth/refresh",
-                "/auth/logout",
-                "/auth/forgot-password",
-                "/auth/reset-password")
+            .requestMatchers(permitAllPaths.toArray(new String[0]))
             .permitAll()
             .anyRequest().authenticated())
         .oauth2Login(oauth2 -> oauth2

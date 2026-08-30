@@ -6,20 +6,28 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 
 import java.time.Duration;
 
-@ConfigurationProperties(prefix = "app")
+@ConfigurationProperties(prefix = "devify")
 @Getter
 @Setter
 public class AppProperties {
 
+    private boolean enabled = true;
     private String name;
     private String baseUrl;
     private String frontendUrl;
 
+    private final Security security = new Security();
     private final Mail mail = new Mail();
     private final Jwt jwt = new Jwt();
     private final Verification verification = new Verification();
     private final PasswordReset passwordReset = new PasswordReset();
     private final Oauth2 oauth2 = new Oauth2();
+
+    @Getter
+    @Setter
+    public static class Security {
+        private java.util.List<String> publicPaths = new java.util.ArrayList<>();
+    }
 
     @Getter
     @Setter
