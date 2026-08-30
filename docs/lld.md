@@ -26,150 +26,122 @@ The schema is built on PostgreSQL (Production) and H2 (Testing). Relationships a
         │ 1          │ 1
         │            │
         │ *          └─────────────────────────────┐
+        │                                          │
   ┌─────┴───────────────────┐                      │
   │        sessions         │                      │ *
   ├─────────────────────────┤            ┌─────────┴───────────────┐
   │ id          (BIGINT, PK)│            │     oauth_identities    │
-  │ user_id    (BIGINT, FK) │            ├─────────────────────────┤
-  │ refresh_token(VARCHAR,UQ)            │ id          (BIGINT, PK)│
-  │ created_at  (TIMESTAMP) │            │ user_id    (BIGINT, FK) │
-  │ expires_at  (TIMESTAMP) │            │ provider      (VARCHAR) │
-  │ revoked       (BOOLEAN) │            │ provider_user_id(VARC) │
-  └─────────────────────────┘            │ email         (VARCHAR) │
-                                         │ created_at  (TIMESTAMP) │
+  ├─────────────────────────┤            ├─────────────────────────┤
+  │ user_id    (BIGINT, FK) │            │ id          (BIGINT, PK)│
+  │ refresh_token(VARCHAR,UQ)            │ user_id    (BIGINT, FK) │
+  │ created_at  (TIMESTAMP) │            │ provider      (VARCHAR) │
+  │ expires_at  (TIMESTAMP) │            │ provider_user_id(VARC) │
+  │ revoked       (BOOLEAN) │            │ email         (VARCHAR) │
+  └─────────────────────────┘            │ created_at  (TIMESTAMP) │
                                          │ updated_at  (TIMESTAMP) │
                                          └─────────────────────────┘
 ```
 
 ### 📋 `users` Table
-Stores primary user accounts. Created from [User.java](file:///d:/devify/main/backend/devify-backend/src/main/java/com/example/devify_backend/user/entity/User.java).
+Stores primary user accounts. Class mapping: `com.example.devify_backend.user.entity.User`.
 *   `id`: Primary key, auto-incremented.
 *   `email`: String, `unique = true`, `nullable = false`. Primary login parameter.
 *   `password`: BCrypt hashed string. Can be empty for social-only users.
-*   `role`: String (maps to `com.example.devify_backend.user.enums.Role`: `USER`, `ADMIN`).
+*   `role`: String (maps to enum `com.example.devify_backend.user.enums.Role`: `USER`, `ADMIN`).
 *   `enabled`: Boolean (whether user is verified and allowed to login).
 *   `email_verified`: Boolean.
 
 ### 📋 `sessions` Table
-Tracks active user devices/refresh tokens. Created from [Session.java](file:///d:/devify/main/backend/devify-backend/src/main/java/com/example/devify_backend/session/entity/Session.java).
+Tracks active user devices/refresh tokens. Class mapping: `com.example.devify_backend.session.entity.Session`.
 *   `id`: Primary key.
 *   `user_id`: Foreign key referencing `users(id)`, non-null.
 *   `refresh_token`: UUID String, `unique = true`, `nullable = false`.
 *   `revoked`: Boolean (used to blacklist compromised or logged-out tokens).
 *   `expires_at`: Timestamp.
-*   *Index*: `idx_sessions_user_id` on the `user_id` column.
 
 ### 📋 `oauth_identities` Table
-Maps local accounts to federated login profiles. Created from [OAuthIdentity.java](file:///d:/devify/main/backend/devify-backend/src/main/java/com/example/devify_backend/auth/oauth2/entity/OAuthIdentity.java).
+Maps local accounts to federated login profiles. Class mapping: `com.example.devify_backend.auth.oauth2.entity.OAuthIdentity`.
 *   `id`: Primary key.
 *   `user_id`: Foreign key referencing `users(id)`, non-null.
-*   `provider`: String representation of the enum `AuthProvider` (e.g., `GOOGLE`).
-*   `provider_user_id`: The provider's unique ID for the user (specifically the standard claim `sub` from the OIDC payload).
+*   `provider`: String representation of the enum `OAuthProvider` (`GOOGLE`, `GITHUB`).
+*   `provider_user_id`: The provider's unique ID (Google `sub` or GitHub numeric `id` converted to String).
 *   `email`: String (email returned from the provider).
 *   *Unique Constraint*: `uq_provider_user_id` on composite columns `(provider, providerUserId)`.
-*   *Index*: `idx_oauth_identities_user_id` on the `user_id` column.
 
 ---
 
-## 2. Package & Class Layout
+## 2. Modular Package & Class Layout
 
-The codebase uses a domain-driven package organization:
+Following Phase 8, the codebase is split into starter library classes and host consumer routes:
 
+### 📦 Module 1: `devify-auth-starter` (Authentication Engine)
 ```
 com.example.devify_backend
- ├── config                     (Configuration classes)
- │    ├── AppProperties.java    (Centralized property configuration binder)
- │    ├── JwtConfiguration.java (Binds configuration properties)
- │    └── PasswordConfig.java   (BCrypt encoder registration)
- ├── auth                       (Core local & federated credential operations)
+ ├── config                     (Auto-Configuration and Properties)
+ │    ├── AppProperties.java    (Holds properties mapped to devify.* prefix)
+ │    ├── DevifyAuthAutoConfiguration.java (Main library starter scan configurations)
+ │    ├── PasswordConfig.java   (BCrypt encoder registration)
+ │    └── META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports (Registry)
+ ├── auth                       (Direct auth controller routes)
  │    ├── controller
- │    │    └── AuthController.java (Handles API routes /auth/*)
- │    ├── service
- │    │    └── AuthService.java    (Processes credentials and tokens)
- │    └── oauth2                (OAuth handlers and data objects)
- │         ├── entity
- │         │    ├── AuthProvider.java (Enum listing providers)
- │         │    └── OAuthIdentity.java (Association mapping model)
- │         └── repository
- │              └── OAuthIdentityRepository.java (Data query interface)
- ├── security                   (Authentication enforcement layer)
- │    ├── SecurityConfig.java   (Spring Security Filter Chain DSL config)
- │    ├── JwtAuthenticationFilter.java (Intercepts requests to parse Bearer tokens)
- │    ├── JwtService.java       (Decodes/Signs HS256 tokens)
- │    ├── CustomUserDetailsService.java (Translates DB users to Spring Security principals)
- │    └── oauth2
- │         └── handler
- │              ├── OAuth2AuthenticationSuccessHandler.java (Post-login router)
- │              └── OAuth2AuthenticationFailureHandler.java (Post-error router)
- ├── session                    (Refresh token sliding sessions)
- │    ├── entity
- │    │    └── Session.java
- │    ├── service
- │    │    └── SessionService.java
- │    └── repository
- │         └── SessionRepository.java
- ├── user                       (User accounts management)
- │    ├── entity
- │    │    └── User.java
- │    ├── service
- │    │    └── UserService.java
- │    └── repository
- │         └── UserRepository.java
- ├── verification               (Local registration email verification)
- └── passwordreset              (Local password change/recovery)
+ │    │    └── AuthController.java (Local logins, logout, and token refresh endpoints)
+ │    └── service
+ │         └── AuthService.java
+ ├── security                   (Filters and OAuth callback handlers)
+ │    ├── SecurityConfig.java   (Web Security chain and dynamic public paths configuration)
+ │    ├── JwtAuthenticationFilter.java (Parses Authorization Bearer token header)
+ │    ├── JwtService.java       (Token signature parser and generator)
+ │    ├── CustomUserDetailsService.java (Binds JPA repository users to security context)
+ │    └── oauth2/handler
+ │         ├── OAuth2AuthenticationSuccessHandler.java (Drives Solution A transient cookies setup)
+ │         └── OAuth2AuthenticationFailureHandler.java
+ ├── session                    (Database refresh sessions)
+ ├── user                       (User models and services)
+ ├── verification               (Email registration tokens)
+ └── passwordreset              (Password recovery tokens)
+```
+
+### 📦 Module 2: `devify-backend` (Consumer Web Application)
+```
+com.example.devify_backend
+ ├── DevifyBackendApplication.java (Host runnable Spring Boot app class)
+ └── consumer
+      └── ConsumerController.java  (Defines public, protected, and admin role endpoints)
 ```
 
 ---
 
-## 3. High-Priority Component Algorithms
+## 3. High-Priority Algorithms & Handlers
 
-### 🔑 JwtAuthenticationFilter: Process Pipeline
-1.  **Intercept Request**: Evaluates the `Authorization` header.
-    *   *Case 1*: Header is null or does not start with `Bearer `. Passes the request down the filter chain and returns.
-    *   *Case 2*: Parses token string after `Bearer `.
-2.  **Decrypt Claims**: Calls `jwtService.extractEmail(token)`.
-    *   If signature verification fails (keys mismatch or token expired), logs warnings, halts processing, and passes down the filter chain.
-3.  **Evaluate Context**: If the email is extracted successfully and the `SecurityContextHolder` is not authenticated:
-    *   Loads database user details using `CustomUserDetailsService`.
-    *   Checks `jwtService.isTokenValid(token, userDetails)`.
-    *   If valid, builds a `UsernamePasswordAuthenticationToken` using user authorities and sets it in the Security Context.
-4.  **Forward Request**: Continues filter execution.
+### 🔑 OAuth Principal Extraction & Identity Resolution
+In [OAuth2AuthenticationSuccessHandler.java](file:///d:/devify/main/backend/devify-auth-starter/src/main/java/com/example/devify_backend/security/oauth2/handler/OAuth2AuthenticationSuccessHandler.java), we dynamically resolve profiles based on provider:
+*   **Google**: Extracts OpenID Connect claims, fetching `sub` (String).
+*   **GitHub**: Extracts standard OAuth2 claims, fetching `id` (integer) and converting it to String via `.toString()`.
 
-### 🔑 Account-Linking Policy (Success Handler)
-Algorithm execution inside [OAuth2AuthenticationSuccessHandler.java](file:///d:/devify/main/backend/devify-backend/src/main/java/com/example/devify_backend/security/oauth2/handler/OAuth2AuthenticationSuccessHandler.java):
+### 🔑 Secure Transient Cookie Delivery (Solution A)
+The successful authentication handler sets two short-lived, transient cookies before performing the redirection:
 
 ```java
-// Extract Profile claims
-String email = oAuth2User.getAttribute("email");
-String sub = oAuth2User.getAttribute("sub");
-
-// 1. Query OAuthIdentity
-OAuthIdentity identity = oAuthIdentityRepository.findByProviderAndSub(GOOGLE, sub);
-
-if (identity != null) {
-    // Returning social user: login directly
-    User user = identity.getUser();
-    issueTokensAndRedirect(user);
-} else {
-    // 2. Query core User table by email
-    User user = userRepository.findByEmail(email);
+private void writeTokenCookies(HttpServletRequest request, HttpServletResponse response, String accessToken, String refreshToken) {
+    boolean isSecure = request.isSecure();
     
-    if (user != null) {
-        // Local user account exists
-        if (user.isEmailVerified() && user.isEnabled()) {
-            // Safe to merge: link Google and login
-            OAuthIdentity newIdentity = createIdentity(user, GOOGLE, sub);
-            issueTokensAndRedirect(user);
-        } else {
-            // Unverified local user: block potential account takeover
-            redirectToFrontendLoginWithError("Account linking not allowed for unverified local users.");
-        }
-    } else {
-        // 3. New User: Provision account & link provider
-        User newUser = createNewUser(email, name, enabled=true, verified=true);
-        OAuthIdentity newIdentity = createIdentity(newUser, GOOGLE, sub);
-        issueTokensAndRedirect(newUser);
-    }
+    // Create transient Access Token Cookie (Expires in 60s)
+    Cookie accessCookie = new Cookie("access_token", accessToken);
+    accessCookie.setHttpOnly(false); // Accessible to frontend scripts
+    accessCookie.setSecure(isSecure);
+    accessCookie.setPath("/");
+    accessCookie.setMaxAge(60);
+    accessCookie.setAttribute("SameSite", "Lax");
+    response.addCookie(accessCookie);
+    
+    // Create transient Refresh Token Cookie (Expires in 60s)
+    Cookie refreshCookie = new Cookie("refresh_token", refreshToken);
+    refreshCookie.setHttpOnly(false);
+    refreshCookie.setSecure(isSecure);
+    refreshCookie.setPath("/");
+    refreshCookie.setMaxAge(60);
+    refreshCookie.setAttribute("SameSite", "Lax");
+    response.addCookie(refreshCookie);
 }
 ```
 
@@ -177,7 +149,7 @@ if (identity != null) {
 
 ## 4. Exception Mapping Matrix
 
-Exception handling is centralized in [GlobalExceptionHandler.java](file:///d:/devify/main/backend/devify-backend/src/main/java/com/example/devify_backend/exception/GlobalExceptionHandler.java). The following table defines how exceptions map to HTTP response statuses:
+Exception handling is centralized in `GlobalExceptionHandler.java`. The following table defines how exceptions map to HTTP response statuses:
 
 | Exception Class | Target HTTP Status | Response Message |
 | :--- | :--- | :--- |

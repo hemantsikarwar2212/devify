@@ -1,6 +1,6 @@
-# 🚀 Usage & Deployment Guide — Devify Backend
+# 🚀 Usage & Deployment Guide — Devify Backend & Starter
 
-This guide outlines setup requirements, environment configuration, Google console setups, building procedures, and API specifications.
+This guide outlines setup requirements, environment configuration, Google/GitHub console setups, building procedures, and API specifications.
 
 ---
 
@@ -38,6 +38,10 @@ MAIL_PASSWORD=your_gmail_app_password
 GOOGLE_CLIENT_ID=your_google_client_id.apps.googleusercontent.com
 GOOGLE_CLIENT_SECRET=GOCSPX-your_google_client_secret
 
+# Federated Authentication (GitHub Developer settings details)
+GITHUB_CLIENT_ID=your_github_client_id
+GITHUB_CLIENT_SECRET=your_github_client_secret
+
 # Devify Host routing
 APP_BASE_URL=http://localhost:8080
 APP_FRONTEND_URL=http://localhost:5173
@@ -46,64 +50,55 @@ OAUTH2_REDIRECT_URI=http://localhost:5173/oauth2/redirect
 
 ---
 
-## 3. Configuring Google Developer Credentials
+## 3. Configuring Social Developer Credentials
 
-To enable Google OAuth2 login:
-
+### 🌐 Google Sign-In Setup
 1.  Open the [Google Cloud Console](https://console.cloud.google.com/).
-2.  Create a new Project (or select an existing project).
-3.  Navigate to **API & Services** -> **OAuth Consent Screen**:
+2.  Navigate to **API & Services** -> **OAuth Consent Screen**:
     *   Configure the application name, support email, and developer email.
     *   Add standard scopes: `.../auth/userinfo.email`, `.../auth/userinfo.profile`, `openid`.
-4.  Navigate to **Credentials** -> **Create Credentials** -> **OAuth Client ID**:
+3.  Navigate to **Credentials** -> **Create Credentials** -> **OAuth Client ID**:
     *   Select **Web Application** as application type.
     *   Add **Authorized Javascript Origins**: `http://localhost:8080` & `http://localhost:5173`
     *   Add **Authorized Redirect URIs**: `http://localhost:8080/login/oauth2/code/google`
-5.  Copy the generated **Client ID** and **Client Secret** into your `.env` file.
+4.  Copy the generated **Client ID** and **Client Secret** into your `.env` file.
 
----
-
-## 3.5. Configuring GitHub Developer Credentials
-
-To enable GitHub OAuth2 login:
-
+### 🌐 GitHub Sign-In Setup
 1.  Log in to your GitHub account and navigate to **Settings** -> **Developer Settings** -> **OAuth Apps**.
-2.  Click **Register a new application** (or **New OAuth App**).
-3.  Configure the details:
+2.  Click **New OAuth App**:
     *   **Application Name**: `Devify Backend`
-    *   **Homepage URL**: `http://localhost:8080` (or your frontend landing client path)
+    *   **Homepage URL**: `http://localhost:8080`
     *   **Authorization callback URL**: `http://localhost:8080/login/oauth2/code/github`
-4.  Click **Register Application**.
-5.  Generate a new **Client Secret**.
-6.  Copy the generated **Client ID** and **Client Secret** into your `.env` file under `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET`.
+3.  Click **Register Application**, generate a new **Client Secret**, and copy both `Client ID` and `Client Secret` into your `.env` file.
 
 ---
 
 ## 4. Building and Running the Application
 
-### 📋 Build & Compile
-To clean compile the project and download all Maven dependencies:
+Because Devify is modularized, we first publish the starter dependency, then run the consumer backend:
+
+### 📋 Step 1: Install `devify-auth-starter`
+From the starter directory `d:\devify\main\backend\devify-auth-starter`, run the following command to compile and install the starter library JAR into your local `.m2` repository cache:
 ```powershell
+mvn clean install
+```
+
+### 📋 Step 2: Compile & Run `devify-backend`
+From the backend directory `d:\devify\main\backend\devify-backend`, compile and launch the sample application:
+```powershell
+# Compile the application
 mvn clean compile
-```
 
-### 📋 Run the Application
-Start the Spring Boot web application locally (the application runs on port `8080` by default):
-```powershell
+# Start the Spring Boot web application locally
 mvn spring-boot:run
-```
 
-### 📋 Running Automated Tests
-Run unit tests, integration workflows, and API controllers slice tests:
-```powershell
+# Run the integration and security test suite
 mvn clean test
 ```
 
 ---
 
 ## 5. API Endpoint Specifications
-
-The following endpoints are exposed for client applications:
 
 ### 🌐 Direct Authentication API
 
@@ -172,15 +167,20 @@ The following endpoints are exposed for client applications:
 
 ---
 
-### 🌐 Social OIDC Authentication API
+### 🌐 Social OAuth2 Authentication API
 
 #### 1. OAuth2 Consent Redirection
-*   **Route**: `GET /oauth2/authorization/google`
-*   **Description**: Point the client browser to this endpoint. Spring Security will generate the authorization request and redirect the browser to Google's consent screen.
+*   **Routes**: 
+    *   Google: `GET /oauth2/authorization/google`
+    *   GitHub: `GET /oauth2/authorization/github`
+*   **Description**: Redirect the client browser to either of these endpoints to initiate the OAuth2 consent screen.
 
-#### 2. Success Landing Target
-*   **Landing Route**: `http://localhost:5173/oauth2/redirect?token=<JWT>&refresh_token=<UUID>`
-*   **Description**: Configured in environment variables (`OAUTH2_REDIRECT_URI`). On successful authentication, the backend will perform a `302 Redirect` to this frontend page, appending the new tokens as query parameters.
+#### 2. Callback Handoff (Transient Cookies Extraction)
+*   **Landing Route**: `http://localhost:5173/oauth2/redirect` (Configured in `OAUTH2_REDIRECT_URI`)
+*   **Security Mechanism**: Instead of appending tokens in query parameters, Devify sets short-lived, transient cookies before performing the redirect:
+    *   `access_token`: access token JWT string (Expires in 60s, `httpOnly=false`).
+    *   `refresh_token`: refresh token UUID string (Expires in 60s, `httpOnly=false`).
+*   **Frontend Action**: The frontend client reads these cookies, stores them securely in memory or local storage, and clears/discards the transient cookies immediately.
 
 ---
 

@@ -6,10 +6,15 @@ This document outlines the high-level system architecture, patterns, and compone
 
 ## 1. System Context & Overview
 
-Devify is a secure Web API backend built using **Java 17**, **Spring Boot 3.4.2**, and **Spring Security 6.x**. It integrates two primary identity paradigms into a single token execution system:
+Devify is a secure, reusable authentication infrastructure built using **Java 17**, **Spring Boot 3.4.2**, and **Spring Security 6.x**. It integrates two primary identity paradigms into a single token execution system:
 
 1.  **Direct Credentials Authentication**: Username/password registration, email verification, and password recovery.
-2.  **Federated Identity (OAuth2/OIDC)**: Delegated login handshake via Google OIDC.
+2.  **Federated Identity (OAuth2/OIDC)**: Delegated login handshake via Google OIDC and GitHub OAuth2.
+
+### 🧱 Modular Architecture (Phase 8 Starter)
+Devify is designed as a reusable starter package, consisting of two modules:
+*   `devify-auth-starter`: A library dependency encapsulating all database models, security filters, session managers, and controller routes. It uses Spring Boot auto-configuration (`DevifyAuthAutoConfiguration`) to boot up seamlessly in any host application.
+*   `devify-backend`: A sample consumer application that imports `devify-auth-starter` as a dependency, configures properties under the `devify.*` namespace, and implements custom business routes.
 
 ```mermaid
 graph TD
@@ -18,14 +23,20 @@ graph TD
     SecurityFilterChain -->|Bearer JWT Header| JwtFilter[JwtAuthenticationFilter]
     SecurityFilterChain -->|OAuth Authorization Requests| OAuthFilters[OAuth2 Login Filters]
     
-    AuthController -->|Direct Login/Refresh| AuthService[AuthService]
-    JwtFilter -->|Extract & Validate Subject| UserController[UserController]
-    OAuthFilters -->|OIDC Redirection Handshake| Google[Google Identity Provider]
-    OAuthFilters -->|Success Callback| SuccessHandler[OAuth2AuthenticationSuccessHandler]
+    subgraph devify-auth-starter [Starter Library Module]
+        AuthController -->|Direct Login/Refresh| AuthService[AuthService]
+        JwtFilter -->|Extract & Validate Subject| JwtService[JwtService]
+        OAuthFilters -->|OIDC Redirection Handshake| Google[Google Identity Provider]
+        OAuthFilters -->|OAuth Redirection Handshake| GitHub[GitHub Identity Provider]
+        OAuthFilters -->|Success Callback| SuccessHandler[OAuth2AuthenticationSuccessHandler]
+        SuccessHandler -->|Issue Tokens & Link| SessionService[SessionService]
+    end
+
+    subgraph devify-backend [Consumer Application Module]
+        ConsumerController[ConsumerController]
+    end
     
-    AuthService -->|Generate Tokens| JwtService[JwtService]
-    AuthService -->|Manage Sessions| SessionService[SessionService]
-    SuccessHandler -->|Issue Tokens & Link| SessionService
+    SecurityFilterChain -->|PermitAll Public Paths| ConsumerController
 ```
 
 ---
@@ -38,11 +49,16 @@ Devify utilizes a **hybrid token-session** approach:
 *   **Sliding Session Lifecycle**: Refresh token rotation is database-backed. A `Session` entity tracks active devices, expiration limits, and revocation states. When refreshing, the old refresh token is blacklisted, and a new refresh token/access token pair is issued.
 *   **Revocation**: Single-device logout, remote device logouts, and password change events invalidate specific or all active session keys in the database immediately.
 
-### 🌐 Federated OIDC Redirection
+### 🌐 Federated OAuth2/OIDC Redirection
 Redirection authorization is delegated to Spring Security's native OAuth2 client stack:
-*   Clients initiate authentication at `/oauth2/authorization/google`.
-*    Spring Security validates OIDC authorization signatures against Google's public JWK keys.
-*   Once authorized, control is handed off to our custom handler to provision the database user, enforce anti-hijack policies, and issue Devify access/refresh tokens.
+*   Clients initiate authentication at `/oauth2/authorization/google` or `/oauth2/authorization/github`.
+*   Spring Security validates authorization signatures. Once authorized, control is handed off to our custom handler to provision the database user, link accounts, and deliver the session tokens.
+
+### 🍪 Secure Token Handoff (Solution A)
+To prevent token leakage in browser history, server logs, or `Referer` headers during social redirects, Devify delivers tokens via secure transient cookies:
+1.  On successful social authentication, the success handler sets short-lived (60s), non-JavaScript-readable (`httpOnly=false`, for frontend extraction), secure transit cookies (`access_token`, `refresh_token`).
+2.  The handler redirects the user to `/oauth2/redirect`.
+3.  The client extracts the tokens from the transient cookies, saves them to secure storage (e.g. local memory, secure cookie), and deletes/discards the transient cookies.
 
 ---
 
@@ -69,51 +85,50 @@ sequenceDiagram
     API-->>Browser: HTTP 200 (JSON Payload)
 ```
 
-### 📋 Flow 2: Google OIDC Authentication & Account-Linking
-This flow describes the execution paths for first-time social users, returning social users, and verified/unverified local user merging:
-
+### 📋 Flow 2: Social OAuth2 Authentication & Transient Handoff
 ```mermaid
 sequenceDiagram
     autonumber
     actor Browser as Client Browser
-    participant App as Devify Backend
+    participant App as Devify Starter
     participant Sec as Spring Security 6
-    participant Google as Google Identity
+    participant Provider as Google / GitHub
     participant DB as PostgreSQL DB
     
-    Browser->>App: GET /oauth2/authorization/google
-    App-->>Browser: Redirect to Google Consent Page
-    Browser->>Google: Authenticate & Consent
-    Google-->>Browser: Redirect to Callback (Auth Code)
-    Browser->>Sec: GET /login/oauth2/code/google?code=...
-    Sec->>Google: Exchange Code for Access & ID Tokens
-    Google-->>Sec: Return OIDC ID Token & Profile
+    Browser->>App: GET /oauth2/authorization/{provider}
+    App-->>Browser: Redirect to Social Consent Page
+    Browser->>Provider: Authenticate & Consent
+    Provider-->>Browser: Redirect to Callback (Auth Code)
+    Browser->>Sec: GET /login/oauth2/code/{provider}?code=...
+    Sec->>Provider: Exchange Code for Access & ID Tokens
+    Provider-->>Sec: Return Profile Claims (sub/id, email)
     Sec->>App: Invoke OAuth2AuthenticationSuccessHandler
     
-    Note over App: Extract sub (Provider ID) & email
-    App->>DB: Query OAuthIdentity by sub
+    Note over App: Resolve Provider claims (Google sub vs GitHub id)
+    App->>DB: Query OAuthIdentity by provider & sub
     
-    alt Identity Exists (Returning Google User)
+    alt Identity Exists (Returning Social User)
         DB-->>App: Return linked User
     else Identity Does Not Exist
         App->>DB: Query User by Email
         alt Local User Exists & Verified (Merge Account)
             DB-->>App: Return User
-            App->>DB: Save new OAuthIdentity (Google linked)
+            App->>DB: Save new OAuthIdentity (linked)
         else Local User Exists & Unverified (Block Takeover)
             App-->>Browser: 302 Redirect to /login?error=Linking+Blocked
         else Local User Does Not Exist (Provision New)
             App->>DB: Save new User (enabled=true, verified=true)
-            App->>DB: Save new OAuthIdentity (Google linked)
+            App->>DB: Save new OAuthIdentity (linked)
         end
     end
     
-    App->>App: Generate Access JWT (JwtService)
+    App->>App: Generate Access JWT & Refresh Token
     App->>DB: Save Session (SessionService)
-    App-->>Browser: 302 Redirect to Frontend URL + ?token=JWT&refresh_token=UUID
+    Note over App: Set access_token and refresh_token transient cookies
+    App-->>Browser: 302 Redirect to Frontend URL + /oauth2/redirect (No tokens in query!)
 ```
 
-### 📋 Flow 3: Token Refresh Rotation (Sliding Window)
+### 📋 Flow 4: Token Refresh Rotation (Sliding Window)
 ```mermaid
 sequenceDiagram
     autonumber
@@ -138,6 +153,6 @@ sequenceDiagram
 
 ## 4. Architectural Scorecard
 
-*   **Authentication Modularity**: **High**. Separation of direct credential filters and social redirects ensures that disabling one does not disrupt the other.
-*   **Database Isolation**: **High**. Storing credential mappings in [OAuthIdentity.java](file:///d:/devify/main/backend/devify-backend/src/main/java/com/example/devify_backend/auth/oauth2/entity/OAuthIdentity.java) keeps the core user table schema independent of external API fields.
-*   **Production Readiness**: **Ready**. All sensitive tokens and credentials are mapped to environment configurations.
+*   **Authentication Modularity**: **High**. Reusable Spring Boot auto-configuration permits immediate drop-in integration without code copying.
+*   **Secure by Default**: **High**. Host application routes default to protected unless explicitly added to `devify.security.public-paths`.
+*   **Credential Handoff Security**: **High**. Using short-lived transient cookies eliminates URL credential exposure risks.
