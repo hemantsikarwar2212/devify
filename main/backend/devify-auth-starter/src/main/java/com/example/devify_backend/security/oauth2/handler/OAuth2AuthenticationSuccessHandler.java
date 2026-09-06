@@ -34,6 +34,9 @@ public class OAuth2AuthenticationSuccessHandler extends SimpleUrlAuthenticationS
     private final JwtService jwtService;
     private final AppProperties appProperties;
 
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private com.example.devify_backend.logging.AuthLogger authLogger = new com.example.devify_backend.logging.AuthLogger();
+
     public OAuth2AuthenticationSuccessHandler(
             UserRepository userRepository,
             OAuthIdentityRepository oAuthIdentityRepository,
@@ -146,6 +149,7 @@ public class OAuth2AuthenticationSuccessHandler extends SimpleUrlAuthenticationS
         // 4. Generate Devify access token and refresh session
         Session session = sessionService.createSession(user);
         String accessToken = jwtService.generateToken(user);
+        authLogger.loginSuccess(email, provider.name(), request.getRemoteAddr());
 
         // 4.5. Set cookies for transient handoff
         boolean isSecure = request.isSecure();

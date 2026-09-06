@@ -13,8 +13,6 @@ D:\devify\main\backend\devify-auth-starter\src\main\java\com\example\devify_back
 D:\devify\main\backend\devify-auth-starter\src\main\java\com\example\devify_backend\auth\service\AuthService.java
 D:\devify\main\backend\devify-auth-starter\src\main\java\com\example\devify_backend\config\AppProperties.java
 D:\devify\main\backend\devify-auth-starter\src\main\java\com\example\devify_backend\config\DevifyAuthAutoConfiguration.java
-D:\devify\main\backend\devify-auth-starter\src\main\java\com\example\devify_backend\config\JwtConfiguration.java
-D:\devify\main\backend\devify-auth-starter\src\main\java\com\example\devify_backend\config\PasswordConfig.java
 D:\devify\main\backend\devify-auth-starter\src\main\java\com\example\devify_backend\exception\ApiError.java
 D:\devify\main\backend\devify-auth-starter\src\main\java\com\example\devify_backend\exception\authException\InvalidCredentialsException.java
 D:\devify\main\backend\devify-auth-starter\src\main\java\com\example\devify_backend\exception\GlobalExceptionHandler.java
@@ -34,6 +32,8 @@ D:\devify\main\backend\devify-auth-starter\src\main\java\com\example\devify_back
 D:\devify\main\backend\devify-auth-starter\src\main\java\com\example\devify_backend\exception\verificationException\InvalidVerificationTokenException.java
 D:\devify\main\backend\devify-auth-starter\src\main\java\com\example\devify_backend\exception\verificationException\VerificationTokenExpiredException.java
 D:\devify\main\backend\devify-auth-starter\src\main\java\com\example\devify_backend\health\controller\HealthController.java
+D:\devify\main\backend\devify-auth-starter\src\main\java\com\example\devify_backend\logging\AuthLogger.java
+D:\devify\main\backend\devify-auth-starter\src\main\java\com\example\devify_backend\logging\TraceFilter.java
 D:\devify\main\backend\devify-auth-starter\src\main\java\com\example\devify_backend\mail\service\MailService.java
 D:\devify\main\backend\devify-auth-starter\src\main\java\com\example\devify_backend\mail\service\MailServiceImpl.java
 D:\devify\main\backend\devify-auth-starter\src\main\java\com\example\devify_backend\passwordreset\controller\PasswordResetController.java

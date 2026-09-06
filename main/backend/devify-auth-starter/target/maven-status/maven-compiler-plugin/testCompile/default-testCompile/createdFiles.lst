@@ -11,4 +11,5 @@ com\example\devify_backend\passwordreset\controller\PasswordResetControllerTest.
 com\example\devify_backend\integration\AuthWorkflowIntegrationTest.class
 com\example\devify_backend\verification\service\VerificationServiceTest.class
 com\example\devify_backend\user\service\UserServiceTest.class
+com\example\devify_backend\logging\TraceFilterTest.class
 com\example\devify_backend\TestApplication.class

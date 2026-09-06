@@ -39,6 +39,13 @@ public class SecurityConfig {
     this.oauth2FailureHandler = oauth2FailureHandler;
   }
 
+  // ponytail: bcrypt strength 10, argon2id if high-security compliance requires it
+  @Bean
+  @ConditionalOnMissingBean(org.springframework.security.crypto.password.PasswordEncoder.class)
+  public org.springframework.security.crypto.password.PasswordEncoder passwordEncoder() {
+    return new org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder();
+  }
+
   @Bean
   @ConditionalOnMissingBean(SecurityFilterChain.class)
   public SecurityFilterChain securityFilterChain(HttpSecurity http)

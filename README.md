@@ -30,7 +30,7 @@ First, compile and install the starter library module to your local Maven reposi
 cd main/backend/devify-auth-starter
 mvn clean install
 ```
-This runs 94 test cases verifying JWT verification, OAuth callback mapping, and sliding sessions.
+This runs 96 test cases verifying JWT verification, OAuth callback mapping, sliding sessions, and OpenTelemetry trace propagation.
 
 ### 2. Run the Consumer Backend App
 Next, configure the `.env` settings file (refer to the [How To Use Guide](file:///d:/devify/docs/how_to_use.md)) and start the host application:

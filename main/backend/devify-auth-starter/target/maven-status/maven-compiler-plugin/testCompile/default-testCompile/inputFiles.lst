@@ -2,6 +2,7 @@ D:\devify\main\backend\devify-auth-starter\src\test\java\com\example\devify_back
 D:\devify\main\backend\devify-auth-starter\src\test\java\com\example\devify_backend\auth\service\AuthServiceTest.java
 D:\devify\main\backend\devify-auth-starter\src\test\java\com\example\devify_backend\config\DevifyAuthAutoConfigurationTest.java
 D:\devify\main\backend\devify-auth-starter\src\test\java\com\example\devify_backend\integration\AuthWorkflowIntegrationTest.java
+D:\devify\main\backend\devify-auth-starter\src\test\java\com\example\devify_backend\logging\TraceFilterTest.java
 D:\devify\main\backend\devify-auth-starter\src\test\java\com\example\devify_backend\passwordreset\controller\PasswordResetControllerTest.java
 D:\devify\main\backend\devify-auth-starter\src\test\java\com\example\devify_backend\passwordreset\service\PasswordResetServiceTest.java
 D:\devify\main\backend\devify-auth-starter\src\test\java\com\example\devify_backend\security\JwtServiceTest.java

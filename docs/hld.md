@@ -60,6 +60,12 @@ To prevent token leakage in browser history, server logs, or `Referer` headers d
 2.  The handler redirects the user to `/oauth2/redirect`.
 3.  The client extracts the tokens from the transient cookies, saves them to secure storage (e.g. local memory, secure cookie), and deletes/discards the transient cookies.
 
+### 📊 OpenTelemetry & Grafana Observability Pipeline
+Devify implements zero-dependency distributed tracing and audit logging:
+*   **W3C Distributed Tracing**: `TraceFilter` intercepts every incoming HTTP request at `Ordered.HIGHEST_PRECEDENCE`. It reads standard W3C `traceparent` or `X-Request-ID` headers (or creates a 128-bit hex UUID), populating SLF4J MDC with `traceId` and `spanId`.
+*   **MDC User Context Enrichment**: `JwtAuthenticationFilter` enriches MDC with `user=<email>` upon validating incoming JWTs, allowing all application and security logs in the request thread to be correlated by user and trace.
+*   **SLF4J Audit Facade (`AuthLogger`)**: Emits structured security events (`LOGIN_SUCCESS`, `LOGIN_FAILURE`, `TOKEN_REFRESH`, `LOGOUT`) in `logfmt` format, natively queryable and indexable by Grafana Loki and linkable to Grafana Tempo traces.
+
 ---
 
 ## 3. Core Request Flows

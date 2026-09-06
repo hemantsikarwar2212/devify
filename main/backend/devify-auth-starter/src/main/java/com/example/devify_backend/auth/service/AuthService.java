@@ -51,28 +51,36 @@ public class AuthService {
     this.sessionService = sessionService;
   }
 
+  @org.springframework.beans.factory.annotation.Autowired(required = false)
+  private com.example.devify_backend.logging.AuthLogger authLogger = new com.example.devify_backend.logging.AuthLogger();
+
   // login a user and return a login response
   public LoginResponse login(LoginRequest request) {
 
     User user = userRepository.findByEmail(request.email)
-        .orElseThrow(() -> new InvalidCredentialsException("Invalid email or password"));
+        .orElseThrow(() -> {
+            authLogger.loginFailure(request.email, "User not found", null);
+            return new InvalidCredentialsException("Invalid email or password");
+        });
 
     boolean passwordMatches = passwordEncoder.matches(request.password, user.getPassword());
     if (!passwordMatches) {
+      authLogger.loginFailure(request.email, "Bad credentials", null);
       throw new InvalidCredentialsException("Invalid email or password");
     }
 
     // check if email is verified
-if (!user.isEnabled()) {
-    throw new EmailNotVerifiedException(
-            "Please verify your email before logging in.");
-}
+    if (!user.isEnabled()) {
+      authLogger.loginFailure(request.email, "Email not verified", null);
+      throw new EmailNotVerifiedException(
+              "Please verify your email before logging in.");
+    }
 
     String accessToken = jwtService.generateToken(user);
-
     Session session = sessionService.createSession(user);
-
     String refreshToken = session.getRefreshToken();
+
+    authLogger.loginSuccess(user.getEmail(), "LOCAL", null);
 
     return new LoginResponse(accessToken, refreshToken);
   }
@@ -90,6 +98,7 @@ if (!user.isEnabled()) {
         session.getUser());
 
     sessionService.revokeSession(request.getRefreshToken());
+    authLogger.tokenRefreshed(session.getUser().getEmail(), null);
 
     return new RefreshResponse(accessToken, newSession.getRefreshToken());
   }
@@ -97,6 +106,7 @@ if (!user.isEnabled()) {
   // logout a user and return a logout response
   public LogoutResponse logout(LogoutRequest request) {
     sessionService.revokeSession(request.getRefreshToken());
+    authLogger.logout(null, null);
     return new LogoutResponse("Logged out successfully");
   }
 

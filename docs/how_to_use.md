@@ -9,7 +9,7 @@ This guide outlines setup requirements, environment configuration, Google/GitHub
 To run this backend, ensure your environment meets the following requirements:
 *   **Java**: JDK 17 or higher
 *   **Build Tool**: Apache Maven 3.6+
-*   **Database**: PostgreSQL 14+ (Local database name: `devify`)
+*   **Database**: H2 (In-memory default for local demo/testing) or PostgreSQL 14+ (Production)
 *   **IDE**: VS Code or IntelliJ IDEA with Lombok plugin installed
 
 ---
@@ -213,3 +213,46 @@ mvn clean test
 #### 3. Remote Logout (Logout All Devices)
 *   **Route**: `POST /auth/logout-all` (Bearer JWT required)
 *   **Success Response** (HTTP 200 OK): `"Logged out from all devices"`
+
+---
+
+## 6. Observability & Logging (OpenTelemetry & Grafana)
+
+Devify includes a built-in SLF4J audit logging facade and W3C OpenTelemetry distributed tracing filter that work with zero extra external dependencies.
+
+### 📋 Configuration via `application.properties`
+
+In your consumer application's `application.properties`:
+
+```properties
+# OpenTelemetry & Grafana Loki / Tempo trace correlation log pattern
+logging.pattern.level=%5p [${spring.application.name:devify},%X{traceId:-},%X{spanId:-},%X{user:-}]
+
+# Enable domain audit logging at INFO level
+logging.level.devify.auth.audit=INFO
+```
+
+### 🔍 Distributed Tracing Headers
+
+Every request automatically carries trace context in SLF4J MDC and HTTP response headers:
+
+| Header | Description | Example Value |
+| :--- | :--- | :--- |
+| `traceparent` | W3C OpenTelemetry format (`00-<trace_id>-<span_id>-<flags>`) | `00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01` |
+| `X-Request-ID` | Correlation ID / Trace ID | `4bf92f3577b34da6a3ce929d0e0e4736` |
+
+*   **Ingestion**: If an upstream reverse proxy (Envoy, Nginx) or OpenTelemetry agent passes a `traceparent` or `X-Request-ID` header, Devify propagates it. If absent, Devify generates a 128-bit hex UUID.
+*   **MDC Keys**: Automatically populated with `traceId`, `spanId`, `requestId`, and `user` (once authenticated).
+
+### 📊 Grafana Loki Audit Log Format
+
+Security audit events are formatted in `logfmt` key-value pairs, which are indexed into queryable labels by Grafana Loki:
+
+```log
+INFO [devify-backend,4bf92f3577b34da6a3ce929d0e0e4736,00f067aa0ba902b7,alex@example.com] devify.auth.audit : event=LOGIN_SUCCESS user="alex@example.com" provider="LOCAL" ip="127.0.0.1"
+WARN [devify-backend,e8a10f92b7c44e99a712f518e98716a2,91a24bc102e381f5,] devify.auth.audit : event=LOGIN_FAILURE user="alex@example.com" reason="Bad credentials" ip="192.168.1.50"
+```
+
+In Grafana Loki, query directly by:
+`{app="devify-backend"} | logfmt | event="LOGIN_SUCCESS"`
+

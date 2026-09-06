@@ -16,6 +16,7 @@ com\example\devify_backend\exception\authException\InvalidCredentialsException.c
 com\example\devify_backend\exception\passwordResetException\PasswordResetTokenRevokedException.class
 com\example\devify_backend\config\AppProperties$Jwt.class
 com\example\devify_backend\exception\passwordResetException\PasswordResetTokenUsedException.class
+com\example\devify_backend\logging\AuthLogger.class
 com\example\devify_backend\auth\dto\LogoutDeviceRequest.class
 com\example\devify_backend\exception\verificationException\VerificationTokenExpiredException.class
 com\example\devify_backend\passwordreset\controller\PasswordResetController.class
@@ -36,13 +37,11 @@ com\example\devify_backend\auth\oauth2\repository\OAuthIdentityRepository.class
 com\example\devify_backend\config\AppProperties$Security.class
 com\example\devify_backend\security\SecurityConstants.class
 com\example\devify_backend\auth\oauth2\entity\OAuthIdentity.class
-com\example\devify_backend\config\PasswordConfig.class
 com\example\devify_backend\passwordreset\repository\PasswordResetTokenRepository.class
 com\example\devify_backend\verification\repository\EmailVerificationTokenRepository.class
 com\example\devify_backend\exception\GlobalExceptionHandler.class
 com\example\devify_backend\passwordreset\dto\ResetPasswordResponse.class
 com\example\devify_backend\exception\passwordResetException\PasswordResetTokenExpiredException.class
-com\example\devify_backend\config\JwtConfiguration.class
 com\example\devify_backend\user\controller\UserController.class
 com\example\devify_backend\auth\oauth2\entity\AuthProvider.class
 com\example\devify_backend\exception\verificationException\EmailAlreadyVerifiedException.class
@@ -74,6 +73,7 @@ com\example\devify_backend\verification\dto\ResendVerificationRequest.class
 com\example\devify_backend\auth\dto\RefreshRequest.class
 com\example\devify_backend\user\entity\User.class
 com\example\devify_backend\session\dto\SessionResponse.class
+com\example\devify_backend\logging\TraceFilter.class
 com\example\devify_backend\passwordreset\entity\PasswordResetToken$PasswordResetTokenBuilder.class
 com\example\devify_backend\user\dto\CreateUserRequest.class
 com\example\devify_backend\config\AppProperties$PasswordReset.class

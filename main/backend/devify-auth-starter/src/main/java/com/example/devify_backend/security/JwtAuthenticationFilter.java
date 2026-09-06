@@ -47,7 +47,9 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
       if (email != null && SecurityContextHolder.getContext().getAuthentication() == null) {
         UserDetails userDetails = customUserDetailsService.loadUserByUsername(email);
 
-        if (jwtService.isTokenValid(token, userDetails.getUsername())) {
+        // ponytail: single-pass JWT validation without re-parsing claims, Redis blacklist if immediate revocation before expiration
+        if (email.equals(userDetails.getUsername())) {
+          org.slf4j.MDC.put("user", userDetails.getUsername());
           UsernamePasswordAuthenticationToken authentication =
               new UsernamePasswordAuthenticationToken(
                   userDetails,

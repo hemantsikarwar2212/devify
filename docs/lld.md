@@ -80,16 +80,18 @@ com.example.devify_backend
  ├── config                     (Auto-Configuration and Properties)
  │    ├── AppProperties.java    (Holds properties mapped to devify.* prefix)
  │    ├── DevifyAuthAutoConfiguration.java (Main library starter scan configurations)
- │    ├── PasswordConfig.java   (BCrypt encoder registration)
  │    └── META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports (Registry)
+ ├── logging                    (OpenTelemetry & Grafana Observability)
+ │    ├── TraceFilter.java      (W3C traceparent / X-Request-ID filter into SLF4J MDC)
+ │    └── AuthLogger.java       (SLF4J facade for domain audit events in Grafana logfmt)
  ├── auth                       (Direct auth controller routes)
  │    ├── controller
  │    │    └── AuthController.java (Local logins, logout, and token refresh endpoints)
  │    └── service
- │         └── AuthService.java
- ├── security                   (Filters and OAuth callback handlers)
- │    ├── SecurityConfig.java   (Web Security chain and dynamic public paths configuration)
- │    ├── JwtAuthenticationFilter.java (Parses Authorization Bearer token header)
+ │         └── AuthService.java (Audited auth service with token rotation)
+ ├── security                   (Filters, Passwords, and OAuth callback handlers)
+ │    ├── SecurityConfig.java   (Web Security chain, PasswordEncoder bean, and dynamic public paths)
+ │    ├── JwtAuthenticationFilter.java (Parses Authorization Bearer token header, binds MDC user)
  │    ├── JwtService.java       (Token signature parser and generator)
  │    ├── CustomUserDetailsService.java (Binds JPA repository users to security context)
  │    └── oauth2/handler
@@ -164,3 +166,28 @@ Exception handling is centralized in `GlobalExceptionHandler.java`. The followin
 | `AccessDeniedException` (Security) | **403 Forbidden** | `"Access denied"` |
 | `MethodArgumentNotValidException` | **400 Bad Request** | Comma-separated list of field validation errors |
 | `SamePasswordException` | **400 Bad Request** | `"New password must be different..."` |
+
+---
+
+## 5. Observability, Distributed Tracing & Logging Architecture
+
+Devify implements a lightweight, zero-overhead observability stack designed for **Grafana Loki**, **Grafana Tempo**, and **OpenTelemetry**:
+
+### 🔍 W3C Distributed Tracing (`TraceFilter`)
+*   **Order**: `Ordered.HIGHEST_PRECEDENCE` (runs before Spring Security filter chain).
+*   **W3C Header Support**: Ingests incoming `traceparent` (`00-<trace_id>-<span_id>-<flags>`) or `X-Request-ID`.
+*   **Trace ID Generation**: When absent, generates a 128-bit hex UUID (32-char hex string) adhering to the OpenTelemetry trace specification.
+*   **MDC Context**: Injects `traceId`, `spanId`, and `requestId` into SLF4J MDC.
+*   **Response Headers**: Emits `X-Request-ID` and `traceparent` in every HTTP response.
+*   **Thread Safety**: Guaranteed cleanup in `finally` block to prevent cross-request leakage in pooled servlet threads.
+
+### 📜 Domain Logging Facade (`AuthLogger`)
+Instead of scattered `log.info` calls with varied formats, all authentication audit events route through `AuthLogger.java`:
+*   **Format**: Key-value `logfmt` format (`event=... user=... provider=... ip=...`), natively parsed and indexed into queryable labels by Grafana Loki.
+*   **Audit Events**:
+    *   `LOGIN_SUCCESS`: Records user email, auth provider (`LOCAL`, `GOOGLE`, `GITHUB`), and client IP.
+    *   `LOGIN_FAILURE`: Records attempted email, sanitized failure reason, and client IP.
+    *   `TOKEN_REFRESH`: Records refresh events with user context.
+    *   `LOGOUT`: Records logout and session invalidation.
+*   **MDC User Context**: `JwtAuthenticationFilter` enriches the MDC with `user=<email>` on successful token validation, so downstream controller and service logs automatically inherit the authenticated user context.
+
