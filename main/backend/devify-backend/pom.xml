@@ -26,10 +26,15 @@
 			<version>0.0.1-SNAPSHOT</version>
 		</dependency>
 
-		<!-- ponytail: H2 in-memory DB for consumer sample app, add postgresql/mysql when deploying to production -->
+		<!-- In-memory H2 fallback & production PostgreSQL driver -->
 		<dependency>
 			<groupId>com.h2database</groupId>
 			<artifactId>h2</artifactId>
+			<scope>runtime</scope>
+		</dependency>
+		<dependency>
+			<groupId>org.postgresql</groupId>
+			<artifactId>postgresql</artifactId>
 			<scope>runtime</scope>
 		</dependency>
 		<dependency>
