@@ -69,6 +69,7 @@ com\example\devify_backend\auth\oauth2\entity\OAuthIdentity$OAuthIdentityBuilder
 com\example\devify_backend\auth\dto\LoginRequest.class
 com\example\devify_backend\exception\passwordResetException\SamePasswordException.class
 com\example\devify_backend\security\oauth2\handler\OAuth2AuthenticationFailureHandler.class
+com\example\devify_backend\config\AppProperties$Loki.class
 com\example\devify_backend\verification\dto\ResendVerificationRequest.class
 com\example\devify_backend\auth\dto\RefreshRequest.class
 com\example\devify_backend\user\entity\User.class

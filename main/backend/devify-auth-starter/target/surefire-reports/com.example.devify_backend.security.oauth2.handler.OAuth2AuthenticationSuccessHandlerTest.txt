@@ -1,4 +1,0 @@
--------------------------------------------------------------------------------
-Test set: com.example.devify_backend.security.oauth2.handler.OAuth2AuthenticationSuccessHandlerTest
--------------------------------------------------------------------------------
-Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.486 s -- in com.example.devify_backend.security.oauth2.handler.OAuth2AuthenticationSuccessHandlerTest

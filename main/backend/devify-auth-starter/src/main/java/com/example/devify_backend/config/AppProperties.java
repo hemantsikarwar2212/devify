@@ -12,9 +12,9 @@ import java.time.Duration;
 public class AppProperties {
 
     private boolean enabled = true;
-    private String name;
-    private String baseUrl;
-    private String frontendUrl;
+    private String name = "Devify";
+    private String baseUrl = "http://localhost:8080";
+    private String frontendUrl = "http://localhost:5173";
 
     private final Security security = new Security();
     private final Mail mail = new Mail();
@@ -22,6 +22,7 @@ public class AppProperties {
     private final Verification verification = new Verification();
     private final PasswordReset passwordReset = new PasswordReset();
     private final Oauth2 oauth2 = new Oauth2();
+    private final Loki loki = new Loki();
 
     @Getter
     @Setter
@@ -32,34 +33,42 @@ public class AppProperties {
     @Getter
     @Setter
     public static class Mail {
-        private String from;
+        private String from = "noreply@devify.com";
     }
 
     @Getter
     @Setter
     public static class Jwt {
         private String secret;
-        private String issuer;
-        private Duration accessExpiration;
-        private Duration refreshExpiration;
+        private String issuer = "Devify";
+        private Duration accessExpiration = Duration.ofMinutes(15);
+        private Duration refreshExpiration = Duration.ofDays(15);
     }
 
     @Getter
     @Setter
     public static class Verification {
-        private Duration expiration;
+        private Duration expiration = Duration.ofHours(24);
     }
 
     @Getter
     @Setter
     public static class PasswordReset {
-        private Duration expiration;
+        private Duration expiration = Duration.ofMinutes(15);
     }
 
     @Getter
     @Setter
     public static class Oauth2 {
-        private boolean enabled;
-        private String authorizedRedirectUri;
+        private boolean enabled = true;
+        private String authorizedRedirectUri = "http://localhost:5173/oauth2/redirect";
+    }
+
+    @Getter
+    @Setter
+    public static class Loki {
+        private String url;
+        private String user;
+        private String token;
     }
 }

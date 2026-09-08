@@ -19,26 +19,35 @@ To run this backend, ensure your environment meets the following requirements:
 The application reads database secrets, JWT signers, and mail credentials from environment variables. 
 
 ### Step 1: Initialize `.env`
-In the [devify-backend root](file:///d:/devify/main/backend/devify-backend/src/), create a new `.env` file containing the following variables:
+In the [devify-backend root](file:///d:/devify/main/backend/devify-backend/src/) or project root, create a `.env` file (or copy from `.env.example`). When publishing to Maven, consumers only need to set these environment variables:
 
 ```env
-# Database Settings
-DB_url=jdbc:postgresql://localhost:5432/devify
-DB_username=your_postgres_username
-DB_password=your_postgres_password
+# Server Configuration
+PORT=8080
+
+# Database Settings (PostgreSQL / MySQL / fallback to H2 if omitted)
+DB_URL=jdbc:postgresql://localhost:5432/devify
+DB_USERNAME=your_postgres_username
+DB_PASSWORD=your_postgres_password
 
 # Authentication (Access Token Key - must be at least 256 bits/32 bytes long)
-jwt_secret=your_strong_access_signing_key_32_bytes_long
+JWT_SECRET=your_strong_access_signing_key_32_bytes_long
+JWT_ISSUER=Devify
+JWT_ACCESS_EXPIRATION=15m
+JWT_REFRESH_EXPIRATION=15d
 
 # Mail configuration
+MAIL_HOST=smtp.gmail.com
+MAIL_PORT=587
 MAIL_USERNAME=your_gmail_address@gmail.com
 MAIL_PASSWORD=your_gmail_app_password
+MAIL_FROM=noreply@devify.com
 
-# Federated Authentication (Google Developer console details)
+# Federated Authentication (Google Developer console details - optional)
 GOOGLE_CLIENT_ID=your_google_client_id.apps.googleusercontent.com
 GOOGLE_CLIENT_SECRET=GOCSPX-your_google_client_secret
 
-# Federated Authentication (GitHub Developer settings details)
+# Federated Authentication (GitHub Developer settings details - optional)
 GITHUB_CLIENT_ID=your_github_client_id
 GITHUB_CLIENT_SECRET=your_github_client_secret
 
@@ -46,6 +55,11 @@ GITHUB_CLIENT_SECRET=your_github_client_secret
 APP_BASE_URL=http://localhost:8080
 APP_FRONTEND_URL=http://localhost:5173
 OAUTH2_REDIRECT_URI=http://localhost:5173/oauth2/redirect
+
+# Grafana Loki Observability (Optional: Grafana Cloud / remote Loki)
+LOKI_URL=https://logs-prod-us-central1.grafana.net/loki/api/v1/push
+LOKI_USER=your_loki_user_id
+LOKI_TOKEN=your_grafana_api_token
 ```
 
 ---
@@ -229,7 +243,12 @@ In your consumer application's `application.properties`:
 logging.pattern.level=%5p [${spring.application.name:devify},%X{traceId:-},%X{spanId:-},%X{user:-}]
 
 # Enable domain audit logging at INFO level
-logging.level.devify.auth.audit=INFO
+logging.level.devify.auth.audit=${LOG_LEVEL_AUDIT:INFO}
+
+# Dynamic Grafana Loki endpoint & credentials (configured via .env or system environment)
+devify.loki.url=${LOKI_URL:${GRAFANA_LOKI_URL:}}
+devify.loki.user=${LOKI_USER:${GRAFANA_LOKI_USER:}}
+devify.loki.token=${LOKI_TOKEN:${GRAFANA_LOKI_TOKEN:}}
 ```
 
 ### 🔍 Distributed Tracing Headers
