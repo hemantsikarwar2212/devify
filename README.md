@@ -32,19 +32,84 @@ mvn clean install
 ```
 This runs 96 test cases verifying JWT verification, OAuth callback mapping, sliding sessions, and OpenTelemetry trace propagation.
 
-### 2. Run the Consumer Backend App
-Next, configure the `.env` settings file (refer to the [How To Use Guide](file:///d:/devify/docs/how_to_use.md)) and start the host application:
+### 2. Configure Environment (`.env`)
+Devify is 100% environment-driven. Simply copy the root [`.env.example`](file:///d:/devify/.env.example) to `.env`:
+```bash
+cp .env.example .env
+```
+
+### 3. Run the Consumer Backend App
+Start the host application:
 ```bash
 cd ../devify-backend
 mvn spring-boot:run
 ```
 This starts the web server on port `8080` with secure-by-default endpoints.
 
-### 3. Run Consumer Integration Tests
+### 4. Run Consumer Integration Tests
 Verify endpoint policies, dynamic public paths matching, and role permissions:
 ```bash
 mvn clean test
 ```
+
+---
+
+## ⚙️ Environment Configuration Reference (`.env`)
+
+Here is the complete template of supported environment variables for zero-code deployments:
+
+```env
+# ==============================================================================
+# 🚀 Devify Environment Configuration (.env)
+# ==============================================================================
+
+# Server
+PORT=8080
+
+# Application Identity & URLs
+DEVIFY_NAME=Devify
+APP_BASE_URL=http://localhost:8080
+APP_FRONTEND_URL=http://localhost:5173
+
+# Database (PostgreSQL / MySQL / Oracle — Falls back to in-memory H2 if omitted)
+DB_URL=jdbc:postgresql://localhost:5432/devify
+DB_USERNAME=postgres
+DB_PASSWORD=your_db_password
+
+# JWT Authentication (Required: minimum 32 characters / 256 bits)
+JWT_SECRET=your_super_secret_jwt_key_at_least_32_characters_long
+JWT_ISSUER=Devify
+JWT_ACCESS_EXPIRATION=15m
+JWT_REFRESH_EXPIRATION=15d
+
+# Mail & Verification (SMTP)
+MAIL_HOST=smtp.gmail.com
+MAIL_PORT=587
+MAIL_USERNAME=your_email@gmail.com
+MAIL_PASSWORD=your_app_password
+MAIL_FROM=noreply@devify.com
+
+# Federated Authentication (Google OAuth2 — Optional)
+GOOGLE_CLIENT_ID=your_google_client_id.apps.googleusercontent.com
+GOOGLE_CLIENT_SECRET=your_google_client_secret
+
+# Federated Authentication (GitHub OAuth2 — Optional)
+GITHUB_CLIENT_ID=your_github_client_id
+GITHUB_CLIENT_SECRET=your_github_client_secret
+OAUTH2_REDIRECT_URI=http://localhost:5173/oauth2/redirect
+
+# Grafana Loki Observability (Optional: Grafana Cloud / local Loki)
+LOKI_URL=https://logs-prod-us-central1.grafana.net/loki/api/v1/push
+LOKI_USER=your_loki_user_id
+LOKI_TOKEN=your_grafana_api_token
+LOG_LEVEL_AUDIT=INFO
+```
+
+### 💡 Key Design Highlights:
+* **Zero-Setup Database Fallback**: If `DB_URL` is omitted, Devify boots cleanly with an in-memory H2 database for zero-config testing.
+* **Optional OAuth2 Providers**: If `GOOGLE_CLIENT_ID` or `GITHUB_CLIENT_ID` are left empty, local email/password authentication functions without startup errors.
+* **Built-in Grafana & OpenTelemetry**: Automatically injects W3C `traceparent` headers into SLF4J MDC and formats domain audit logs in native `logfmt`. Provide `LOKI_URL` & `LOKI_TOKEN` to route logs to Grafana Loki.
+
 
 ---
 
