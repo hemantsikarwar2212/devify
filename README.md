@@ -38,17 +38,31 @@ Devify is 100% environment-driven. Simply copy the root [`.env.example`](file://
 cp .env.example .env
 ```
 
-### 3. Run the Consumer Backend App
+### 3. Run with Docker Compose (Recommended)
+Spin up PostgreSQL, Mailpit (mock SMTP), and the backend in one command:
+```bash
+docker compose up -d
+```
+- **Backend API:** `http://localhost:8080`
+- **Mailpit Web UI (Email Viewer):** `http://localhost:8025` (view verification and password reset emails)
+- **PostgreSQL:** `localhost:5432`
+
+> **Note:** To use your own database (e.g. Supabase, Neon, AWS RDS), set `DB_URL` in `.env` and start services without the dockerized database:
+> ```bash
+> docker compose up -d backend mailpit
+> ```
+
+### 4. Or Run Manually via Maven
 Start the host application:
 ```bash
-cd ../devify-backend
+cd main/backend/devify-backend
 mvn spring-boot:run
 ```
-This starts the web server on port `8080` with secure-by-default endpoints.
 
-### 4. Run Consumer Integration Tests
+### 5. Run Consumer Integration Tests
 Verify endpoint policies, dynamic public paths matching, and role permissions:
 ```bash
+cd main/backend/devify-backend
 mvn clean test
 ```
 

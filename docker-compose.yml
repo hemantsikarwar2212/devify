@@ -1,0 +1,72 @@
+services:
+  # ==============================================================================
+  # 🐘 PostgreSQL Database
+  # ==============================================================================
+  postgres:
+    image: postgres:16-alpine
+    container_name: devify-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: devify
+      POSTGRES_USER: devify
+      POSTGRES_PASSWORD: devify_password
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U devify -d devify"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  # ==============================================================================
+  # 📬 Mailpit (Local Mock SMTP & Web UI for Email Verification)
+  # ==============================================================================
+  mailpit:
+    image: axllent/mailpit:latest
+    container_name: devify-mailpit
+    restart: unless-stopped
+    ports:
+      - "1025:1025" # SMTP server
+      - "8025:8025" # Web UI (view sent verification / reset emails)
+
+  # ==============================================================================
+  # 🚀 Devify Backend Application
+  # ==============================================================================
+  backend:
+    build:
+      context: .
+      dockerfile: main/backend/devify-backend/Dockerfile
+    container_name: devify-backend
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      mailpit:
+        condition: service_started
+    ports:
+      - "${PORT:-8080}:8080"
+    environment:
+      PORT: 8080
+      # Database
+      DB_URL: ${DB_URL:-jdbc:postgresql://postgres:5432/devify}
+      DB_USERNAME: ${DB_USERNAME:-devify}
+      DB_PASSWORD: ${DB_PASSWORD:-devify_password}
+      # Mail
+      MAIL_HOST: ${MAIL_HOST:-mailpit}
+      MAIL_PORT: ${MAIL_PORT:-1025}
+      MAIL_SMTP_AUTH: ${MAIL_SMTP_AUTH:-false}
+      MAIL_SMTP_STARTTLS_ENABLE: ${MAIL_SMTP_STARTTLS_ENABLE:-false}
+      MAIL_FROM: ${MAIL_FROM:-noreply@devify.com}
+      # Auth
+      JWT_SECRET: ${JWT_SECRET:-devifyDefaultJwtSecretKeyMustBe32CharsOrLonger!}
+      APP_BASE_URL: ${APP_BASE_URL:-http://localhost:8080}
+      APP_FRONTEND_URL: ${APP_FRONTEND_URL:-http://localhost:5173}
+      OAUTH2_ENABLED: ${OAUTH2_ENABLED:-true}
+      GOOGLE_OAUTH_ENABLED: ${GOOGLE_OAUTH_ENABLED:-false}
+      GITHUB_OAUTH_ENABLED: ${GITHUB_OAUTH_ENABLED:-false}
+      LOG_PROVIDER: ${LOG_PROVIDER:-stdout}
+
+volumes:
+  postgres_data:
