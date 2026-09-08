@@ -22,6 +22,7 @@ public class AppProperties {
     private final Verification verification = new Verification();
     private final PasswordReset passwordReset = new PasswordReset();
     private final Oauth2 oauth2 = new Oauth2();
+    private final Observability observability = new Observability();
     private final Loki loki = new Loki();
 
     @Getter
@@ -62,6 +63,23 @@ public class AppProperties {
     public static class Oauth2 {
         private boolean enabled = true;
         private String authorizedRedirectUri = "http://localhost:5173/oauth2/redirect";
+        private final Provider google = new Provider();
+        private final Provider github = new Provider();
+
+        @Getter
+        @Setter
+        public static class Provider {
+            private boolean enabled = true;
+        }
+    }
+
+    @Getter
+    @Setter
+    public static class Observability {
+        private String provider = "stdout";
+        private String url;
+        private String user;
+        private String token;
     }
 
     @Getter

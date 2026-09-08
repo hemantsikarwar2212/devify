@@ -327,4 +327,40 @@ class OAuth2AuthenticationSuccessHandlerTest {
         String redirectUrl = redirectUrlCaptor.getValue();
         assertEquals("http://localhost:5173/login?error=Account%20linking%20not%20allowed%20for%20unverified%20local%20users.", redirectUrl);
     }
+
+    @Test
+    @DisplayName("onAuthenticationSuccess: Google disabled - Should send error redirect")
+    void onAuthenticationSuccess_WithGoogleDisabled_ShouldSendErrorRedirect() throws Exception {
+        when(authenticationToken.getAuthorizedClientRegistrationId()).thenReturn("google");
+        when(appProperties.getOauth2()).thenReturn(oauth2Props);
+        AppProperties.Oauth2.Provider googleProvider = new AppProperties.Oauth2.Provider();
+        googleProvider.setEnabled(false);
+        when(oauth2Props.getGoogle()).thenReturn(googleProvider);
+        when(appProperties.getFrontendUrl()).thenReturn("http://localhost:5173");
+
+        handler.onAuthenticationSuccess(request, response, authenticationToken);
+
+        verify(sessionService, never()).createSession(any());
+        ArgumentCaptor<String> redirectUrlCaptor = ArgumentCaptor.forClass(String.class);
+        verify(redirectStrategy).sendRedirect(any(), any(), redirectUrlCaptor.capture());
+        assertEquals("http://localhost:5173/login?error=Google%20authentication%20is%20disabled.", redirectUrlCaptor.getValue());
+    }
+
+    @Test
+    @DisplayName("onAuthenticationSuccess: GitHub disabled - Should send error redirect")
+    void onAuthenticationSuccess_WithGithubDisabled_ShouldSendErrorRedirect() throws Exception {
+        when(authenticationToken.getAuthorizedClientRegistrationId()).thenReturn("github");
+        when(appProperties.getOauth2()).thenReturn(oauth2Props);
+        AppProperties.Oauth2.Provider githubProvider = new AppProperties.Oauth2.Provider();
+        githubProvider.setEnabled(false);
+        when(oauth2Props.getGithub()).thenReturn(githubProvider);
+        when(appProperties.getFrontendUrl()).thenReturn("http://localhost:5173");
+
+        handler.onAuthenticationSuccess(request, response, authenticationToken);
+
+        verify(sessionService, never()).createSession(any());
+        ArgumentCaptor<String> redirectUrlCaptor = ArgumentCaptor.forClass(String.class);
+        verify(redirectStrategy).sendRedirect(any(), any(), redirectUrlCaptor.capture());
+        assertEquals("http://localhost:5173/login?error=GitHub%20authentication%20is%20disabled.", redirectUrlCaptor.getValue());
+    }
 }

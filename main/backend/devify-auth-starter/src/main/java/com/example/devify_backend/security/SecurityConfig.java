@@ -76,11 +76,15 @@ public class SecurityConfig {
             .permitAll()
             .requestMatchers(permitAllPaths.toArray(new String[0]))
             .permitAll()
-            .anyRequest().authenticated())
-        .oauth2Login(oauth2 -> oauth2
+            .anyRequest().authenticated());
+
+    if (appProperties == null || appProperties.getOauth2() == null || appProperties.getOauth2().isEnabled()) {
+        http.oauth2Login(oauth2 -> oauth2
             .successHandler(oauth2SuccessHandler)
-            .failureHandler(oauth2FailureHandler))
-        .addFilterBefore(
+            .failureHandler(oauth2FailureHandler));
+    }
+
+    http.addFilterBefore(
             jwtAuthenticationFilter,
             UsernamePasswordAuthenticationFilter.class);
 

@@ -89,26 +89,36 @@ MAIL_USERNAME=your_email@gmail.com
 MAIL_PASSWORD=your_app_password
 MAIL_FROM=noreply@devify.com
 
-# Federated Authentication (Google OAuth2 — Optional)
+# Federated Authentication (Global Toggle & Redirect)
+OAUTH2_ENABLED=true
+OAUTH2_REDIRECT_URI=http://localhost:5173/oauth2/redirect
+
+# Google OAuth2 (Toggle true/false & credentials)
+GOOGLE_OAUTH_ENABLED=true
 GOOGLE_CLIENT_ID=your_google_client_id.apps.googleusercontent.com
 GOOGLE_CLIENT_SECRET=your_google_client_secret
 
-# Federated Authentication (GitHub OAuth2 — Optional)
+# GitHub OAuth2 (Toggle true/false & credentials)
+GITHUB_OAUTH_ENABLED=true
 GITHUB_CLIENT_ID=your_github_client_id
 GITHUB_CLIENT_SECRET=your_github_client_secret
-OAUTH2_REDIRECT_URI=http://localhost:5173/oauth2/redirect
 
-# Grafana Loki Observability (Optional: Grafana Cloud / local Loki)
-LOKI_URL=https://logs-prod-us-central1.grafana.net/loki/api/v1/push
-LOKI_USER=your_loki_user_id
-LOKI_TOKEN=your_grafana_api_token
+# Observability & Distributed Tracing
+# Provider-neutral: Works with OpenTelemetry (OTLP), Grafana Loki, Datadog, Splunk, CloudWatch, etc.
+LOG_PROVIDER=stdout
 LOG_LEVEL_AUDIT=INFO
+LOG_FILE=
+
+# Remote Log Collector Endpoint (Optional: e.g. Loki, OTLP collector, Datadog, Splunk)
+LOG_URL=https://logs-prod-us-central1.grafana.net/loki/api/v1/push
+LOG_USER=your_collector_user_id
+LOG_TOKEN=your_collector_api_token
 ```
 
 ### 💡 Key Design Highlights:
 * **Zero-Setup Database Fallback**: If `DB_URL` is omitted, Devify boots cleanly with an in-memory H2 database for zero-config testing.
-* **Optional OAuth2 Providers**: If `GOOGLE_CLIENT_ID` or `GITHUB_CLIENT_ID` are left empty, local email/password authentication functions without startup errors.
-* **Built-in Grafana & OpenTelemetry**: Automatically injects W3C `traceparent` headers into SLF4J MDC and formats domain audit logs in native `logfmt`. Provide `LOKI_URL` & `LOKI_TOKEN` to route logs to Grafana Loki.
+* **Granular OAuth2 Provider Controls**: Enable or disable Google (`GOOGLE_OAUTH_ENABLED=false`) or GitHub (`GITHUB_OAUTH_ENABLED=false`) independently, or disable OAuth entirely (`OAUTH2_ENABLED=false`).
+* **Universal Observability**: Devify is completely vendor-neutral. Emits W3C OpenTelemetry `traceparent` headers into SLF4J MDC and formats structured security audit logs in standard key-value `logfmt` compatible with **any** SIEM / aggregator (OpenTelemetry, Grafana Loki, Datadog, Splunk, Elastic/ELK, AWS CloudWatch). Optionally specify `LOG_URL` & `LOG_TOKEN` to route logs remotely.
 
 
 ---

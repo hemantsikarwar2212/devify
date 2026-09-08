@@ -43,11 +43,13 @@ MAIL_USERNAME=your_gmail_address@gmail.com
 MAIL_PASSWORD=your_gmail_app_password
 MAIL_FROM=noreply@devify.com
 
-# Federated Authentication (Google Developer console details - optional)
+# Federated Authentication (Global & Provider Toggles)
+OAUTH2_ENABLED=true
+GOOGLE_OAUTH_ENABLED=true
 GOOGLE_CLIENT_ID=your_google_client_id.apps.googleusercontent.com
 GOOGLE_CLIENT_SECRET=GOCSPX-your_google_client_secret
 
-# Federated Authentication (GitHub Developer settings details - optional)
+GITHUB_OAUTH_ENABLED=true
 GITHUB_CLIENT_ID=your_github_client_id
 GITHUB_CLIENT_SECRET=your_github_client_secret
 
@@ -56,10 +58,14 @@ APP_BASE_URL=http://localhost:8080
 APP_FRONTEND_URL=http://localhost:5173
 OAUTH2_REDIRECT_URI=http://localhost:5173/oauth2/redirect
 
-# Grafana Loki Observability (Optional: Grafana Cloud / remote Loki)
-LOKI_URL=https://logs-prod-us-central1.grafana.net/loki/api/v1/push
-LOKI_USER=your_loki_user_id
-LOKI_TOKEN=your_grafana_api_token
+# Observability & Logging (Supports OpenTelemetry, Loki, Datadog, Splunk, Elastic, etc.)
+LOG_PROVIDER=stdout
+LOG_URL=https://logs-prod-us-central1.grafana.net/loki/api/v1/push
+LOG_USER=your_collector_user_id
+LOG_TOKEN=your_collector_api_token
+LOKI_URL=
+LOKI_USER=
+LOKI_TOKEN=
 ```
 
 ---

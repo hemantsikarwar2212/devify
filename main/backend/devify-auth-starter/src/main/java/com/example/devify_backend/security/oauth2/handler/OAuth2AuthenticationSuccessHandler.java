@@ -67,6 +67,17 @@ public class OAuth2AuthenticationSuccessHandler extends SimpleUrlAuthenticationS
             return;
         }
 
+        if (appProperties != null && appProperties.getOauth2() != null) {
+            if (AuthProvider.GOOGLE.equals(provider) && appProperties.getOauth2().getGoogle() != null && !appProperties.getOauth2().getGoogle().isEnabled()) {
+                sendErrorRedirect(request, response, "Google authentication is disabled.");
+                return;
+            }
+            if (AuthProvider.GITHUB.equals(provider) && appProperties.getOauth2().getGithub() != null && !appProperties.getOauth2().getGithub().isEnabled()) {
+                sendErrorRedirect(request, response, "GitHub authentication is disabled.");
+                return;
+            }
+        }
+
         OAuth2User oAuth2User = oauthToken.getPrincipal();
         String email = oAuth2User.getAttribute("email");
         String providerUserId = null;
