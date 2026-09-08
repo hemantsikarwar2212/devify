@@ -1,0 +1,56 @@
+# ==============================================================================
+# 🛑 Git Ignore — Devify Workspace Root
+# ==============================================================================
+
+# Maven Build Artifacts
+target/
+**/target/
+*.class
+*.jar
+*.war
+*.ear
+*.nar
+*.zip
+*.tar.gz
+*.rar
+build/
+**/build/
+
+# Secrets, Environment Files & Local Configs
+.env
+**/.env
+.env.*
+**/.env.*
+!.env.example
+!**/.env.example
+application-local.properties
+**/application-local.properties
+
+# Log Files
+*.log
+logs/
+**/logs/
+
+# IDE & Editor Configurations
+.idea/
+**/.idea/
+*.iml
+*.iws
+*.ipr
+.vscode/
+**/.vscode/
+.classpath
+.project
+.settings/
+.factorypath
+.springBeans
+.sts4-cache
+.apt_generated/
+
+# OS-generated files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Agent / Scratch temporary files
+.agents/tmp/
