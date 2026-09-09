@@ -100,8 +100,8 @@ public class AuthController{
 
 
 //////Email verification endpoints ///////////////////////
-  @GetMapping("/verify")
-public ResponseEntity<String> verifyEmail(
+  @GetMapping(value = "/verify", params = "token")
+  public ResponseEntity<String> verifyEmail(
         @RequestParam String token) {
 
     verificationService.verifyEmailToken(token);

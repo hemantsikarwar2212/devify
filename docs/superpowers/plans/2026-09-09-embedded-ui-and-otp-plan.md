@@ -30,11 +30,11 @@
 - Create: `main/backend/devify-auth-starter/src/main/java/com/example/devify_backend/otp/service/OtpService.java`
 - Test: `main/backend/devify-auth-starter/src/test/java/com/example/devify_backend/otp/OtpServiceTest.java`
 
-- [ ] **Step 1: Write failing test for OtpGenerator and OtpService**
-- [ ] **Step 2: Run test to verify it fails**
-- [ ] **Step 3: Implement OtpGenerator, EmailVerificationOtp entity, and OtpService**
-- [ ] **Step 4: Run tests to verify they pass**
-- [ ] **Step 5: Commit changes**
+- [x] **Step 1: Write failing test for OtpGenerator and OtpService**
+- [x] **Step 2: Run test to verify it fails**
+- [x] **Step 3: Implement OtpGenerator, EmailVerificationOtp entity, and OtpService**
+- [x] **Step 4: Run tests to verify they pass**
+- [x] **Step 5: Commit changes**
 
 ---
 
@@ -47,11 +47,11 @@
 - Create: `main/backend/devify-auth-starter/src/main/java/com/example/devify_backend/otp/dto/ResetPasswordOtpRequest.java`
 - Test: `main/backend/devify-auth-starter/src/test/java/com/example/devify_backend/otp/PasswordResetOtpTest.java`
 
-- [ ] **Step 1: Write failing test for password reset with OTP**
-- [ ] **Step 2: Run test to verify it fails**
-- [ ] **Step 3: Implement PasswordResetOtp entity and PasswordResetService OTP verification**
-- [ ] **Step 4: Run tests to verify they pass**
-- [ ] **Step 5: Commit changes**
+- [x] **Step 1: Write failing test for password reset with OTP**
+- [x] **Step 2: Run test to verify it fails**
+- [x] **Step 3: Implement PasswordResetOtp entity and PasswordResetService OTP verification**
+- [x] **Step 4: Run tests to verify they pass**
+- [x] **Step 5: Commit changes**
 
 ---
 
@@ -62,11 +62,11 @@
 - Modify: `main/backend/devify-auth-starter/src/main/java/com/example/devify_backend/verification/service/VerificationService.java`
 - Modify: `main/backend/devify-auth-starter/src/main/java/com/example/devify_backend/passwordreset/service/PasswordResetService.java`
 
-- [ ] **Step 1: Write test asserting MailService email content contains both 6-digit OTP code and verification link**
-- [ ] **Step 2: Update HTML email templates in MailService with styled OTP code badge**
-- [ ] **Step 3: Wire OtpService into VerificationService and PasswordResetService to generate OTP alongside token**
-- [ ] **Step 4: Run all verification and password reset tests to ensure 100% pass rate**
-- [ ] **Step 5: Commit changes**
+- [x] **Step 1: Write test asserting MailService email content contains both 6-digit OTP code and verification link**
+- [x] **Step 2: Update HTML email templates in MailService with styled OTP code badge**
+- [x] **Step 3: Wire OtpService into VerificationService and PasswordResetService to generate OTP alongside token**
+- [x] **Step 4: Run all verification and password reset tests to ensure 100% pass rate**
+- [x] **Step 5: Commit changes**
 
 ---
 
@@ -78,10 +78,10 @@
 - Create: `main/backend/devify-auth-starter/src/main/java/com/example/devify_backend/otp/controller/OtpController.java`
 - Modify: `main/backend/devify-auth-starter/src/main/java/com/example/devify_backend/security/SecurityConfig.java`
 
-- [ ] **Step 1: Write failing integration test for `POST /api/auth/verify-otp` and `POST /api/auth/reset-password-otp`**
-- [ ] **Step 2: Implement OtpController and register public paths in SecurityConfig**
-- [ ] **Step 3: Run integration tests to verify successful 200 OK responses**
-- [ ] **Step 4: Commit changes**
+- [x] **Step 1: Write failing integration test for `POST /api/auth/verify-otp` and `POST /api/auth/reset-password-otp`**
+- [x] **Step 2: Implement OtpController and register public paths in SecurityConfig**
+- [x] **Step 3: Run integration tests to verify successful 200 OK responses**
+- [x] **Step 4: Commit changes**
 
 ---
 
@@ -93,10 +93,10 @@
 - Create: `main/backend/devify-auth-starter/src/main/java/com/example/devify_backend/setup/dto/TestMailRequest.java`
 - Test: `main/backend/devify-auth-starter/src/test/java/com/example/devify_backend/setup/DevifySetupControllerTest.java`
 
-- [ ] **Step 1: Write unit tests for `/devify/api/status`, `/devify/api/test-db`, `/devify/api/test-mail`, and `/devify/api/save-env`**
-- [ ] **Step 2: Implement DevifySetupController with connection testers and .env generator**
-- [ ] **Step 3: Run tests to verify they pass**
-- [ ] **Step 4: Commit changes**
+- [x] **Step 1: Write unit tests for `/devify/api/status`, `/devify/api/test-db`, `/devify/api/test-mail`, and `/devify/api/save-env`**
+- [x] **Step 2: Implement DevifySetupController with connection testers and .env generator**
+- [x] **Step 3: Run tests to verify they pass**
+- [x] **Step 4: Commit changes**
 
 ---
 
@@ -107,10 +107,10 @@
 - Create: `main/backend/devify-auth-starter/src/main/resources/static/devify/setup.css`
 - Create: `main/backend/devify-auth-starter/src/main/resources/static/devify/setup.js`
 
-- [ ] **Step 1: Build modern, responsive setup wizard UI with tabs for Database, JWT, OAuth, Mail, OTP, and Observability**
-- [ ] **Step 2: Connect interactive buttons to `/devify/api/*` endpoints (Test DB, Test Mail, Key Generator, Copy/Download/Save .env)**
-- [ ] **Step 3: Verify static resource serving via MockMvc test**
-- [ ] **Step 4: Commit changes**
+- [x] **Step 1: Build modern, responsive setup wizard UI with tabs for Database, JWT, OAuth, Mail, OTP, and Observability**
+- [x] **Step 2: Connect interactive buttons to `/devify/api/*` endpoints (Test DB, Test Mail, Key Generator, Copy/Download/Save .env)**
+- [x] **Step 3: Verify static resource serving via MockMvc test**
+- [x] **Step 4: Commit changes**
 
 ---
 
@@ -124,10 +124,10 @@
 - Create: `main/backend/devify-auth-starter/src/main/resources/static/auth/auth.css`
 - Create: `main/backend/devify-auth-starter/src/main/resources/static/auth/auth.js`
 
-- [ ] **Step 1: Implement responsive glassmorphic authentication pages connecting to `/api/auth/*`**
-- [ ] **Step 2: Add interactive OTP input field behavior (auto-advance, backspace rewind, paste distribution, countdown timer)**
-- [ ] **Step 3: Verify pages load properly with 200 OK**
-- [ ] **Step 4: Commit changes**
+- [x] **Step 1: Implement responsive glassmorphic authentication pages connecting to `/api/auth/*`**
+- [x] **Step 2: Add interactive OTP input field behavior (auto-advance, backspace rewind, paste distribution, countdown timer)**
+- [x] **Step 3: Verify pages load properly with 200 OK**
+- [x] **Step 4: Commit changes**
 
 ---
 
@@ -136,6 +136,6 @@
 **Files:**
 - Test: `main/backend/devify-backend/src/test/java/com/example/devify_backend/consumer/ConsumerSecurityIntegrationTest.java`
 
-- [ ] **Step 1: Run `mvn clean install` in `devify-auth-starter` (all tests passing)**
-- [ ] **Step 2: Run `mvn clean test` in `devify-backend` consumer application**
-- [ ] **Step 3: Confirm all 100+ tests pass with zero regressions**
+- [x] **Step 1: Run `mvn clean install` in `devify-auth-starter` (all tests passing)**
+- [x] **Step 2: Run `mvn clean test` in `devify-backend` consumer application**
+- [x] **Step 3: Confirm all 100+ tests pass with zero regressions**

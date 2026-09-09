@@ -4,9 +4,7 @@ import jakarta.persistence.*;
 import lombok.*;
 import java.time.LocalDateTime;
 import com.example.devify_backend.user.entity.User;
-
 import java.util.UUID;
-
 
 @Getter
 @Setter
@@ -19,27 +17,36 @@ import java.util.UUID;
 })
 public class EmailVerificationToken {
 
-//     EmailVerificationToken
-// --------------------------------
-@Id
-@GeneratedValue(strategy = GenerationType.UUID)
-private UUID id;
-@Column(length = 64, nullable = false, unique = true)
-private String token;
-@ManyToOne(fetch = FetchType.LAZY)
-@JoinColumn(name = "user_id", nullable = false)
-private User user;
-@Column(nullable = false)
-private LocalDateTime createdAt;
-@Column(nullable = false)
-private LocalDateTime expiresAt;
-@Column(nullable = true)
-private LocalDateTime verifiedAt;
+    @Id
+    @GeneratedValue(strategy = GenerationType.UUID)
+    private UUID id;
 
-  @Builder.Default
-  @Column(nullable = false)
-  private boolean revoked = false;
+    @Column(length = 64, nullable = false, unique = true)
+    private String token;
 
-private LocalDateTime revokedAt;
-    
+    @Column(length = 64, nullable = true)
+    private String otp;
+
+    @Builder.Default
+    @Column(nullable = false)
+    private int otpAttempts = 0;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "user_id", nullable = false)
+    private User user;
+
+    @Column(nullable = false)
+    private LocalDateTime createdAt;
+
+    @Column(nullable = false)
+    private LocalDateTime expiresAt;
+
+    @Column(nullable = true)
+    private LocalDateTime verifiedAt;
+
+    @Builder.Default
+    @Column(nullable = false)
+    private boolean revoked = false;
+
+    private LocalDateTime revokedAt;
 }

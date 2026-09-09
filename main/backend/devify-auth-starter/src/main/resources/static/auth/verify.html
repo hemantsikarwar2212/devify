@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Verify Email Code • Devify</title>
+  <link rel="stylesheet" href="/auth/auth.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🔢</text></svg>">
+</head>
+<body>
+
+  <div class="auth-wrapper">
+    <div class="auth-card">
+      <div class="auth-header">
+        <div class="auth-icon">📬</div>
+        <h1 class="auth-title">Verify Your Email</h1>
+        <p class="auth-subtitle">We sent a 6-digit verification code to <br><b id="targetEmail" style="color: #f8fafc;">your email address</b></p>
+      </div>
+
+      <div id="verifyAlert" class="auth-alert"></div>
+
+      <form id="verifyForm">
+        <div class="otp-container" id="otpBoxContainer">
+          <input type="text" maxlength="1" class="otp-box" inputmode="numeric" autofocus>
+          <input type="text" maxlength="1" class="otp-box" inputmode="numeric">
+          <input type="text" maxlength="1" class="otp-box" inputmode="numeric">
+          <input type="text" maxlength="1" class="otp-box" inputmode="numeric">
+          <input type="text" maxlength="1" class="otp-box" inputmode="numeric">
+          <input type="text" maxlength="1" class="otp-box" inputmode="numeric">
+        </div>
+
+        <div class="otp-meta">
+          Code expires in <span id="timer" style="font-weight: 700; color: #a5b4fc;">10:00</span>
+          &nbsp;•&nbsp;
+          <button type="button" id="btnResend" class="btn-resend">Resend Code</button>
+        </div>
+
+        <button type="submit" id="btnSubmit" class="btn-submit">Verify Code</button>
+      </form>
+
+      <div class="auth-footer">
+        Wrong email? <a href="/auth/register" class="auth-link">Start over</a>
+        &nbsp;•&nbsp;
+        <a href="/auth/login" class="auth-link">Sign In</a>
+      </div>
+    </div>
+  </div>
+
+  <script src="/auth/auth.js"></script>
+  <script>
+    // Read email from URL query param: ?email=...
+    const urlParams = new URLSearchParams(window.location.search);
+    const email = urlParams.get('email') || '';
+    if (email) {
+      document.getElementById('targetEmail').textContent = email;
+    }
+
+    // Init 6-box OTP logic
+    const otpController = initOtpInputs('otpBoxContainer', (code) => {
+      submitVerification(code);
+    });
+
+    // Form Submit
+    document.getElementById('verifyForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const code = otpController.getOtpValue();
+      if (code.length !== 6) {
+        showAlert('verifyAlert', 'Please enter all 6 digits of your verification code.');
+        return;
+      }
+      submitVerification(code);
+    });
+
+    async function submitVerification(otpCode) {
+      const btn = document.getElementById('btnSubmit');
+      btn.disabled = true;
+      btn.textContent = 'Verifying...';
+      hideAlert('verifyAlert');
+
+      try {
+        const res = await fetch('/api/auth/verify-otp', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email: email, otp: otpCode })
+        });
+        const data = await res.json();
+        if (res.ok) {
+          showAlert('verifyAlert', '🎉 Email verified successfully! Redirecting to sign in...', true);
+          setTimeout(() => { window.location.href = '/auth/login'; }, 1500);
+        } else {
+          showAlert('verifyAlert', data.message || 'Invalid or expired code.');
+          btn.disabled = false;
+          btn.textContent = 'Verify Code';
+        }
+      } catch {
+        showAlert('verifyAlert', 'Network error during verification.');
+        btn.disabled = false;
+        btn.textContent = 'Verify Code';
+      }
+    }
+
+    // 10-Minute Countdown Timer
+    let secondsLeft = 600;
+    const timerEl = document.getElementById('timer');
+    const countdown = setInterval(() => {
+      secondsLeft--;
+      if (secondsLeft <= 0) {
+        clearInterval(countdown);
+        timerEl.textContent = 'Expired';
+        timerEl.style.color = '#ef4444';
+      } else {
+        const m = Math.floor(secondsLeft / 60);
+        const s = secondsLeft % 60;
+        timerEl.textContent = `${m}:${s < 10 ? '0' : ''}${s}`;
+      }
+    }, 1000);
+
+    // Resend Code with 60s cooldown
+    const btnResend = document.getElementById('btnResend');
+    btnResend.addEventListener('click', async () => {
+      if (!email) {
+        showAlert('verifyAlert', 'Cannot resend: missing email address.');
+        return;
+      }
+      btnResend.disabled = true;
+      let cooldown = 60;
+      btnResend.textContent = `Resend in ${cooldown}s`;
+
+      try {
+        const res = await fetch('/api/auth/resend-otp', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email: email })
+        });
+        const data = await res.json();
+        showAlert('verifyAlert', data.message || 'Verification code resent!', true);
+      } catch {
+        showAlert('verifyAlert', 'Failed to resend code.');
+      }
+
+      const cdInterval = setInterval(() => {
+        cooldown--;
+        if (cooldown <= 0) {
+          clearInterval(cdInterval);
+          btnResend.disabled = false;
+          btnResend.textContent = 'Resend Code';
+        } else {
+          btnResend.textContent = `Resend in ${cooldown}s`;
+        }
+      }, 1000);
+    });
+  </script>
+</body>
+</html>

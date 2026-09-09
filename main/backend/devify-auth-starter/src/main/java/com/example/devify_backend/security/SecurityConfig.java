@@ -53,13 +53,24 @@ public class SecurityConfig {
 
     List<String> permitAllPaths = new ArrayList<>(List.of(
         "/health",
-        "/auth/resend-verification",
-        "/auth/verify",
+        "/api/auth/**",
+        "/devify/**",
         "/auth/login",
+        "/auth/register",
+        "/auth/verify",
+        "/auth/forgot-password",
+        "/auth/reset-password",
+        "/auth/resend-verification",
         "/auth/refresh",
         "/auth/logout",
-        "/auth/forgot-password",
-        "/auth/reset-password"
+        "/auth/*.css",
+        "/auth/*.js",
+        "/auth/auth.css",
+        "/auth/auth.js",
+        "/*.html",
+        "/*.css",
+        "/*.js",
+        "/favicon.ico"
     ));
 
     if (appProperties != null && appProperties.getSecurity() != null && appProperties.getSecurity().getPublicPaths() != null) {

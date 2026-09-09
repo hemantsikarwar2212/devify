@@ -19,8 +19,22 @@ public class MailService {
     }
 
     public void sendVerificationEmail(String to, String verificationLink) {
+        sendVerificationEmail(to, verificationLink, null);
+    }
+
+    public void sendVerificationEmail(String to, String verificationLink, String otpCode) {
         String appName = appProperties.getName() != null ? appProperties.getName() : "Devify";
         String subject = "Verify your " + appName + " account";
+
+        String otpSection = otpCode != null ? """
+            <div style="background-color: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 8px; padding: 20px; text-align: center; margin: 20px 0;">
+              <div style="font-size: 12px; font-weight: 600; color: #166534; text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 6px;">Your 6-Digit Verification Code</div>
+              <div style="font-size: 34px; font-weight: 800; letter-spacing: 8px; color: #15803d; font-family: monospace;">%s</div>
+              <div style="font-size: 12px; color: #65a30d; margin-top: 6px;">Valid for 10 minutes</div>
+            </div>
+            <p style="text-align: center; font-size: 13px; color: #718096; margin: 15px 0;">— OR click below to verify instantly —</p>
+            """.formatted(otpCode) : "";
+
         String htmlContent = """
             <!DOCTYPE html>
             <html>
@@ -43,6 +57,7 @@ public class MailService {
                 <div class="content">
                   <p>Hello,</p>
                   <p>Thank you for signing up. Please verify your email address to complete setting up your account.</p>
+                  %s
                   <p style="text-align: center;">
                     <a href="%s" class="btn">Verify Email Address</a>
                   </p>
@@ -54,14 +69,28 @@ public class MailService {
               </div>
             </body>
             </html>
-            """.formatted(appName, verificationLink, appName);
+            """.formatted(appName, otpSection, verificationLink, appName);
 
         sendHtmlEmail(to, subject, htmlContent);
     }
 
     public void sendPasswordResetEmail(String to, String resetLink) {
+        sendPasswordResetEmail(to, resetLink, null);
+    }
+
+    public void sendPasswordResetEmail(String to, String resetLink, String otpCode) {
         String appName = appProperties.getName() != null ? appProperties.getName() : "Devify";
         String subject = "Reset your " + appName + " password";
+
+        String otpSection = otpCode != null ? """
+            <div style="background-color: #fef2f2; border: 1px solid #fecaca; border-radius: 8px; padding: 20px; text-align: center; margin: 20px 0;">
+              <div style="font-size: 12px; font-weight: 600; color: #991b1b; text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 6px;">Your 6-Digit Reset Code</div>
+              <div style="font-size: 34px; font-weight: 800; letter-spacing: 8px; color: #dc2626; font-family: monospace;">%s</div>
+              <div style="font-size: 12px; color: #ef4444; margin-top: 6px;">Valid for 10 minutes</div>
+            </div>
+            <p style="text-align: center; font-size: 13px; color: #718096; margin: 15px 0;">— OR click below to reset directly —</p>
+            """.formatted(otpCode) : "";
+
         String htmlContent = """
             <!DOCTYPE html>
             <html>
@@ -83,7 +112,8 @@ public class MailService {
                 </div>
                 <div class="content">
                   <p>Hello,</p>
-                  <p>You requested a password reset for your %s account. Click the button below to choose a new password:</p>
+                  <p>You requested a password reset for your %s account. Use the code or click the button below:</p>
+                  %s
                   <p style="text-align: center;">
                     <a href="%s" class="btn">Reset Password</a>
                   </p>
@@ -95,7 +125,7 @@ public class MailService {
               </div>
             </body>
             </html>
-            """.formatted(appName, resetLink, appName);
+            """.formatted(appName, otpSection, resetLink, appName);
 
         sendHtmlEmail(to, subject, htmlContent);
     }

@@ -24,6 +24,13 @@ public class PasswordResetToken {
     @Column(length = 64, nullable = false, unique = true)
     private String token;
 
+    @Column(length = 64, nullable = true)
+    private String otp;
+
+    @Builder.Default
+    @Column(nullable = false)
+    private int otpAttempts = 0;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id", nullable = false)
     private User user;
