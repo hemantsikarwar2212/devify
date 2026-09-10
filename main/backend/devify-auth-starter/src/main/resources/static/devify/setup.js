@@ -1,34 +1,55 @@
 document.addEventListener('DOMContentLoaded', () => {
   let currentStep = 1;
   const totalSteps = 6;
+  const stepPanels = [
+    'tab-general',
+    'tab-database',
+    'tab-security',
+    'tab-oauth',
+    'tab-mail',
+    'tab-export'
+  ];
 
-  const stepperItems = document.querySelectorAll('.stepper-item');
-  const formSteps = document.querySelectorAll('.form-step');
-  const btnPrevStep = document.getElementById('btnPrevStep');
-  const btnNextStep = document.getElementById('btnNextStep');
+  const checkmarkSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>`;
 
-  // Checkmark SVG Icon for completed steps
-  const checkmarkSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="20 6 9 17 4 12"></polyline></svg>`;
+  // Update Stepper Badges and Active View
+  function goToStep(step) {
+    if (step < 1) step = 1;
+    if (step > totalSteps) step = totalSteps;
+    currentStep = step;
 
-  function updateStepperUI() {
-    stepperItems.forEach(item => {
-      const stepNum = parseInt(item.getAttribute('data-step'), 10);
-      const indicator = item.querySelector('.stepper-indicator');
-
+    // Update Sidebar Badges and Active Classes
+    document.querySelectorAll('.step-item').forEach((item, idx) => {
+      const stepIdx = idx + 1;
+      const badge = document.getElementById(`badge-${stepIdx}`);
+      
       item.classList.remove('active', 'completed');
+      if (badge) {
+        badge.className = 'step-badge';
+      }
 
-      if (stepNum < currentStep) {
+      if (stepIdx < currentStep) {
         item.classList.add('completed');
-        indicator.innerHTML = checkmarkSvg;
-      } else if (stepNum === currentStep) {
+        if (badge) {
+          badge.classList.add('completed');
+          badge.innerHTML = checkmarkSvg;
+        }
+      } else if (stepIdx === currentStep) {
         item.classList.add('active');
-        indicator.textContent = stepNum;
+        if (badge) {
+          badge.classList.add('active');
+          badge.textContent = stepIdx;
+        }
       } else {
-        indicator.textContent = stepNum;
+        if (badge) {
+          badge.classList.add('pending');
+          badge.textContent = stepIdx;
+        }
       }
     });
 
-    formSteps.forEach((panel, idx) => {
+    // Show Active Tab Panel
+    document.querySelectorAll('.tab-panel').forEach((panel, idx) => {
       if (idx + 1 === currentStep) {
         panel.classList.add('active');
       } else {
@@ -36,115 +57,144 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     });
 
-    // Navigation buttons
-    btnPrevStep.disabled = (currentStep === 1);
+    // Update Bottom Buttons
+    const btnPrev = document.getElementById('btnPrevStep');
+    const btnNext = document.getElementById('btnNextStep');
+    const exportGroup = document.getElementById('exportActionGroup');
+
+    if (btnPrev) {
+      btnPrev.style.visibility = currentStep === 1 ? 'hidden' : 'visible';
+    }
 
     if (currentStep === totalSteps) {
-      btnNextStep.style.display = 'none';
+      if (btnNext) btnNext.style.display = 'none';
+      if (exportGroup) exportGroup.style.display = 'flex';
       updateEnvPreview();
     } else {
-      btnNextStep.style.display = 'inline-flex';
-      btnNextStep.textContent = (currentStep === totalSteps - 1) ? 'Review & Export' : 'Next step';
+      if (btnNext) {
+        btnNext.style.display = 'inline-flex';
+        btnNext.textContent = 'Next step';
+      }
+      if (exportGroup) exportGroup.style.display = 'none';
     }
   }
 
-  // Stepper item direct clicks
-  stepperItems.forEach(item => {
+  // Bind Sidebar Step Item Clicks
+  document.querySelectorAll('.step-item').forEach(item => {
     item.addEventListener('click', () => {
       const stepNum = parseInt(item.getAttribute('data-step'), 10);
-      currentStep = stepNum;
-      updateStepperUI();
+      if (stepNum) goToStep(stepNum);
     });
   });
 
-  // Next / Previous buttons
-  if (btnNextStep) {
-    btnNextStep.addEventListener('click', () => {
-      if (currentStep < totalSteps) {
-        currentStep++;
-        updateStepperUI();
-      }
+  // Next / Previous Buttons
+  const btnNext = document.getElementById('btnNextStep');
+  if (btnNext) {
+    btnNext.addEventListener('click', () => {
+      goToStep(currentStep + 1);
     });
   }
 
-  if (btnPrevStep) {
-    btnPrevStep.addEventListener('click', () => {
-      if (currentStep > 1) {
-        currentStep--;
-        updateStepperUI();
-      }
+  const btnPrev = document.getElementById('btnPrevStep');
+  if (btnPrev) {
+    btnPrev.addEventListener('click', () => {
+      goToStep(currentStep - 1);
     });
   }
 
-  // Theme Toggle (Dark / Light)
-  const btnThemeToggle = document.getElementById('btnThemeToggle');
-  const themeIcon = document.getElementById('themeIcon');
-  const themeText = document.getElementById('themeText');
+  // Keyboard Shortcuts: Arrow keys for Next/Prev, 1-6 for steps, Ctrl+S for Save
+  document.addEventListener('keydown', (e) => {
+    const activeEl = document.activeElement;
+    const isInput = activeEl && (activeEl.tagName === 'INPUT' || activeEl.tagName === 'SELECT' || activeEl.tagName === 'TEXTAREA');
+
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+      e.preventDefault();
+      const saveBtn = document.getElementById('btnSaveEnv');
+      if (saveBtn) saveBtn.click();
+      return;
+    }
+
+    if (!isInput && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      const num = parseInt(e.key, 10);
+      if (num >= 1 && num <= totalSteps) {
+        goToStep(num);
+      }
+    }
+  });
+
+  // Theme Toggle Logic
+  const themeToggleBtn = document.getElementById('themeToggleBtn');
+  const themeToggleIcon = document.getElementById('themeToggleIcon');
+  const themeToggleLabel = document.getElementById('themeToggleLabel');
 
   function applyTheme(theme) {
     document.documentElement.setAttribute('data-theme', theme);
-    localStorage.setItem('devify-theme', theme);
-    if (theme === 'light') {
-      themeIcon.textContent = '🌙';
-      themeText.textContent = 'Dark';
+    localStorage.setItem('devify_theme', theme);
+    if (theme === 'dark') {
+      if (themeToggleIcon) themeToggleIcon.textContent = '☀️';
+      if (themeToggleLabel) themeToggleLabel.textContent = 'Light';
     } else {
-      themeIcon.textContent = '☀️';
-      themeText.textContent = 'Light';
+      if (themeToggleIcon) themeToggleIcon.textContent = '🌙';
+      if (themeToggleLabel) themeToggleLabel.textContent = 'Dark';
     }
   }
 
-  const savedTheme = localStorage.getItem('devify-theme') || 'dark';
+  const savedTheme = localStorage.getItem('devify_theme') || 'light';
   applyTheme(savedTheme);
 
-  if (btnThemeToggle) {
-    btnThemeToggle.addEventListener('click', () => {
-      const activeTheme = document.documentElement.getAttribute('data-theme');
-      applyTheme(activeTheme === 'light' ? 'dark' : 'light');
+  if (themeToggleBtn) {
+    themeToggleBtn.addEventListener('click', () => {
+      const current = document.documentElement.getAttribute('data-theme') || 'light';
+      applyTheme(current === 'light' ? 'dark' : 'light');
     });
   }
 
-  // Modal Live Preview
-  const previewModal = document.getElementById('previewModal');
-  const btnLivePreview = document.getElementById('btnLivePreview');
-  const btnCloseModal = document.getElementById('btnCloseModal');
-  const modalEnvCode = document.getElementById('modalEnvCode');
-  const btnModalCopy = document.getElementById('btnModalCopy');
-  const btnModalSave = document.getElementById('btnModalSave');
+  // Live .env Modal Preview Drawer
+  const modalOverlay = document.getElementById('previewModalOverlay');
+  const btnOpenModal = document.getElementById('btnOpenModalPreview');
+  const btnCloseModal = document.getElementById('btnCloseModalPreview');
 
-  function openPreviewModal() {
-    if (modalEnvCode) {
-      modalEnvCode.textContent = generateEnvContent();
-    }
-    previewModal.classList.add('open');
+  if (btnOpenModal && modalOverlay) {
+    btnOpenModal.addEventListener('click', () => {
+      const content = generateEnvContent();
+      const modalCode = document.getElementById('modalEnvCode');
+      if (modalCode) modalCode.textContent = content;
+      modalOverlay.classList.add('open');
+    });
   }
 
-  function closePreviewModal() {
-    previewModal.classList.remove('open');
+  if (btnCloseModal && modalOverlay) {
+    btnCloseModal.addEventListener('click', () => {
+      modalOverlay.classList.remove('open');
+    });
   }
 
-  if (btnLivePreview) btnLivePreview.addEventListener('click', openPreviewModal);
-  if (btnCloseModal) btnCloseModal.addEventListener('click', closePreviewModal);
+  if (modalOverlay) {
+    modalOverlay.addEventListener('click', (e) => {
+      if (e.target === modalOverlay) {
+        modalOverlay.classList.remove('open');
+      }
+    });
+  }
 
-  previewModal.addEventListener('click', (e) => {
-    if (e.target === previewModal) closePreviewModal();
-  });
-
+  const btnModalCopy = document.getElementById('btnModalCopyEnv');
   if (btnModalCopy) {
     btnModalCopy.addEventListener('click', () => {
       const content = generateEnvContent();
       navigator.clipboard.writeText(content).then(() => {
-        showToast('Environment variables copied to clipboard');
+        showToast('Environment specification copied to clipboard');
       });
     });
   }
 
-  if (btnModalSave) {
-    btnModalSave.addEventListener('click', () => {
-      saveEnvToBackend();
+  const btnModalDownload = document.getElementById('btnModalDownloadEnv');
+  if (btnModalDownload) {
+    btnModalDownload.addEventListener('click', () => {
+      triggerDownload(generateEnvContent());
     });
   }
 
-  // Load Status from Starter API
+  // Load Initial Status
   fetch('/devify/api/status')
     .then(res => res.json())
     .then(data => {
@@ -161,9 +211,7 @@ document.addEventListener('DOMContentLoaded', () => {
       }
       updateEnvPreview();
     })
-    .catch(() => {
-      updateEnvPreview();
-    });
+    .catch(() => updateEnvPreview());
 
   // Database Dialect Presets
   const dbPreset = document.getElementById('dbPreset');
@@ -192,7 +240,7 @@ document.addEventListener('DOMContentLoaded', () => {
     btnTestDb.addEventListener('click', async () => {
       btnTestDb.disabled = true;
       const originalText = btnTestDb.innerHTML;
-      btnTestDb.innerHTML = `<span>Connecting...</span>`;
+      btnTestDb.innerHTML = `<span>Testing...</span>`;
       dbStatus.style.display = 'none';
 
       try {
@@ -208,16 +256,16 @@ document.addEventListener('DOMContentLoaded', () => {
         const data = await res.json();
         dbStatus.style.display = 'flex';
         if (data.success) {
-          dbStatus.className = 'status-badge success';
-          dbStatus.textContent = 'Connection successful: ' + data.message;
+          dbStatus.className = 'status-card success';
+          dbStatus.textContent = 'Connection verified: ' + data.message;
         } else {
-          dbStatus.className = 'status-badge error';
-          dbStatus.textContent = 'Connection failed: ' + (data.error || 'Check credentials.');
+          dbStatus.className = 'status-card error';
+          dbStatus.textContent = 'Connection failed: ' + (data.error || 'Check database connection.');
         }
       } catch (err) {
         dbStatus.style.display = 'flex';
-        dbStatus.className = 'status-badge error';
-        dbStatus.textContent = 'Connection error: ' + err.message;
+        dbStatus.className = 'status-card error';
+        dbStatus.textContent = 'Error: ' + err.message;
       } finally {
         btnTestDb.disabled = false;
         btnTestDb.innerHTML = originalText;
@@ -234,7 +282,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const data = await res.json();
         if (data.key) {
           document.getElementById('jwtSecret').value = data.key;
-          showToast('New 256-bit secure key generated');
+          showToast('256-bit secure key generated');
           updateEnvPreview();
         }
       } catch {
@@ -242,7 +290,7 @@ document.addEventListener('DOMContentLoaded', () => {
         window.crypto.getRandomValues(arr);
         const secret = btoa(String.fromCharCode.apply(null, arr)).replace(/=/g, '');
         document.getElementById('jwtSecret').value = secret;
-        showToast('New 256-bit secure key generated');
+        showToast('256-bit secure key generated');
         updateEnvPreview();
       }
     });
@@ -283,7 +331,7 @@ document.addEventListener('DOMContentLoaded', () => {
     btnTestMail.addEventListener('click', async () => {
       const to = document.getElementById('testMailTo').value;
       if (!to) {
-        showToast('Specify a recipient email address');
+        showToast('Please specify a recipient email');
         return;
       }
       btnTestMail.disabled = true;
@@ -309,16 +357,16 @@ document.addEventListener('DOMContentLoaded', () => {
         const data = await res.json();
         mailStatus.style.display = 'flex';
         if (data.success) {
-          mailStatus.className = 'status-badge success';
-          mailStatus.textContent = 'Verification email dispatched: ' + data.message;
+          mailStatus.className = 'status-card success';
+          mailStatus.textContent = 'Email dispatched: ' + data.message;
         } else {
-          mailStatus.className = 'status-badge error';
-          mailStatus.textContent = 'Dispatch failed: ' + (data.error || 'Check SMTP host.');
+          mailStatus.className = 'status-card error';
+          mailStatus.textContent = 'Failed: ' + (data.error || 'Check SMTP configuration.');
         }
       } catch (err) {
         mailStatus.style.display = 'flex';
-        mailStatus.className = 'status-badge error';
-        mailStatus.textContent = 'Dispatch error: ' + err.message;
+        mailStatus.className = 'status-card error';
+        mailStatus.textContent = 'Error: ' + err.message;
       } finally {
         btnTestMail.disabled = false;
         btnTestMail.innerHTML = originalText;
@@ -326,7 +374,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // .env Content Generator
+  // Form Value Extraction & .env Building
   function generateEnvContent() {
     const appName = document.getElementById('appName')?.value || 'Devify';
     const port = document.getElementById('serverPort')?.value || '8080';
@@ -362,7 +410,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     return `# ==============================================================================
 # DEVIFY ENVIRONMENT SPECIFICATION (.env)
-# Generated via Devify Setup Wizard
+# Generated via Devify Setup Console
 # ==============================================================================
 
 PORT=${port}
@@ -370,7 +418,7 @@ DEVIFY_NAME=${appName}
 APP_BASE_URL=${appUrl}
 APP_FRONTEND_URL=${frontendUrl}
 
-# Relational Data Store
+# Relational Persistence
 DB_URL=${dbUrl}
 DB_USERNAME=${dbUser}
 DB_PASSWORD=${dbPass}
@@ -402,7 +450,7 @@ GITHUB_OAUTH_ENABLED=${githubEnabled}
 GITHUB_CLIENT_ID=${githubId}
 GITHUB_CLIENT_SECRET=${githubSecret}
 
-# Observability & Audit Logs
+# Observability
 LOG_PROVIDER=${logProvider}
 LOG_LEVEL_AUDIT=INFO
 LOG_URL=${logUrl}
@@ -413,11 +461,15 @@ LOG_TOKEN=${logToken}
   function updateEnvPreview() {
     const preview = document.getElementById('envCode');
     if (preview) {
-      preview.textContent = generateEnvContent();
+      const content = generateEnvContent();
+      preview.textContent = content;
+      const lineCount = content.split('\n').length;
+      const lineLabel = document.getElementById('envLineCount');
+      if (lineLabel) lineLabel.textContent = `${lineCount} lines`;
     }
   }
 
-  // Live input synchronization
+  // Real-Time Form Listener
   document.querySelectorAll('input, select').forEach(el => {
     el.addEventListener('input', updateEnvPreview);
     el.addEventListener('change', updateEnvPreview);
@@ -429,86 +481,57 @@ LOG_TOKEN=${logToken}
     btnCopyEnv.addEventListener('click', () => {
       const content = generateEnvContent();
       navigator.clipboard.writeText(content).then(() => {
-        showToast('Configuration copied to clipboard');
+        showToast('Environment specification copied');
       });
     });
+  }
+
+  function triggerDownload(content) {
+    const blob = new Blob([content], { type: 'text/plain' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = '.env';
+    a.click();
+    showToast('Downloaded .env file');
   }
 
   // Download .env
   const btnDownloadEnv = document.getElementById('btnDownloadEnv');
   if (btnDownloadEnv) {
     btnDownloadEnv.addEventListener('click', () => {
-      const content = generateEnvContent();
-      const blob = new Blob([content], { type: 'text/plain' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = '.env';
-      a.click();
-      showToast('Downloaded .env configuration');
+      triggerDownload(generateEnvContent());
     });
   }
 
-  // Save .env to Project Backend
-  async function saveEnvToBackend() {
-    const content = generateEnvContent();
-    const btnSaveEnv = document.getElementById('btnSaveEnv');
-    const originalText = btnSaveEnv ? btnSaveEnv.innerHTML : '';
-    if (btnSaveEnv) {
+  // Save .env to Project
+  const btnSaveEnv = document.getElementById('btnSaveEnv');
+  if (btnSaveEnv) {
+    btnSaveEnv.addEventListener('click', async () => {
+      const content = generateEnvContent();
       btnSaveEnv.disabled = true;
+      const originalText = btnSaveEnv.innerHTML;
       btnSaveEnv.innerHTML = `<span>Saving...</span>`;
-    }
 
-    try {
-      const res = await fetch('/devify/api/save-env', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ content: content })
-      });
-      const data = await res.json();
-      if (data.success) {
-        showToast('Saved directly to project root (.env)');
-      } else {
-        showToast('Save failed: ' + (data.error || 'Server error'));
-      }
-    } catch (err) {
-      showToast('Save error: ' + err.message);
-    } finally {
-      if (btnSaveEnv) {
+      try {
+        const res = await fetch('/devify/api/save-env', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ content: content })
+        });
+        const data = await res.json();
+        if (data.success) {
+          showToast('Saved to project root (.env)');
+        } else {
+          showToast('Failed to save: ' + (data.error || 'Write error'));
+        }
+      } catch (err) {
+        showToast('Error: ' + err.message);
+      } finally {
         btnSaveEnv.disabled = false;
         btnSaveEnv.innerHTML = originalText;
       }
-    }
+    });
   }
-
-  const btnSaveEnv = document.getElementById('btnSaveEnv');
-  if (btnSaveEnv) {
-    btnSaveEnv.addEventListener('click', saveEnvToBackend);
-  }
-
-  // Keyboard Shortcuts: 1-6 for steps, Ctrl+S / Cmd+S to save, Esc to close modal
-  document.addEventListener('keydown', (e) => {
-    const activeEl = document.activeElement;
-    const isInput = activeEl && (activeEl.tagName === 'INPUT' || activeEl.tagName === 'SELECT' || activeEl.tagName === 'TEXTAREA');
-
-    if (e.key === 'Escape') {
-      closePreviewModal();
-      return;
-    }
-
-    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
-      e.preventDefault();
-      saveEnvToBackend();
-      return;
-    }
-
-    if (!isInput && !e.ctrlKey && !e.metaKey && !e.altKey) {
-      const num = parseInt(e.key, 10);
-      if (num >= 1 && num <= totalSteps) {
-        currentStep = num;
-        updateStepperUI();
-      }
-    }
-  });
 
   function showToast(msg) {
     const toast = document.getElementById('toast');
@@ -519,6 +542,6 @@ LOG_TOKEN=${logToken}
     }
   }
 
-  // Initial stepper render
-  updateStepperUI();
+  // Initial render on Step 1
+  goToStep(1);
 });
