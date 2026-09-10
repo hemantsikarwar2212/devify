@@ -2,29 +2,98 @@ document.addEventListener('DOMContentLoaded', () => {
   // Tabs Navigation
   const tabBtns = document.querySelectorAll('.tab-btn');
   const tabPanels = document.querySelectorAll('.tab-panel');
+  const tabNames = ['tab-general', 'tab-database', 'tab-security', 'tab-oauth', 'tab-mail', 'tab-export'];
+
+  function switchTab(targetTabId) {
+    tabBtns.forEach(b => {
+      if (b.getAttribute('data-tab') === targetTabId) {
+        b.classList.add('active');
+      } else {
+        b.classList.remove('active');
+      }
+    });
+
+    tabPanels.forEach(p => {
+      if (p.id === targetTabId) {
+        p.classList.add('active');
+      } else {
+        p.classList.remove('active');
+      }
+    });
+
+    if (targetTabId === 'tab-export') {
+      updateEnvPreview();
+    }
+  }
 
   tabBtns.forEach(btn => {
     btn.addEventListener('click', () => {
       const target = btn.getAttribute('data-tab');
-      tabBtns.forEach(b => b.classList.remove('active'));
-      tabPanels.forEach(p => p.classList.remove('active'));
-
-      btn.classList.add('active');
-      const activePanel = document.getElementById(target);
-      if (activePanel) activePanel.classList.add('active');
-
-      if (target === 'tab-export') {
-        updateEnvPreview();
-      }
+      switchTab(target);
     });
   });
 
-  // Load Status
+  // Hero Quick Switcher Chips
+  document.querySelectorAll('.matrix-chip[data-jump]').forEach(chip => {
+    chip.addEventListener('click', () => {
+      const target = chip.getAttribute('data-jump');
+      switchTab(target);
+    });
+  });
+
+  // Dynamic Chip Status Updater
+  function refreshHeroChips() {
+    const dbPreset = document.getElementById('dbPreset');
+    const chipDb = document.getElementById('chipDb');
+    if (chipDb && dbPreset) {
+      chipDb.textContent = dbPreset.value === 'postgres' ? 'PostgreSQL' : dbPreset.value === 'mysql' ? 'MySQL' : 'H2 In-Memory';
+    }
+
+    const jwtAccess = document.getElementById('jwtAccess');
+    const chipJwt = document.getElementById('chipJwt');
+    if (chipJwt && jwtAccess) {
+      chipJwt.textContent = `HMAC-256 (${jwtAccess.value || '15m'})`;
+    }
+
+    const oauthEnabled = document.getElementById('oauthEnabled');
+    const chipOauth = document.getElementById('chipOauth');
+    if (chipOauth && oauthEnabled) {
+      chipOauth.textContent = oauthEnabled.checked ? 'Active' : 'Disabled';
+    }
+
+    const mailPreset = document.getElementById('mailPreset');
+    const chipMail = document.getElementById('chipMail');
+    if (chipMail && mailPreset) {
+      chipMail.textContent = mailPreset.value === 'mailpit' ? 'Mailpit (1025)' : mailPreset.value === 'gmail' ? 'Gmail SMTP' : 'SendGrid';
+    }
+  }
+
+  // Keyboard Shortcuts: 1-6 for Tabs, Cmd+S / Ctrl+S to Save
+  document.addEventListener('keydown', (e) => {
+    const activeEl = document.activeElement;
+    const isInput = activeEl && (activeEl.tagName === 'INPUT' || activeEl.tagName === 'SELECT' || activeEl.tagName === 'TEXTAREA');
+
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+      e.preventDefault();
+      const saveBtn = document.getElementById('btnSaveEnv');
+      if (saveBtn) saveBtn.click();
+      return;
+    }
+
+    if (!isInput && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      const num = parseInt(e.key, 10);
+      if (num >= 1 && num <= tabNames.length) {
+        switchTab(tabNames[num - 1]);
+      }
+    }
+  });
+
+  // Load Initial Status from Starter API
   fetch('/devify/api/status')
     .then(res => res.json())
     .then(data => {
-      if (data.database) {
-        if (data.database.url) document.getElementById('dbUrl').value = data.database.url;
+      if (data.database && data.database.url) {
+        document.getElementById('dbUrl').value = data.database.url;
       }
       if (data.mail) {
         if (data.mail.host) document.getElementById('mailHost').value = data.mail.host;
@@ -34,8 +103,13 @@ document.addEventListener('DOMContentLoaded', () => {
       if (data.appName) {
         document.getElementById('appName').value = data.appName;
       }
+      refreshHeroChips();
+      updateEnvPreview();
     })
-    .catch(() => console.log('Using default form state'));
+    .catch(() => {
+      refreshHeroChips();
+      updateEnvPreview();
+    });
 
   // Database Dialect Presets
   const dbPreset = document.getElementById('dbPreset');
@@ -53,6 +127,8 @@ document.addEventListener('DOMContentLoaded', () => {
         document.getElementById('dbUsername').value = 'sa';
         document.getElementById('dbPassword').value = '';
       }
+      refreshHeroChips();
+      updateEnvPreview();
     });
   }
 
@@ -62,7 +138,8 @@ document.addEventListener('DOMContentLoaded', () => {
   if (btnTestDb) {
     btnTestDb.addEventListener('click', async () => {
       btnTestDb.disabled = true;
-      btnTestDb.innerHTML = '⏳ Testing connection...';
+      const originalHtml = btnTestDb.innerHTML;
+      btnTestDb.innerHTML = `<span>Connecting...</span>`;
       dbStatus.style.display = 'none';
 
       try {
@@ -79,18 +156,18 @@ document.addEventListener('DOMContentLoaded', () => {
         dbStatus.style.display = 'flex';
         if (data.success) {
           dbStatus.className = 'status-card success';
-          dbStatus.textContent = '✅ ' + data.message;
+          dbStatus.textContent = 'Connection established successfully: ' + data.message;
         } else {
           dbStatus.className = 'status-card error';
-          dbStatus.textContent = '❌ ' + (data.error || 'Connection failed');
+          dbStatus.textContent = 'Connection failed: ' + (data.error || 'Check credentials or database host.');
         }
       } catch (err) {
         dbStatus.style.display = 'flex';
         dbStatus.className = 'status-card error';
-        dbStatus.textContent = '❌ ' + err.message;
+        dbStatus.textContent = 'Network or endpoint error: ' + err.message;
       } finally {
         btnTestDb.disabled = false;
-        btnTestDb.innerHTML = '🔌 Test DB Connection';
+        btnTestDb.innerHTML = originalHtml;
       }
     });
   }
@@ -104,15 +181,16 @@ document.addEventListener('DOMContentLoaded', () => {
         const data = await res.json();
         if (data.key) {
           document.getElementById('jwtSecret').value = data.key;
-          showToast('New 256-bit secure key generated!');
+          showToast('New 256-bit secure key generated');
+          updateEnvPreview();
         }
       } catch {
-        // Fallback in-browser generator
         const arr = new Uint8Array(32);
         window.crypto.getRandomValues(arr);
         const secret = btoa(String.fromCharCode.apply(null, arr)).replace(/=/g, '');
         document.getElementById('jwtSecret').value = secret;
-        showToast('New 256-bit secure key generated!');
+        showToast('New 256-bit secure key generated');
+        updateEnvPreview();
       }
     });
   }
@@ -141,21 +219,24 @@ document.addEventListener('DOMContentLoaded', () => {
         document.getElementById('mailTls').checked = true;
         document.getElementById('mailUsername').value = 'apikey';
       }
+      refreshHeroChips();
+      updateEnvPreview();
     });
   }
 
-  // Test Email
+  // Test Email Dispatch
   const btnTestMail = document.getElementById('btnTestMail');
   const mailStatus = document.getElementById('mailStatus');
   if (btnTestMail) {
     btnTestMail.addEventListener('click', async () => {
       const to = document.getElementById('testMailTo').value;
       if (!to) {
-        alert('Please enter a recipient email to send test verification to.');
+        showToast('Please specify a recipient email address');
         return;
       }
       btnTestMail.disabled = true;
-      btnTestMail.innerHTML = '⏳ Sending email...';
+      const originalHtml = btnTestMail.innerHTML;
+      btnTestMail.innerHTML = `<span>Sending...</span>`;
       mailStatus.style.display = 'none';
 
       try {
@@ -177,59 +258,59 @@ document.addEventListener('DOMContentLoaded', () => {
         mailStatus.style.display = 'flex';
         if (data.success) {
           mailStatus.className = 'status-card success';
-          mailStatus.textContent = '✅ ' + data.message;
+          mailStatus.textContent = 'Verification email dispatched: ' + data.message;
         } else {
           mailStatus.className = 'status-card error';
-          mailStatus.textContent = '❌ ' + (data.error || 'Failed to send');
+          mailStatus.textContent = 'Mail dispatch failed: ' + (data.error || 'Verify SMTP host and credentials.');
         }
       } catch (err) {
         mailStatus.style.display = 'flex';
         mailStatus.className = 'status-card error';
-        mailStatus.textContent = '❌ ' + err.message;
+        mailStatus.textContent = 'Dispatch error: ' + err.message;
       } finally {
         btnTestMail.disabled = false;
-        btnTestMail.innerHTML = '✉️ Send Test Email';
+        btnTestMail.innerHTML = originalHtml;
       }
     });
   }
 
   // Form Value Extraction & .env Building
   function generateEnvContent() {
-    const appName = document.getElementById('appName').value || 'Devify';
-    const port = document.getElementById('serverPort').value || '8080';
-    const appUrl = document.getElementById('appUrl').value || 'http://localhost:8080';
-    const frontendUrl = document.getElementById('frontendUrl').value || 'http://localhost:5173';
+    const appName = document.getElementById('appName')?.value || 'Devify';
+    const port = document.getElementById('serverPort')?.value || '8080';
+    const appUrl = document.getElementById('appUrl')?.value || 'http://localhost:8080';
+    const frontendUrl = document.getElementById('frontendUrl')?.value || 'http://localhost:5173';
 
-    const dbUrl = document.getElementById('dbUrl').value || 'jdbc:postgresql://localhost:5432/devify';
-    const dbUser = document.getElementById('dbUsername').value || 'postgres';
-    const dbPass = document.getElementById('dbPassword').value || '';
+    const dbUrl = document.getElementById('dbUrl')?.value || 'jdbc:postgresql://localhost:5432/devify';
+    const dbUser = document.getElementById('dbUsername')?.value || 'postgres';
+    const dbPass = document.getElementById('dbPassword')?.value || '';
 
-    const jwtSecret = document.getElementById('jwtSecret').value || 'devifyDefaultJwtSecretKeyMustBe32CharsOrLonger!';
-    const jwtAccess = document.getElementById('jwtAccess').value || '15m';
-    const jwtRefresh = document.getElementById('jwtRefresh').value || '15d';
+    const jwtSecret = document.getElementById('jwtSecret')?.value || 'devifyDefaultJwtSecretKeyMustBe32CharsOrLonger!';
+    const jwtAccess = document.getElementById('jwtAccess')?.value || '15m';
+    const jwtRefresh = document.getElementById('jwtRefresh')?.value || '15d';
 
-    const mailHost = document.getElementById('mailHost').value || 'smtp.gmail.com';
-    const mailPort = document.getElementById('mailPort').value || '587';
-    const mailUser = document.getElementById('mailUsername').value || '';
-    const mailPass = document.getElementById('mailPassword').value || '';
-    const mailFrom = document.getElementById('mailFrom').value || 'noreply@devify.com';
+    const mailHost = document.getElementById('mailHost')?.value || 'smtp.gmail.com';
+    const mailPort = document.getElementById('mailPort')?.value || '587';
+    const mailUser = document.getElementById('mailUsername')?.value || '';
+    const mailPass = document.getElementById('mailPassword')?.value || '';
+    const mailFrom = document.getElementById('mailFrom')?.value || 'noreply@devify.com';
 
-    const oauthEnabled = document.getElementById('oauthEnabled').checked;
-    const googleEnabled = document.getElementById('googleEnabled').checked;
-    const googleId = document.getElementById('googleClientId').value || '';
-    const googleSecret = document.getElementById('googleClientSecret').value || '';
+    const oauthEnabled = document.getElementById('oauthEnabled')?.checked ?? true;
+    const googleEnabled = document.getElementById('googleEnabled')?.checked ?? false;
+    const googleId = document.getElementById('googleClientId')?.value || '';
+    const googleSecret = document.getElementById('googleClientSecret')?.value || '';
 
-    const githubEnabled = document.getElementById('githubEnabled').checked;
-    const githubId = document.getElementById('githubClientId').value || '';
-    const githubSecret = document.getElementById('githubClientSecret').value || '';
+    const githubEnabled = document.getElementById('githubEnabled')?.checked ?? false;
+    const githubId = document.getElementById('githubClientId')?.value || '';
+    const githubSecret = document.getElementById('githubClientSecret')?.value || '';
 
-    const logProvider = document.getElementById('logProvider').value || 'stdout';
-    const logUrl = document.getElementById('logUrl').value || '';
-    const logToken = document.getElementById('logToken').value || '';
+    const logProvider = document.getElementById('logProvider')?.value || 'stdout';
+    const logUrl = document.getElementById('logUrl')?.value || '';
+    const logToken = document.getElementById('logToken')?.value || '';
 
     return `# ==============================================================================
-# 🚀 Devify Environment Configuration (.env)
-# Generated via Devify Setup Wizard
+# DEVIFY ENVIRONMENT SPECIFICATION (.env)
+# Generated via Devify Starter Console
 # ==============================================================================
 
 PORT=${port}
@@ -237,25 +318,25 @@ DEVIFY_NAME=${appName}
 APP_BASE_URL=${appUrl}
 APP_FRONTEND_URL=${frontendUrl}
 
-# Database
+# Relational Data Store
 DB_URL=${dbUrl}
 DB_USERNAME=${dbUser}
 DB_PASSWORD=${dbPass}
 
-# JWT Authentication
+# Cryptographic Token Management
 JWT_SECRET=${jwtSecret}
 JWT_ISSUER=${appName}
 JWT_ACCESS_EXPIRATION=${jwtAccess}
 JWT_REFRESH_EXPIRATION=${jwtRefresh}
 
-# Email & Verification (SMTP)
+# SMTP Transport & Verification
 MAIL_HOST=${mailHost}
 MAIL_PORT=${mailPort}
 MAIL_USERNAME=${mailUser}
 MAIL_PASSWORD=${mailPass}
 MAIL_FROM=${mailFrom}
 
-# Federated Authentication
+# Federated Identity (OAuth2)
 OAUTH2_ENABLED=${oauthEnabled}
 OAUTH2_REDIRECT_URI=${frontendUrl}/oauth2/redirect
 
@@ -269,7 +350,7 @@ GITHUB_OAUTH_ENABLED=${githubEnabled}
 GITHUB_CLIENT_ID=${githubId}
 GITHUB_CLIENT_SECRET=${githubSecret}
 
-# Observability
+# Observability & Audit Logs
 LOG_PROVIDER=${logProvider}
 LOG_LEVEL_AUDIT=INFO
 LOG_URL=${logUrl}
@@ -284,13 +365,25 @@ LOG_TOKEN=${logToken}
     }
   }
 
+  // Live Sync on every input/change across forms
+  document.querySelectorAll('input, select').forEach(el => {
+    el.addEventListener('input', () => {
+      refreshHeroChips();
+      updateEnvPreview();
+    });
+    el.addEventListener('change', () => {
+      refreshHeroChips();
+      updateEnvPreview();
+    });
+  });
+
   // Copy .env
   const btnCopyEnv = document.getElementById('btnCopyEnv');
   if (btnCopyEnv) {
     btnCopyEnv.addEventListener('click', () => {
       const content = generateEnvContent();
       navigator.clipboard.writeText(content).then(() => {
-        showToast('Environment variables copied to clipboard!');
+        showToast('Environment specification copied to clipboard');
       });
     });
   }
@@ -305,7 +398,7 @@ LOG_TOKEN=${logToken}
       a.href = URL.createObjectURL(blob);
       a.download = '.env';
       a.click();
-      showToast('Downloaded .env file!');
+      showToast('Downloaded .env configuration');
     });
   }
 
@@ -315,7 +408,8 @@ LOG_TOKEN=${logToken}
     btnSaveEnv.addEventListener('click', async () => {
       const content = generateEnvContent();
       btnSaveEnv.disabled = true;
-      btnSaveEnv.innerHTML = '💾 Saving...';
+      const originalHtml = btnSaveEnv.innerHTML;
+      btnSaveEnv.innerHTML = `<span>Saving...</span>`;
 
       try {
         const res = await fetch('/devify/api/save-env', {
@@ -325,15 +419,15 @@ LOG_TOKEN=${logToken}
         });
         const data = await res.json();
         if (data.success) {
-          showToast('✅ ' + data.message);
+          showToast('Configuration written to project root (.env)');
         } else {
-          alert('❌ ' + (data.error || 'Failed to save .env'));
+          showToast('Failed to save .env: ' + (data.error || 'Permission error'));
         }
       } catch (err) {
-        alert('❌ Save failed: ' + err.message);
+        showToast('Save failed: ' + err.message);
       } finally {
         btnSaveEnv.disabled = false;
-        btnSaveEnv.innerHTML = '💾 Save to Project (.env)';
+        btnSaveEnv.innerHTML = originalHtml;
       }
     });
   }
@@ -343,7 +437,7 @@ LOG_TOKEN=${logToken}
     if (toast) {
       toast.textContent = msg;
       toast.style.display = 'block';
-      setTimeout(() => { toast.style.display = 'none'; }, 3000);
+      setTimeout(() => { toast.style.display = 'none'; }, 3200);
     }
   }
 });
