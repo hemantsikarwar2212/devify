@@ -1,94 +1,150 @@
 document.addEventListener('DOMContentLoaded', () => {
-  // Tabs Navigation
-  const tabBtns = document.querySelectorAll('.tab-btn');
-  const tabPanels = document.querySelectorAll('.tab-panel');
-  const tabNames = ['tab-general', 'tab-database', 'tab-security', 'tab-oauth', 'tab-mail', 'tab-export'];
+  let currentStep = 1;
+  const totalSteps = 6;
 
-  function switchTab(targetTabId) {
-    tabBtns.forEach(b => {
-      if (b.getAttribute('data-tab') === targetTabId) {
-        b.classList.add('active');
+  const stepperItems = document.querySelectorAll('.stepper-item');
+  const formSteps = document.querySelectorAll('.form-step');
+  const btnPrevStep = document.getElementById('btnPrevStep');
+  const btnNextStep = document.getElementById('btnNextStep');
+
+  // Checkmark SVG Icon for completed steps
+  const checkmarkSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="20 6 9 17 4 12"></polyline></svg>`;
+
+  function updateStepperUI() {
+    stepperItems.forEach(item => {
+      const stepNum = parseInt(item.getAttribute('data-step'), 10);
+      const indicator = item.querySelector('.stepper-indicator');
+
+      item.classList.remove('active', 'completed');
+
+      if (stepNum < currentStep) {
+        item.classList.add('completed');
+        indicator.innerHTML = checkmarkSvg;
+      } else if (stepNum === currentStep) {
+        item.classList.add('active');
+        indicator.textContent = stepNum;
       } else {
-        b.classList.remove('active');
+        indicator.textContent = stepNum;
       }
     });
 
-    tabPanels.forEach(p => {
-      if (p.id === targetTabId) {
-        p.classList.add('active');
+    formSteps.forEach((panel, idx) => {
+      if (idx + 1 === currentStep) {
+        panel.classList.add('active');
       } else {
-        p.classList.remove('active');
+        panel.classList.remove('active');
       }
     });
 
-    if (targetTabId === 'tab-export') {
+    // Navigation buttons
+    btnPrevStep.disabled = (currentStep === 1);
+
+    if (currentStep === totalSteps) {
+      btnNextStep.style.display = 'none';
       updateEnvPreview();
+    } else {
+      btnNextStep.style.display = 'inline-flex';
+      btnNextStep.textContent = (currentStep === totalSteps - 1) ? 'Review & Export' : 'Next step';
     }
   }
 
-  tabBtns.forEach(btn => {
-    btn.addEventListener('click', () => {
-      const target = btn.getAttribute('data-tab');
-      switchTab(target);
+  // Stepper item direct clicks
+  stepperItems.forEach(item => {
+    item.addEventListener('click', () => {
+      const stepNum = parseInt(item.getAttribute('data-step'), 10);
+      currentStep = stepNum;
+      updateStepperUI();
     });
   });
 
-  // Hero Quick Switcher Chips
-  document.querySelectorAll('.matrix-chip[data-jump]').forEach(chip => {
-    chip.addEventListener('click', () => {
-      const target = chip.getAttribute('data-jump');
-      switchTab(target);
-    });
-  });
-
-  // Dynamic Chip Status Updater
-  function refreshHeroChips() {
-    const dbPreset = document.getElementById('dbPreset');
-    const chipDb = document.getElementById('chipDb');
-    if (chipDb && dbPreset) {
-      chipDb.textContent = dbPreset.value === 'postgres' ? 'PostgreSQL' : dbPreset.value === 'mysql' ? 'MySQL' : 'H2 In-Memory';
-    }
-
-    const jwtAccess = document.getElementById('jwtAccess');
-    const chipJwt = document.getElementById('chipJwt');
-    if (chipJwt && jwtAccess) {
-      chipJwt.textContent = `HMAC-256 (${jwtAccess.value || '15m'})`;
-    }
-
-    const oauthEnabled = document.getElementById('oauthEnabled');
-    const chipOauth = document.getElementById('chipOauth');
-    if (chipOauth && oauthEnabled) {
-      chipOauth.textContent = oauthEnabled.checked ? 'Active' : 'Disabled';
-    }
-
-    const mailPreset = document.getElementById('mailPreset');
-    const chipMail = document.getElementById('chipMail');
-    if (chipMail && mailPreset) {
-      chipMail.textContent = mailPreset.value === 'mailpit' ? 'Mailpit (1025)' : mailPreset.value === 'gmail' ? 'Gmail SMTP' : 'SendGrid';
-    }
-  }
-
-  // Keyboard Shortcuts: 1-6 for Tabs, Cmd+S / Ctrl+S to Save
-  document.addEventListener('keydown', (e) => {
-    const activeEl = document.activeElement;
-    const isInput = activeEl && (activeEl.tagName === 'INPUT' || activeEl.tagName === 'SELECT' || activeEl.tagName === 'TEXTAREA');
-
-    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
-      e.preventDefault();
-      const saveBtn = document.getElementById('btnSaveEnv');
-      if (saveBtn) saveBtn.click();
-      return;
-    }
-
-    if (!isInput && !e.ctrlKey && !e.metaKey && !e.altKey) {
-      const num = parseInt(e.key, 10);
-      if (num >= 1 && num <= tabNames.length) {
-        switchTab(tabNames[num - 1]);
+  // Next / Previous buttons
+  if (btnNextStep) {
+    btnNextStep.addEventListener('click', () => {
+      if (currentStep < totalSteps) {
+        currentStep++;
+        updateStepperUI();
       }
+    });
+  }
+
+  if (btnPrevStep) {
+    btnPrevStep.addEventListener('click', () => {
+      if (currentStep > 1) {
+        currentStep--;
+        updateStepperUI();
+      }
+    });
+  }
+
+  // Theme Toggle (Dark / Light)
+  const btnThemeToggle = document.getElementById('btnThemeToggle');
+  const themeIcon = document.getElementById('themeIcon');
+  const themeText = document.getElementById('themeText');
+
+  function applyTheme(theme) {
+    document.documentElement.setAttribute('data-theme', theme);
+    localStorage.setItem('devify-theme', theme);
+    if (theme === 'light') {
+      themeIcon.textContent = '🌙';
+      themeText.textContent = 'Dark';
+    } else {
+      themeIcon.textContent = '☀️';
+      themeText.textContent = 'Light';
     }
+  }
+
+  const savedTheme = localStorage.getItem('devify-theme') || 'dark';
+  applyTheme(savedTheme);
+
+  if (btnThemeToggle) {
+    btnThemeToggle.addEventListener('click', () => {
+      const activeTheme = document.documentElement.getAttribute('data-theme');
+      applyTheme(activeTheme === 'light' ? 'dark' : 'light');
+    });
+  }
+
+  // Modal Live Preview
+  const previewModal = document.getElementById('previewModal');
+  const btnLivePreview = document.getElementById('btnLivePreview');
+  const btnCloseModal = document.getElementById('btnCloseModal');
+  const modalEnvCode = document.getElementById('modalEnvCode');
+  const btnModalCopy = document.getElementById('btnModalCopy');
+  const btnModalSave = document.getElementById('btnModalSave');
+
+  function openPreviewModal() {
+    if (modalEnvCode) {
+      modalEnvCode.textContent = generateEnvContent();
+    }
+    previewModal.classList.add('open');
+  }
+
+  function closePreviewModal() {
+    previewModal.classList.remove('open');
+  }
+
+  if (btnLivePreview) btnLivePreview.addEventListener('click', openPreviewModal);
+  if (btnCloseModal) btnCloseModal.addEventListener('click', closePreviewModal);
+
+  previewModal.addEventListener('click', (e) => {
+    if (e.target === previewModal) closePreviewModal();
   });
 
-  // Load Initial Status from Starter API
+  if (btnModalCopy) {
+    btnModalCopy.addEventListener('click', () => {
+      const content = generateEnvContent();
+      navigator.clipboard.writeText(content).then(() => {
+        showToast('Environment variables copied to clipboard');
+      });
+    });
+  }
+
+  if (btnModalSave) {
+    btnModalSave.addEventListener('click', () => {
+      saveEnvToBackend();
+    });
+  }
+
+  // Load Status from Starter API
   fetch('/devify/api/status')
     .then(res => res.json())
     .then(data => {
@@ -103,11 +159,9 @@ document.addEventListener('DOMContentLoaded', () => {
       if (data.appName) {
         document.getElementById('appName').value = data.appName;
       }
-      refreshHeroChips();
       updateEnvPreview();
     })
     .catch(() => {
-      refreshHeroChips();
       updateEnvPreview();
     });
 
@@ -127,7 +181,6 @@ document.addEventListener('DOMContentLoaded', () => {
         document.getElementById('dbUsername').value = 'sa';
         document.getElementById('dbPassword').value = '';
       }
-      refreshHeroChips();
       updateEnvPreview();
     });
   }
@@ -138,7 +191,7 @@ document.addEventListener('DOMContentLoaded', () => {
   if (btnTestDb) {
     btnTestDb.addEventListener('click', async () => {
       btnTestDb.disabled = true;
-      const originalHtml = btnTestDb.innerHTML;
+      const originalText = btnTestDb.innerHTML;
       btnTestDb.innerHTML = `<span>Connecting...</span>`;
       dbStatus.style.display = 'none';
 
@@ -155,19 +208,19 @@ document.addEventListener('DOMContentLoaded', () => {
         const data = await res.json();
         dbStatus.style.display = 'flex';
         if (data.success) {
-          dbStatus.className = 'status-card success';
-          dbStatus.textContent = 'Connection established successfully: ' + data.message;
+          dbStatus.className = 'status-badge success';
+          dbStatus.textContent = 'Connection successful: ' + data.message;
         } else {
-          dbStatus.className = 'status-card error';
-          dbStatus.textContent = 'Connection failed: ' + (data.error || 'Check credentials or database host.');
+          dbStatus.className = 'status-badge error';
+          dbStatus.textContent = 'Connection failed: ' + (data.error || 'Check credentials.');
         }
       } catch (err) {
         dbStatus.style.display = 'flex';
-        dbStatus.className = 'status-card error';
-        dbStatus.textContent = 'Network or endpoint error: ' + err.message;
+        dbStatus.className = 'status-badge error';
+        dbStatus.textContent = 'Connection error: ' + err.message;
       } finally {
         btnTestDb.disabled = false;
-        btnTestDb.innerHTML = originalHtml;
+        btnTestDb.innerHTML = originalText;
       }
     });
   }
@@ -219,7 +272,6 @@ document.addEventListener('DOMContentLoaded', () => {
         document.getElementById('mailTls').checked = true;
         document.getElementById('mailUsername').value = 'apikey';
       }
-      refreshHeroChips();
       updateEnvPreview();
     });
   }
@@ -231,11 +283,11 @@ document.addEventListener('DOMContentLoaded', () => {
     btnTestMail.addEventListener('click', async () => {
       const to = document.getElementById('testMailTo').value;
       if (!to) {
-        showToast('Please specify a recipient email address');
+        showToast('Specify a recipient email address');
         return;
       }
       btnTestMail.disabled = true;
-      const originalHtml = btnTestMail.innerHTML;
+      const originalText = btnTestMail.innerHTML;
       btnTestMail.innerHTML = `<span>Sending...</span>`;
       mailStatus.style.display = 'none';
 
@@ -257,24 +309,24 @@ document.addEventListener('DOMContentLoaded', () => {
         const data = await res.json();
         mailStatus.style.display = 'flex';
         if (data.success) {
-          mailStatus.className = 'status-card success';
+          mailStatus.className = 'status-badge success';
           mailStatus.textContent = 'Verification email dispatched: ' + data.message;
         } else {
-          mailStatus.className = 'status-card error';
-          mailStatus.textContent = 'Mail dispatch failed: ' + (data.error || 'Verify SMTP host and credentials.');
+          mailStatus.className = 'status-badge error';
+          mailStatus.textContent = 'Dispatch failed: ' + (data.error || 'Check SMTP host.');
         }
       } catch (err) {
         mailStatus.style.display = 'flex';
-        mailStatus.className = 'status-card error';
+        mailStatus.className = 'status-badge error';
         mailStatus.textContent = 'Dispatch error: ' + err.message;
       } finally {
         btnTestMail.disabled = false;
-        btnTestMail.innerHTML = originalHtml;
+        btnTestMail.innerHTML = originalText;
       }
     });
   }
 
-  // Form Value Extraction & .env Building
+  // .env Content Generator
   function generateEnvContent() {
     const appName = document.getElementById('appName')?.value || 'Devify';
     const port = document.getElementById('serverPort')?.value || '8080';
@@ -310,7 +362,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     return `# ==============================================================================
 # DEVIFY ENVIRONMENT SPECIFICATION (.env)
-# Generated via Devify Starter Console
+# Generated via Devify Setup Wizard
 # ==============================================================================
 
 PORT=${port}
@@ -365,16 +417,10 @@ LOG_TOKEN=${logToken}
     }
   }
 
-  // Live Sync on every input/change across forms
+  // Live input synchronization
   document.querySelectorAll('input, select').forEach(el => {
-    el.addEventListener('input', () => {
-      refreshHeroChips();
-      updateEnvPreview();
-    });
-    el.addEventListener('change', () => {
-      refreshHeroChips();
-      updateEnvPreview();
-    });
+    el.addEventListener('input', updateEnvPreview);
+    el.addEventListener('change', updateEnvPreview);
   });
 
   // Copy .env
@@ -383,7 +429,7 @@ LOG_TOKEN=${logToken}
     btnCopyEnv.addEventListener('click', () => {
       const content = generateEnvContent();
       navigator.clipboard.writeText(content).then(() => {
-        showToast('Environment specification copied to clipboard');
+        showToast('Configuration copied to clipboard');
       });
     });
   }
@@ -402,42 +448,77 @@ LOG_TOKEN=${logToken}
     });
   }
 
-  // Save .env to Project
+  // Save .env to Project Backend
+  async function saveEnvToBackend() {
+    const content = generateEnvContent();
+    const btnSaveEnv = document.getElementById('btnSaveEnv');
+    const originalText = btnSaveEnv ? btnSaveEnv.innerHTML : '';
+    if (btnSaveEnv) {
+      btnSaveEnv.disabled = true;
+      btnSaveEnv.innerHTML = `<span>Saving...</span>`;
+    }
+
+    try {
+      const res = await fetch('/devify/api/save-env', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ content: content })
+      });
+      const data = await res.json();
+      if (data.success) {
+        showToast('Saved directly to project root (.env)');
+      } else {
+        showToast('Save failed: ' + (data.error || 'Server error'));
+      }
+    } catch (err) {
+      showToast('Save error: ' + err.message);
+    } finally {
+      if (btnSaveEnv) {
+        btnSaveEnv.disabled = false;
+        btnSaveEnv.innerHTML = originalText;
+      }
+    }
+  }
+
   const btnSaveEnv = document.getElementById('btnSaveEnv');
   if (btnSaveEnv) {
-    btnSaveEnv.addEventListener('click', async () => {
-      const content = generateEnvContent();
-      btnSaveEnv.disabled = true;
-      const originalHtml = btnSaveEnv.innerHTML;
-      btnSaveEnv.innerHTML = `<span>Saving...</span>`;
-
-      try {
-        const res = await fetch('/devify/api/save-env', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ content: content })
-        });
-        const data = await res.json();
-        if (data.success) {
-          showToast('Configuration written to project root (.env)');
-        } else {
-          showToast('Failed to save .env: ' + (data.error || 'Permission error'));
-        }
-      } catch (err) {
-        showToast('Save failed: ' + err.message);
-      } finally {
-        btnSaveEnv.disabled = false;
-        btnSaveEnv.innerHTML = originalHtml;
-      }
-    });
+    btnSaveEnv.addEventListener('click', saveEnvToBackend);
   }
+
+  // Keyboard Shortcuts: 1-6 for steps, Ctrl+S / Cmd+S to save, Esc to close modal
+  document.addEventListener('keydown', (e) => {
+    const activeEl = document.activeElement;
+    const isInput = activeEl && (activeEl.tagName === 'INPUT' || activeEl.tagName === 'SELECT' || activeEl.tagName === 'TEXTAREA');
+
+    if (e.key === 'Escape') {
+      closePreviewModal();
+      return;
+    }
+
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+      e.preventDefault();
+      saveEnvToBackend();
+      return;
+    }
+
+    if (!isInput && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      const num = parseInt(e.key, 10);
+      if (num >= 1 && num <= totalSteps) {
+        currentStep = num;
+        updateStepperUI();
+      }
+    }
+  });
 
   function showToast(msg) {
     const toast = document.getElementById('toast');
     if (toast) {
       toast.textContent = msg;
       toast.style.display = 'block';
-      setTimeout(() => { toast.style.display = 'none'; }, 3200);
+      setTimeout(() => { toast.style.display = 'none'; }, 3000);
     }
   }
+
+  // Initial stepper render
+  updateStepperUI();
 });

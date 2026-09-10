@@ -1,474 +1,437 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Devify • Starter Console</title>
+  <title>Devify • Environment Setup Wizard</title>
   <link rel="stylesheet" href="/devify/setup.css">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23ffffff%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22><path d=%22M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z%22/></svg>">
 </head>
 <body>
 
-  <!-- Minimal Header -->
-  <header class="devify-header">
-    <div class="brand-wrapper">
-      <div class="brand-symbol">
-        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
-        </svg>
-      </div>
-      <div class="brand-name">
-        Devify
-        <span class="brand-tag">Starter Console</span>
-      </div>
-    </div>
+  <!-- Multi-Step Card (Replicating Reference Design) -->
+  <div class="wizard-card">
     
-    <nav class="header-links">
-      <a href="/auth/login" class="nav-anchor" target="_blank">
-        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
-          <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
-        </svg>
-        <span>Preview Login</span>
-      </a>
-      <a href="/auth/verify" class="nav-anchor" target="_blank">
-        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
-        </svg>
-        <span>OTP Screen</span>
-      </a>
-      <a href="https://github.com/hemantsikarwar2212/devify" class="nav-anchor" target="_blank" rel="noreferrer">
-        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"></path>
-        </svg>
-        <span>Repository</span>
-      </a>
-    </nav>
-  </header>
-
-  <!-- Main Wizard -->
-  <main class="devify-main">
-    <div class="wizard-hero">
-      <div class="hero-pill">
-        <span class="pulse-dot"></span>
-        Zero-Dependency Standalone Runtime
-      </div>
-      <h1>Authentication Architecture Setup</h1>
-      <p>Configure data persistence, cryptographic token parameters, federated identity, and automated verification flows. Export production-grade environment variables instantly.</p>
-      
-      <!-- Interactive Quick Switcher Chips -->
-      <div class="status-matrix">
-        <div class="matrix-chip" data-jump="tab-database">
-          <span>Engine:</span> <strong id="chipDb">PostgreSQL</strong>
-        </div>
-        <div class="matrix-chip" data-jump="tab-security">
-          <span>Tokens:</span> <strong id="chipJwt">HMAC-256 (15m)</strong>
-        </div>
-        <div class="matrix-chip" data-jump="tab-oauth">
-          <span>OAuth2:</span> <strong id="chipOauth">Active</strong>
-        </div>
-        <div class="matrix-chip" data-jump="tab-mail">
-          <span>Dispatch:</span> <strong id="chipMail">Mailpit</strong>
-        </div>
-        <div class="matrix-chip" data-jump="tab-export">
-          <span>Export:</span> <strong>.env Ready</strong>
-        </div>
-      </div>
-    </div>
-
-    <!-- Navigation Tabs -->
-    <nav class="tabs-nav" aria-label="Setup Steps">
-      <button class="tab-btn active" data-tab="tab-general">
-        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="12" cy="12" r="3"></circle>
-          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
-        </svg>
-        <span>General</span>
-      </button>
-      <button class="tab-btn" data-tab="tab-database">
-        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <ellipse cx="12" cy="5" rx="9" ry="3"></ellipse>
-          <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path>
-          <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path>
-        </svg>
-        <span>Database</span>
-      </button>
-      <button class="tab-btn" data-tab="tab-security">
-        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M21 2l-2 2m-1.5 1.5L16 7m-1.5 1.5l-2.5 2.5a5.5 5.5 0 1 0 7.78 7.78L22 17l-1-1v-2h-2v-2l-1.5-1.5z"></path>
-        </svg>
-        <span>Security & JWT</span>
-      </button>
-      <button class="tab-btn" data-tab="tab-oauth">
-        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="12" cy="12" r="10"></circle>
-          <line x1="2" y1="12" x2="22" y2="12"></line>
-          <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
-        </svg>
-        <span>OAuth2 Identity</span>
-      </button>
-      <button class="tab-btn" data-tab="tab-mail">
-        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
-          <polyline points="22,6 12,13 2,6"></polyline>
-        </svg>
-        <span>Mail & OTP</span>
-      </button>
-      <button class="tab-btn" data-tab="tab-export">
-        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <polyline points="16 18 22 12 16 6"></polyline>
-          <polyline points="8 6 2 12 8 18"></polyline>
-        </svg>
-        <span>Export .env</span>
-      </button>
-    </nav>
-
-    <!-- Tab 1: General Settings -->
-    <section id="tab-general" class="tab-panel active">
-      <div class="panel-header">
-        <div>
-          <h2 class="panel-title">Application Specification</h2>
-          <p class="panel-desc">Core service metadata and routing endpoints consumed by tokens and redirect handlers.</p>
-        </div>
-      </div>
-
-      <div class="form-row">
-        <div class="form-group">
-          <label class="form-label" for="appName">Application Identifier</label>
-          <input type="text" id="appName" class="form-input" value="Devify" spellcheck="false">
-          <div class="form-hint">Used as the JWT issuer domain and email banner title.</div>
-        </div>
-        <div class="form-group">
-          <label class="form-label" for="serverPort">Server Port</label>
-          <input type="number" id="serverPort" class="form-input" value="8080">
-          <div class="form-hint">Local port binding for the Spring application context.</div>
-        </div>
-      </div>
-
-      <div class="form-row">
-        <div class="form-group">
-          <label class="form-label" for="appUrl">Backend Origin URL</label>
-          <input type="url" id="appUrl" class="form-input" value="http://localhost:8080" spellcheck="false">
-          <div class="form-hint">Public base URL for token links: <code>/auth/verify?token=...</code></div>
-        </div>
-        <div class="form-group">
-          <label class="form-label" for="frontendUrl">Client Origin URL</label>
-          <input type="url" id="frontendUrl" class="form-input" value="http://localhost:5173" spellcheck="false">
-          <div class="form-hint">Authorized target for OAuth2 redirection and CORS origins.</div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Tab 2: Database Settings -->
-    <section id="tab-database" class="tab-panel">
-      <div class="panel-header">
-        <div>
-          <h2 class="panel-title">Data Store Connection</h2>
-          <p class="panel-desc">Configure JDBC connection pool and dialect drivers for relational persistence.</p>
-        </div>
-      </div>
-
-      <div class="form-group">
-        <label class="form-label" for="dbPreset">Database Dialect Preset</label>
-        <select id="dbPreset" class="form-select">
-          <option value="postgres" selected>PostgreSQL — Recommended Production Target</option>
-          <option value="mysql">MySQL 8.x / MariaDB</option>
-          <option value="h2">H2 Embedded — In-Memory Ephemeral Engine</option>
-        </select>
-      </div>
-
-      <div class="form-group">
-        <label class="form-label" for="dbUrl">JDBC Connection String</label>
-        <input type="text" id="dbUrl" class="form-input font-mono" value="jdbc:postgresql://localhost:5432/devify" spellcheck="false">
-      </div>
-
-      <div class="form-row">
-        <div class="form-group">
-          <label class="form-label" for="dbUsername">Username</label>
-          <input type="text" id="dbUsername" class="form-input" value="postgres" spellcheck="false">
-        </div>
-        <div class="form-group">
-          <label class="form-label" for="dbPassword">Password</label>
-          <input type="password" id="dbPassword" class="form-input" placeholder="••••••••••••">
-        </div>
-      </div>
-
-      <div style="display: flex; gap: 12px; align-items: center; margin-top: 10px;">
-        <button id="btnTestDb" class="btn btn-secondary" type="button">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
-            <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+    <!-- Left Stepper Column -->
+    <aside class="wizard-sidebar">
+      <div class="brand-header">
+        <div class="brand-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+            <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+            <line x1="12" y1="22.08" x2="12" y2="12"></line>
           </svg>
-          <span>Ping Database Connection</span>
-        </button>
+        </div>
+        <div class="brand-title">Devify</div>
       </div>
-      <div id="dbStatus" class="status-card" style="display: none;"></div>
-    </section>
 
-    <!-- Tab 3: Security & JWT Settings -->
-    <section id="tab-security" class="tab-panel">
-      <div class="panel-header">
-        <div>
-          <h2 class="panel-title">Cryptographic Token Parameters</h2>
-          <p class="panel-desc">HMAC-SHA256 signature secret key and dual-token lifecycle durations.</p>
+      <!-- Stepper Nav Items -->
+      <nav class="stepper-nav" aria-label="Wizard Steps">
+        <button type="button" class="stepper-item active" data-step="1">
+          <div class="stepper-indicator">1</div>
+          <span class="stepper-label">General info</span>
+        </button>
+
+        <button type="button" class="stepper-item" data-step="2">
+          <div class="stepper-indicator">2</div>
+          <span class="stepper-label">Database connection</span>
+        </button>
+
+        <button type="button" class="stepper-item" data-step="3">
+          <div class="stepper-indicator">3</div>
+          <span class="stepper-label">Security & JWT</span>
+        </button>
+
+        <button type="button" class="stepper-item" data-step="4">
+          <div class="stepper-indicator">4</div>
+          <span class="stepper-label">OAuth2 logins</span>
+        </button>
+
+        <button type="button" class="stepper-item" data-step="5">
+          <div class="stepper-indicator">5</div>
+          <span class="stepper-label">Mail & OTP</span>
+        </button>
+
+        <button type="button" class="stepper-item" data-step="6">
+          <div class="stepper-indicator">6</div>
+          <span class="stepper-label">Review & Export</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div>Prebuilt Auth Screens:</div>
+        <div style="margin-top: 6px; display: flex; gap: 12px;">
+          <a href="/auth/login" target="_blank">Login</a>
+          <span>•</span>
+          <a href="/auth/verify" target="_blank">OTP Verify</a>
         </div>
       </div>
+    </aside>
 
-      <div class="form-group">
-        <label class="form-label" for="jwtSecret">
-          <span>HMAC Secret Key (Min 256 bits)</span>
-          <span style="font-family: var(--font-mono); font-size: 11px; color: var(--text-muted);">AES/SHA-256 Grade</span>
-        </label>
-        <div style="display: flex; gap: 10px;">
-          <input type="text" id="jwtSecret" class="form-input font-mono" value="devifyDefaultJwtSecretKeyMustBe32CharsOrLonger!" spellcheck="false">
-          <button id="btnGenKey" class="btn btn-secondary" type="button" style="white-space: nowrap;">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
-              <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"></path>
+    <!-- Right Main Form Content -->
+    <main class="wizard-content">
+      
+      <!-- Top Utility Bar -->
+      <div class="wizard-topbar">
+        <button type="button" id="btnLivePreview" class="topbar-btn">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="16 18 22 12 16 6"></polyline>
+            <polyline points="8 6 2 12 8 18"></polyline>
+          </svg>
+          <span>Live .env Preview</span>
+        </button>
+
+        <button type="button" id="btnThemeToggle" class="topbar-btn" title="Toggle Light/Dark Theme">
+          <span id="themeIcon">☀️</span>
+          <span id="themeText">Light</span>
+        </button>
+
+        <span class="topbar-text">Having trouble?</span>
+        <a href="https://github.com/hemantsikarwar2212/devify" class="topbar-link" target="_blank" rel="noreferrer">
+          <span>Get Help</span>
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="7" y1="17" x2="17" y2="7"></line>
+            <polyline points="7 7 17 7 17 17"></polyline>
+          </svg>
+        </a>
+      </div>
+
+      <!-- Step 1: General Info -->
+      <section id="step-1" class="form-step active">
+        <div class="step-header">
+          <h1 class="step-title">General application</h1>
+          <p class="step-desc">Enter core service metadata and client routing endpoints.</p>
+        </div>
+
+        <div class="notched-group">
+          <label class="notched-label" for="appName">Application name</label>
+          <input type="text" id="appName" class="notched-input" value="Devify" placeholder="Enter application name" spellcheck="false">
+          <div class="field-hint">Used in email templates and JWT issuer tokens.</div>
+        </div>
+
+        <div class="field-row">
+          <div class="notched-group">
+            <label class="notched-label" for="serverPort">Server port</label>
+            <input type="number" id="serverPort" class="notched-input" value="8080" placeholder="8080">
+          </div>
+          <div class="notched-group">
+            <label class="notched-label" for="appUrl">Backend base URL</label>
+            <input type="url" id="appUrl" class="notched-input" value="http://localhost:8080" spellcheck="false">
+          </div>
+        </div>
+
+        <div class="notched-group">
+          <label class="notched-label" for="frontendUrl">Client frontend URL</label>
+          <input type="url" id="frontendUrl" class="notched-input" value="http://localhost:5173" spellcheck="false">
+          <div class="field-hint">Authorized OAuth2 redirect target and SPA origin.</div>
+        </div>
+      </section>
+
+      <!-- Step 2: Database Connection -->
+      <section id="step-2" class="form-step">
+        <div class="step-header">
+          <h1 class="step-title">Database connection</h1>
+          <p class="step-desc">Configure your JDBC connection pool and dialect drivers.</p>
+        </div>
+
+        <div class="notched-group">
+          <label class="notched-label" for="dbPreset">Database dialect preset</label>
+          <select id="dbPreset" class="notched-select">
+            <option value="postgres" selected>PostgreSQL (Recommended Production)</option>
+            <option value="mysql">MySQL 8.x / MariaDB</option>
+            <option value="h2">H2 In-Memory (Zero Setup Testing)</option>
+          </select>
+        </div>
+
+        <div class="notched-group">
+          <label class="notched-label" for="dbUrl">JDBC URL</label>
+          <input type="text" id="dbUrl" class="notched-input font-mono" value="jdbc:postgresql://localhost:5432/devify" spellcheck="false">
+        </div>
+
+        <div class="field-row">
+          <div class="notched-group">
+            <label class="notched-label" for="dbUsername">Username</label>
+            <input type="text" id="dbUsername" class="notched-input" value="postgres" spellcheck="false">
+          </div>
+          <div class="notched-group">
+            <label class="notched-label" for="dbPassword">Password</label>
+            <input type="password" id="dbPassword" class="notched-input" placeholder="Enter DB password">
+          </div>
+        </div>
+
+        <div style="margin-top: 6px;">
+          <button type="button" id="btnTestDb" class="btn-nav btn-prev" style="padding: 9px 18px; font-size: 13px;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
             </svg>
-            <span>Generate Key</span>
+            <span>Test DB Connection</span>
           </button>
         </div>
-        <div class="form-hint">Stored strictly in environment variables; never check this into source control.</div>
-      </div>
+        <div id="dbStatus" class="status-badge" style="display: none;"></div>
+      </section>
 
-      <div class="form-row">
-        <div class="form-group">
-          <label class="form-label" for="jwtAccess">Access Token Lifespan</label>
-          <input type="text" id="jwtAccess" class="form-input font-mono" value="15m">
-          <div class="form-hint">Standard short-lived stateless authorization window (e.g. 15m, 1h).</div>
+      <!-- Step 3: Security & JWT -->
+      <section id="step-3" class="form-step">
+        <div class="step-header">
+          <h1 class="step-title">Security & JWT tokens</h1>
+          <p class="step-desc">Configure signature secret key and token lifecycle windows.</p>
         </div>
-        <div class="form-group">
-          <label class="form-label" for="jwtRefresh">Refresh Token Lifespan</label>
-          <input type="text" id="jwtRefresh" class="form-input font-mono" value="15d">
-          <div class="form-hint">Sliding session validity duration before re-authentication is required.</div>
-        </div>
-      </div>
-    </section>
 
-    <!-- Tab 4: OAuth2 Settings -->
-    <section id="tab-oauth" class="tab-panel">
-      <div class="panel-header">
-        <div>
-          <h2 class="panel-title">Federated Identity Providers</h2>
-          <p class="panel-desc">Allow users to authenticate securely via Google and GitHub Single Sign-On.</p>
+        <div class="notched-group">
+          <label class="notched-label" for="jwtSecret">HMAC secret key (min 256 bits)</label>
+          <div style="display: flex; gap: 8px;">
+            <input type="text" id="jwtSecret" class="notched-input font-mono" value="devifyDefaultJwtSecretKeyMustBe32CharsOrLonger!" spellcheck="false">
+            <button type="button" id="btnGenKey" class="btn-nav btn-prev" style="padding: 11px 16px; white-space: nowrap; font-size: 13px;">
+              <span>Generate</span>
+            </button>
+          </div>
+          <div class="field-hint">Never commit this secret into source control.</div>
         </div>
-      </div>
 
-      <div class="switch-card">
-        <div class="switch-content">
-          <div class="switch-heading">Global OAuth2 Authentication Layer</div>
-          <div class="switch-description">When disabled, third-party federated authentication endpoints are inactive.</div>
+        <div class="field-row">
+          <div class="notched-group">
+            <label class="notched-label" for="jwtAccess">Access token expiration</label>
+            <input type="text" id="jwtAccess" class="notched-input" value="15m" placeholder="15m">
+            <div class="field-hint">Stateless window (e.g. 15m, 1h).</div>
+          </div>
+          <div class="notched-group">
+            <label class="notched-label" for="jwtRefresh">Refresh token expiration</label>
+            <input type="text" id="jwtRefresh" class="notched-input" value="15d" placeholder="15d">
+            <div class="field-hint">Sliding session validity (e.g. 7d, 15d).</div>
+          </div>
         </div>
-        <label class="switch">
-          <input type="checkbox" id="oauthEnabled" checked>
-          <span class="slider"></span>
-        </label>
-      </div>
+      </section>
 
-      <!-- Google OAuth -->
-      <div class="config-subcard">
-        <div class="subcard-header">
-          <div class="subcard-title">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="12" cy="12" r="10"></circle>
-              <line x1="12" y1="8" x2="12" y2="12"></line>
-              <line x1="12" y1="16" x2="12.01" y2="16"></line>
-            </svg>
-            <span>Google Identity Provider</span>
+      <!-- Step 4: OAuth2 Settings -->
+      <section id="step-4" class="form-step">
+        <div class="step-header">
+          <h1 class="step-title">OAuth2 identity providers</h1>
+          <p class="step-desc">Enable third-party social logins with Google and GitHub.</p>
+        </div>
+
+        <div class="toggle-card">
+          <div class="toggle-meta">
+            <h4>Global OAuth2 Authentication</h4>
+            <p>Master toggle for federated social logins.</p>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="oauthEnabled" checked>
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <!-- Google OAuth -->
+        <div class="toggle-card" style="margin-bottom: 12px;">
+          <div class="toggle-meta">
+            <h4>Google Identity</h4>
+            <p>Sign in with Google Account.</p>
           </div>
           <label class="switch">
             <input type="checkbox" id="googleEnabled">
             <span class="slider"></span>
           </label>
         </div>
-        <div class="form-row">
-          <div class="form-group">
-            <label class="form-label" for="googleClientId">Client ID</label>
-            <input type="text" id="googleClientId" class="form-input font-mono" placeholder="apps.googleusercontent.com" spellcheck="false">
+
+        <div class="field-row">
+          <div class="notched-group">
+            <label class="notched-label" for="googleClientId">Google Client ID</label>
+            <input type="text" id="googleClientId" class="notched-input" placeholder="apps.googleusercontent.com" spellcheck="false">
           </div>
-          <div class="form-group">
-            <label class="form-label" for="googleClientSecret">Client Secret</label>
-            <input type="password" id="googleClientSecret" class="form-input font-mono" placeholder="GOCSPX-••••••••••••">
+          <div class="notched-group">
+            <label class="notched-label" for="googleClientSecret">Google Client Secret</label>
+            <input type="password" id="googleClientSecret" class="notched-input" placeholder="GOCSPX-••••••••">
           </div>
         </div>
-        <div class="form-hint">Authorized Callback URI: <code>http://localhost:8080/login/oauth2/code/google</code></div>
-      </div>
 
-      <!-- GitHub OAuth -->
-      <div class="config-subcard">
-        <div class="subcard-header">
-          <div class="subcard-title">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"></path>
-            </svg>
-            <span>GitHub OAuth Application</span>
+        <!-- GitHub OAuth -->
+        <div class="toggle-card" style="margin-bottom: 12px; margin-top: 6px;">
+          <div class="toggle-meta">
+            <h4>GitHub OAuth Application</h4>
+            <p>Sign in with GitHub Profile.</p>
           </div>
           <label class="switch">
             <input type="checkbox" id="githubEnabled">
             <span class="slider"></span>
           </label>
         </div>
-        <div class="form-row">
-          <div class="form-group">
-            <label class="form-label" for="githubClientId">Client ID</label>
-            <input type="text" id="githubClientId" class="form-input font-mono" placeholder="Iv1.••••••••••••" spellcheck="false">
+
+        <div class="field-row">
+          <div class="notched-group">
+            <label class="notched-label" for="githubClientId">GitHub Client ID</label>
+            <input type="text" id="githubClientId" class="notched-input" placeholder="Iv1.••••••••" spellcheck="false">
           </div>
-          <div class="form-group">
-            <label class="form-label" for="githubClientSecret">Client Secret</label>
-            <input type="password" id="githubClientSecret" class="form-input font-mono" placeholder="••••••••••••">
+          <div class="notched-group">
+            <label class="notched-label" for="githubClientSecret">GitHub Client Secret</label>
+            <input type="password" id="githubClientSecret" class="notched-input" placeholder="••••••••">
           </div>
         </div>
-        <div class="form-hint">Authorized Callback URI: <code>http://localhost:8080/login/oauth2/code/github</code></div>
-      </div>
-    </section>
+      </section>
 
-    <!-- Tab 5: Mail & OTP Settings -->
-    <section id="tab-mail" class="tab-panel">
-      <div class="panel-header">
-        <div>
-          <h2 class="panel-title">Mail Dispatch & 6-Digit OTP Engine</h2>
-          <p class="panel-desc">Configure SMTP transport and cryptographic verification email delivery.</p>
+      <!-- Step 5: Mail & OTP -->
+      <section id="step-5" class="form-step">
+        <div class="step-header">
+          <h1 class="step-title">Mail & OTP verification</h1>
+          <p class="step-desc">Configure SMTP transport and cryptographic verification email dispatch.</p>
         </div>
-      </div>
 
-      <div class="form-group">
-        <label class="form-label" for="mailPreset">Transport Preset</label>
-        <select id="mailPreset" class="form-select">
-          <option value="mailpit" selected>Mailpit (Local Mock SMTP — Port 1025, Zero External Egress)</option>
-          <option value="gmail">Google Gmail (App Password Required)</option>
-          <option value="sendgrid">SendGrid / Cloud SMTP Relay</option>
-        </select>
-      </div>
-
-      <div class="form-row">
-        <div class="form-group">
-          <label class="form-label" for="mailHost">SMTP Host</label>
-          <input type="text" id="mailHost" class="form-input" value="localhost" spellcheck="false">
-        </div>
-        <div class="form-group">
-          <label class="form-label" for="mailPort">Port</label>
-          <input type="number" id="mailPort" class="form-input font-mono" value="1025">
-        </div>
-      </div>
-
-      <div class="form-row">
-        <div class="form-group">
-          <label class="form-label" for="mailUsername">Username</label>
-          <input type="text" id="mailUsername" class="form-input font-mono" placeholder="Username / Access Key" spellcheck="false">
-        </div>
-        <div class="form-group">
-          <label class="form-label" for="mailPassword">Password</label>
-          <input type="password" id="mailPassword" class="form-input font-mono" placeholder="••••••••••••">
-        </div>
-      </div>
-
-      <div class="form-group">
-        <label class="form-label" for="mailFrom">Sender Address ("From")</label>
-        <input type="email" id="mailFrom" class="form-input" value="noreply@devify.com" spellcheck="false">
-      </div>
-
-      <div class="form-row" style="margin-bottom: 24px;">
-        <label style="display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text-secondary); cursor: pointer;">
-          <input type="checkbox" id="mailAuth"> Require SMTP Authentication
-        </label>
-        <label style="display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text-secondary); cursor: pointer;">
-          <input type="checkbox" id="mailTls"> Enable STARTTLS Encryption
-        </label>
-      </div>
-
-      <!-- Test Mail Tool -->
-      <div class="config-subcard" style="margin-bottom: 0;">
-        <div class="subcard-title" style="margin-bottom: 12px;">Dispatch Test Verification Message</div>
-        <div style="display: flex; gap: 10px;">
-          <input type="email" id="testMailTo" class="form-input" placeholder="recipient@domain.com" value="developer@example.com" spellcheck="false">
-          <button id="btnTestMail" class="btn btn-secondary" type="button" style="white-space: nowrap;">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
-              <line x1="22" y1="2" x2="11" y2="13"></line>
-              <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
-            </svg>
-            <span>Send Test Email</span>
-          </button>
-        </div>
-        <div id="mailStatus" class="status-card" style="display: none;"></div>
-      </div>
-    </section>
-
-    <!-- Tab 6: Export .env -->
-    <section id="tab-export" class="tab-panel">
-      <div class="panel-header">
-        <div>
-          <h2 class="panel-title">Generated Environment Configuration</h2>
-          <p class="panel-desc">Production-grade specification ready for container orchestration or local execution.</p>
-        </div>
-      </div>
-
-      <div class="form-row" style="margin-bottom: 16px;">
-        <div class="form-group">
-          <label class="form-label" for="logProvider">Observability Provider</label>
-          <select id="logProvider" class="form-select">
-            <option value="stdout" selected>Standard Console (stdout)</option>
-            <option value="loki">Grafana Loki</option>
-            <option value="otlp">OpenTelemetry Collector (OTLP)</option>
+        <div class="notched-group">
+          <label class="notched-label" for="mailPreset">Provider preset</label>
+          <select id="mailPreset" class="notched-select">
+            <option value="mailpit" selected>Mailpit (Local Mock SMTP — Port 1025, No Real Email Sent)</option>
+            <option value="gmail">Google Gmail (Requires App Password)</option>
+            <option value="sendgrid">SendGrid / Cloud Relay</option>
           </select>
         </div>
-        <div class="form-group">
-          <label class="form-label" for="logUrl">Remote Ingestion URL (Optional)</label>
-          <input type="text" id="logUrl" class="form-input font-mono" placeholder="https://loki.internal/loki/api/v1/push" spellcheck="false">
-        </div>
-      </div>
-      <input type="hidden" id="logToken" value="">
 
-      <div class="code-wrapper">
-        <div class="code-header">
-          <div class="code-title">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-              <polyline points="14 2 14 8 20 8"></polyline>
-              <line x1="16" y1="13" x2="8" y2="13"></line>
-              <line x1="16" y1="17" x2="8" y2="17"></line>
-              <polyline points="10 9 9 9 8 9"></polyline>
-            </svg>
-            <span>.env — Generated Spec</span>
+        <div class="field-row">
+          <div class="notched-group">
+            <label class="notched-label" for="mailHost">SMTP host</label>
+            <input type="text" id="mailHost" class="notched-input" value="localhost" spellcheck="false">
           </div>
-          <span style="font-family: var(--font-mono); font-size: 11px; color: var(--text-dim);">UTF-8</span>
+          <div class="notched-group">
+            <label class="notched-label" for="mailPort">SMTP port</label>
+            <input type="number" id="mailPort" class="notched-input" value="1025">
+          </div>
         </div>
-        <div id="envCode" class="code-preview"></div>
-      </div>
-    </section>
 
-    <!-- Bottom Action Dock -->
-    <div class="export-dock">
-      <div class="dock-meta">
-        <h3>Configuration Ready</h3>
-        <p>Save directly to project root or copy values into your deployment pipeline.</p>
+        <div class="field-row">
+          <div class="notched-group">
+            <label class="notched-label" for="mailUsername">Username</label>
+            <input type="text" id="mailUsername" class="notched-input" placeholder="username" spellcheck="false">
+          </div>
+          <div class="notched-group">
+            <label class="notched-label" for="mailPassword">Password</label>
+            <input type="password" id="mailPassword" class="notched-input" placeholder="password">
+          </div>
+        </div>
+
+        <div class="notched-group">
+          <label class="notched-label" for="mailFrom">Sender address ("From")</label>
+          <input type="email" id="mailFrom" class="notched-input" value="noreply@devify.com" spellcheck="false">
+        </div>
+
+        <div class="field-row" style="margin-bottom: 14px;">
+          <label style="display: flex; align-items: center; gap: 8px; font-size: 13px; cursor: pointer;">
+            <input type="checkbox" id="mailAuth"> Require SMTP Authentication
+          </label>
+          <label style="display: flex; align-items: center; gap: 8px; font-size: 13px; cursor: pointer;">
+            <input type="checkbox" id="mailTls"> Enable STARTTLS Encryption
+          </label>
+        </div>
+
+        <!-- Test Email -->
+        <div class="field-row">
+          <div class="notched-group" style="margin-bottom: 0;">
+            <label class="notched-label" for="testMailTo">Test recipient</label>
+            <input type="email" id="testMailTo" class="notched-input" value="developer@example.com" spellcheck="false">
+          </div>
+          <div style="display: flex; align-items: center;">
+            <button type="button" id="btnTestMail" class="btn-nav btn-prev" style="padding: 12px 18px; font-size: 13px; width: 100%;">
+              <span>Send Test Email</span>
+            </button>
+          </div>
+        </div>
+        <div id="mailStatus" class="status-badge" style="display: none;"></div>
+      </section>
+
+      <!-- Step 6: Review & Export -->
+      <section id="step-6" class="form-step">
+        <div class="step-header">
+          <h1 class="step-title">Review & export .env</h1>
+          <p class="step-desc">Inspect your configured parameters and export directly to your project.</p>
+        </div>
+
+        <div class="field-row">
+          <div class="notched-group">
+            <label class="notched-label" for="logProvider">Observability</label>
+            <select id="logProvider" class="notched-select">
+              <option value="stdout" selected>Standard Console (stdout)</option>
+              <option value="loki">Grafana Loki</option>
+              <option value="otlp">OpenTelemetry Collector</option>
+            </select>
+          </div>
+          <div class="notched-group">
+            <label class="notched-label" for="logUrl">Remote Log URL (Optional)</label>
+            <input type="text" id="logUrl" class="notched-input" placeholder="https://loki.internal/..." spellcheck="false">
+          </div>
+        </div>
+        <input type="hidden" id="logToken" value="">
+
+        <!-- Code Preview Box -->
+        <div class="code-box">
+          <div class="code-box-header">
+            <span class="code-box-title">.env — Preview</span>
+            <span style="font-family: var(--font-mono); font-size: 11px; color: var(--text-dim);">UTF-8</span>
+          </div>
+          <div id="envCode" class="code-box-preview"></div>
+        </div>
+
+        <!-- Export Actions Bar -->
+        <div class="export-btn-group">
+          <button type="button" id="btnCopyEnv" class="btn-nav btn-prev" style="flex: 1;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+            </svg>
+            <span>Copy .env</span>
+          </button>
+          <button type="button" id="btnDownloadEnv" class="btn-nav btn-prev" style="flex: 1;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+            <span>Download</span>
+          </button>
+          <button type="button" id="btnSaveEnv" class="btn-nav btn-next" style="flex: 1.4;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
+              <polyline points="17 21 17 13 7 13 7 21"></polyline>
+              <polyline points="7 3 7 8 15 8"></polyline>
+            </svg>
+            <span>Save to Project</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Bottom Step Navigation Footer -->
+      <footer class="wizard-footer">
+        <button type="button" id="btnPrevStep" class="btn-nav btn-prev" disabled>
+          Previous step
+        </button>
+
+        <button type="button" id="btnNextStep" class="btn-nav btn-next">
+          Next step
+        </button>
+      </footer>
+
+    </main>
+  </div>
+
+  <!-- Live .env Preview Modal -->
+  <div id="previewModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="modal-title">Live .env Configuration Preview</div>
+        <button type="button" id="btnCloseModal" class="modal-close" aria-label="Close modal">&times;</button>
       </div>
-      <div class="dock-actions">
-        <button id="btnCopyEnv" class="btn btn-secondary" type="button">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
-            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
-            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
-          </svg>
+      <div class="modal-body">
+        <div class="code-box" style="margin-bottom: 0;">
+          <div id="modalEnvCode" class="code-box-preview" style="max-height: 380px;"></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" id="btnModalCopy" class="btn-nav btn-prev" style="font-size: 13px;">
           <span>Copy .env</span>
         </button>
-        <button id="btnDownloadEnv" class="btn btn-secondary" type="button">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
-            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-            <polyline points="7 10 12 15 17 10"></polyline>
-            <line x1="12" y1="15" x2="12" y2="3"></line>
-          </svg>
-          <span>Download</span>
-        </button>
-        <button id="btnSaveEnv" class="btn btn-primary" type="button">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
-            <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
-            <polyline points="17 21 17 13 7 13 7 21"></polyline>
-            <polyline points="7 3 7 8 15 8"></polyline>
-          </svg>
-          <span>Save to Project (.env)</span>
+        <button type="button" id="btnModalSave" class="btn-nav btn-next" style="font-size: 13px;">
+          <span>Save to Project</span>
         </button>
       </div>
     </div>
-  </main>
+  </div>
 
+  <!-- Toast Notification -->
   <div id="toast" role="alert"></div>
 
   <script src="/devify/setup.js"></script>
