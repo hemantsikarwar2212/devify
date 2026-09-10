@@ -1,32 +1,281 @@
 document.addEventListener('DOMContentLoaded', () => {
   let currentStep = 1;
   const totalSteps = 6;
-  const stepPanels = [
-    'tab-general',
-    'tab-database',
-    'tab-security',
-    'tab-oauth',
-    'tab-mail',
-    'tab-export'
-  ];
+  const STORAGE_KEY = 'devify_config_v2';
 
-  const checkmarkSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>`;
+  const checkmarkSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>`;
 
-  // Update Stepper Badges and Active View
+  // Central Form State
+  const defaultState = {
+    appName: 'Devify',
+    serverPort: '8080',
+    appUrl: 'http://localhost:8080',
+    frontendUrl: 'http://localhost:3000',
+    dbPreset: 'postgres',
+    dbUrl: 'jdbc:postgresql://localhost:5432/devify',
+    dbUsername: 'postgres',
+    dbPassword: '',
+    jwtSecret: 'devifyDefaultJwtSecretKeyMustBe32CharsOrLonger!',
+    jwtAccess: '15m',
+    jwtRefresh: '7d',
+    oauthEnabled: true,
+    googleEnabled: false,
+    googleClientId: '',
+    googleClientSecret: '',
+    githubEnabled: false,
+    githubClientId: '',
+    githubClientSecret: '',
+    mailPreset: 'mailpit',
+    mailHost: 'localhost',
+    mailPort: '1025',
+    mailUsername: '',
+    mailPassword: '',
+    mailFrom: 'no-reply@devify.local',
+    mailAuth: false,
+    mailTls: false,
+    otpLength: '6',
+    otpExpiration: '5m',
+    logProvider: 'stdout',
+    logUrl: 'http://localhost:3100',
+    otelEndpoint: 'http://localhost:4317',
+    logToken: ''
+  };
+
+  let state = { ...defaultState };
+
+  // Load Persisted Config
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) {
+      state = { ...defaultState, ...JSON.parse(saved) };
+    }
+  } catch (e) {
+    console.warn('Could not read saved config', e);
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (e) {
+      console.warn('Could not save config', e);
+    }
+  }
+
+  // Populate DOM from State
+  function populateDomFromState() {
+    const setVal = (id, val) => {
+      const el = document.getElementById(id);
+      if (el) el.value = val !== undefined ? val : '';
+    };
+    const setChk = (id, val) => {
+      const el = document.getElementById(id);
+      if (el) el.checked = Boolean(val);
+    };
+
+    setVal('appName', state.appName);
+    setVal('serverPort', state.serverPort);
+    setVal('appUrl', state.appUrl);
+    setVal('frontendUrl', state.frontendUrl);
+
+    setVal('dbPreset', state.dbPreset);
+    setVal('dbUrl', state.dbUrl);
+    setVal('dbUsername', state.dbUsername);
+    setVal('dbPassword', state.dbPassword);
+
+    setVal('jwtSecret', state.jwtSecret);
+    setVal('jwtAccess', state.jwtAccess);
+    setVal('jwtRefresh', state.jwtRefresh);
+
+    setChk('oauthEnabled', state.oauthEnabled);
+    setChk('googleEnabled', state.googleEnabled);
+    setVal('googleClientId', state.googleClientId);
+    setVal('googleClientSecret', state.googleClientSecret);
+
+    setChk('githubEnabled', state.githubEnabled);
+    setVal('githubClientId', state.githubClientId);
+    setVal('githubClientSecret', state.githubClientSecret);
+
+    setVal('mailPreset', state.mailPreset);
+    setVal('mailHost', state.mailHost);
+    setVal('mailPort', state.mailPort);
+    setVal('mailUsername', state.mailUsername);
+    setVal('mailPassword', state.mailPassword);
+    setVal('mailFrom', state.mailFrom);
+    setChk('mailAuth', state.mailAuth);
+    setChk('mailTls', state.mailTls);
+    setVal('otpExpiration', state.otpExpiration);
+
+    setVal('logProvider', state.logProvider);
+    setVal('logUrl', state.logUrl);
+    setVal('otelEndpoint', state.otelEndpoint);
+
+    updateOAuthVisibility();
+    updateObservabilityVisibility();
+    updateSecretStrength(state.jwtSecret);
+    updateEnvPreview();
+  }
+
+  // Pull State from DOM
+  function pullStateFromDom() {
+    const getVal = (id) => document.getElementById(id)?.value ?? '';
+    const getChk = (id) => Boolean(document.getElementById(id)?.checked);
+
+    state.appName = getVal('appName');
+    state.serverPort = getVal('serverPort');
+    state.appUrl = getVal('appUrl');
+    state.frontendUrl = getVal('frontendUrl');
+
+    state.dbPreset = getVal('dbPreset');
+    state.dbUrl = getVal('dbUrl');
+    state.dbUsername = getVal('dbUsername');
+    state.dbPassword = getVal('dbPassword');
+
+    state.jwtSecret = getVal('jwtSecret');
+    state.jwtAccess = getVal('jwtAccess');
+    state.jwtRefresh = getVal('jwtRefresh');
+
+    state.oauthEnabled = getChk('oauthEnabled');
+    state.googleEnabled = getChk('googleEnabled');
+    state.googleClientId = getVal('googleClientId');
+    state.googleClientSecret = getVal('googleClientSecret');
+
+    state.githubEnabled = getChk('githubEnabled');
+    state.githubClientId = getVal('githubClientId');
+    state.githubClientSecret = getVal('githubClientSecret');
+
+    state.mailPreset = getVal('mailPreset');
+    state.mailHost = getVal('mailHost');
+    state.mailPort = getVal('mailPort');
+    state.mailUsername = getVal('mailUsername');
+    state.mailPassword = getVal('mailPassword');
+    state.mailFrom = getVal('mailFrom');
+    state.mailAuth = getChk('mailAuth');
+    state.mailTls = getChk('mailTls');
+    state.otpExpiration = getVal('otpExpiration');
+
+    state.logProvider = getVal('logProvider');
+    state.logUrl = getVal('logUrl');
+    state.otelEndpoint = getVal('otelEndpoint');
+
+    saveState();
+    updateEnvPreview();
+  }
+
+  // ==========================================
+  // Validation Logic per Step
+  // ==========================================
+  function validateStep(stepNumber, markErrors = true) {
+    pullStateFromDom();
+    let isValid = true;
+
+    const setError = (fieldId, hasErr) => {
+      const field = document.getElementById(fieldId);
+      if (field) {
+        if (hasErr && markErrors) {
+          field.classList.add('has-error');
+        } else {
+          field.classList.remove('has-error');
+        }
+      }
+      if (hasErr) isValid = false;
+    };
+
+    if (stepNumber === 1) {
+      setError('field-appName', !state.appName.trim());
+      const port = parseInt(state.serverPort, 10);
+      setError('field-serverPort', isNaN(port) || port < 1 || port > 65535);
+      setError('field-appUrl', !state.appUrl.startsWith('http://') && !state.appUrl.startsWith('https://'));
+      setError('field-frontendUrl', !state.frontendUrl.startsWith('http://') && !state.frontendUrl.startsWith('https://'));
+    } else if (stepNumber === 2) {
+      setError('field-dbUrl', !state.dbUrl.trim());
+      setError('field-dbUsername', !state.dbUsername.trim());
+    } else if (stepNumber === 3) {
+      setError('field-jwtSecret', !state.jwtSecret || state.jwtSecret.length < 32);
+    } else if (stepNumber === 4) {
+      if (state.oauthEnabled) {
+        if (state.googleEnabled) {
+          setError('field-googleClientId', !state.googleClientId.trim());
+          setError('field-googleClientSecret', !state.googleClientSecret.trim());
+        } else {
+          setError('field-googleClientId', false);
+          setError('field-googleClientSecret', false);
+        }
+        if (state.githubEnabled) {
+          setError('field-githubClientId', !state.githubClientId.trim());
+          setError('field-githubClientSecret', !state.githubClientSecret.trim());
+        } else {
+          setError('field-githubClientId', false);
+          setError('field-githubClientSecret', false);
+        }
+      } else {
+        setError('field-googleClientId', false);
+        setError('field-googleClientSecret', false);
+        setError('field-githubClientId', false);
+        setError('field-githubClientSecret', false);
+      }
+    } else if (stepNumber === 5) {
+      setError('field-mailHost', !state.mailHost.trim());
+      const port = parseInt(state.mailPort, 10);
+      setError('field-mailPort', isNaN(port) || port < 1);
+      setError('field-mailFrom', !state.mailFrom.includes('@'));
+    }
+
+    return isValid;
+  }
+
+  function validateAllSteps(markErrors = true) {
+    let allValid = true;
+    for (let s = 1; s <= 5; s++) {
+      if (!validateStep(s, markErrors)) {
+        allValid = false;
+      }
+    }
+    return allValid;
+  }
+
+  function updateValidationSummary() {
+    for (let s = 1; s <= 5; s++) {
+      const chip = document.getElementById(`chip-step-${s}`);
+      const valid = validateStep(s, false);
+      if (chip) {
+        if (valid) {
+          chip.className = 'validation-chip valid';
+          chip.textContent = chip.textContent.replace('⚠', '✓').replace(/^[^✓]*/, '✓ ');
+        } else {
+          chip.className = 'validation-chip invalid';
+          chip.textContent = chip.textContent.replace('✓', '⚠').replace(/^[^⚠]*/, '⚠ ');
+        }
+      }
+    }
+    const chipObs = document.getElementById('chip-step-6');
+    if (chipObs) {
+      chipObs.className = 'validation-chip valid';
+    }
+  }
+
+  // Stepper Transition
   function goToStep(step) {
     if (step < 1) step = 1;
     if (step > totalSteps) step = totalSteps;
+
+    // Validate current step before advancing forward
+    if (step > currentStep) {
+      const valid = validateStep(currentStep, true);
+      if (!valid) {
+        showToast('Please correct marked fields before proceeding.');
+        return;
+      }
+    }
+
     currentStep = step;
 
-    // Update Sidebar Badges and Active Classes
+    // Update Sidebar Navigation
     document.querySelectorAll('.step-item').forEach((item, idx) => {
       const stepIdx = idx + 1;
       const badge = document.getElementById(`badge-${stepIdx}`);
       
       item.classList.remove('active', 'completed');
-      if (badge) {
-        badge.className = 'step-badge';
-      }
+      if (badge) badge.className = 'step-badge';
 
       if (stepIdx < currentStep) {
         item.classList.add('completed');
@@ -48,7 +297,7 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     });
 
-    // Show Active Tab Panel
+    // Toggle Panels
     document.querySelectorAll('.tab-panel').forEach((panel, idx) => {
       if (idx + 1 === currentStep) {
         panel.classList.add('active');
@@ -69,21 +318,33 @@ document.addEventListener('DOMContentLoaded', () => {
     if (currentStep === totalSteps) {
       if (btnNext) btnNext.style.display = 'none';
       if (exportGroup) exportGroup.style.display = 'flex';
+      updateValidationSummary();
       updateEnvPreview();
     } else {
-      if (btnNext) {
-        btnNext.style.display = 'inline-flex';
-        btnNext.textContent = 'Next step';
-      }
+      if (btnNext) btnNext.style.display = 'inline-flex';
       if (exportGroup) exportGroup.style.display = 'none';
     }
+
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
-  // Bind Sidebar Step Item Clicks
+  // Sidebar item navigation (allow jumping to previously completed or adjacent steps)
   document.querySelectorAll('.step-item').forEach(item => {
     item.addEventListener('click', () => {
-      const stepNum = parseInt(item.getAttribute('data-step'), 10);
-      if (stepNum) goToStep(stepNum);
+      const targetStep = parseInt(item.getAttribute('data-step'), 10);
+      if (targetStep) {
+        if (targetStep <= currentStep || validateStep(currentStep, true)) {
+          goToStep(targetStep);
+        }
+      }
+    });
+  });
+
+  // Validation Chip Jumps
+  document.querySelectorAll('.validation-chip[data-jump]').forEach(chip => {
+    chip.addEventListener('click', () => {
+      const target = parseInt(chip.getAttribute('data-jump'), 10);
+      if (target) goToStep(target);
     });
   });
 
@@ -91,7 +352,9 @@ document.addEventListener('DOMContentLoaded', () => {
   const btnNext = document.getElementById('btnNextStep');
   if (btnNext) {
     btnNext.addEventListener('click', () => {
-      goToStep(currentStep + 1);
+      if (validateStep(currentStep, true)) {
+        goToStep(currentStep + 1);
+      }
     });
   }
 
@@ -102,116 +365,22 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // Keyboard Shortcuts: Arrow keys for Next/Prev, 1-6 for steps, Ctrl+S for Save
-  document.addEventListener('keydown', (e) => {
-    const activeEl = document.activeElement;
-    const isInput = activeEl && (activeEl.tagName === 'INPUT' || activeEl.tagName === 'SELECT' || activeEl.tagName === 'TEXTAREA');
-
-    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
-      e.preventDefault();
-      const saveBtn = document.getElementById('btnSaveEnv');
-      if (saveBtn) saveBtn.click();
-      return;
-    }
-
-    if (!isInput && !e.ctrlKey && !e.metaKey && !e.altKey) {
-      const num = parseInt(e.key, 10);
-      if (num >= 1 && num <= totalSteps) {
-        goToStep(num);
+  // Password Visibility Toggle Button
+  document.querySelectorAll('.password-toggle-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const targetId = btn.getAttribute('data-target');
+      const input = document.getElementById(targetId);
+      if (input) {
+        if (input.type === 'password') {
+          input.type = 'text';
+          btn.textContent = '🔒';
+        } else {
+          input.type = 'password';
+          btn.textContent = '👁️';
+        }
       }
-    }
+    });
   });
-
-  // Theme Toggle Logic
-  const themeToggleBtn = document.getElementById('themeToggleBtn');
-  const themeToggleIcon = document.getElementById('themeToggleIcon');
-  const themeToggleLabel = document.getElementById('themeToggleLabel');
-
-  function applyTheme(theme) {
-    document.documentElement.setAttribute('data-theme', theme);
-    localStorage.setItem('devify_theme', theme);
-    if (theme === 'dark') {
-      if (themeToggleIcon) themeToggleIcon.textContent = '☀️';
-      if (themeToggleLabel) themeToggleLabel.textContent = 'Light';
-    } else {
-      if (themeToggleIcon) themeToggleIcon.textContent = '🌙';
-      if (themeToggleLabel) themeToggleLabel.textContent = 'Dark';
-    }
-  }
-
-  const savedTheme = localStorage.getItem('devify_theme') || 'light';
-  applyTheme(savedTheme);
-
-  if (themeToggleBtn) {
-    themeToggleBtn.addEventListener('click', () => {
-      const current = document.documentElement.getAttribute('data-theme') || 'light';
-      applyTheme(current === 'light' ? 'dark' : 'light');
-    });
-  }
-
-  // Live .env Modal Preview Drawer
-  const modalOverlay = document.getElementById('previewModalOverlay');
-  const btnOpenModal = document.getElementById('btnOpenModalPreview');
-  const btnCloseModal = document.getElementById('btnCloseModalPreview');
-
-  if (btnOpenModal && modalOverlay) {
-    btnOpenModal.addEventListener('click', () => {
-      const content = generateEnvContent();
-      const modalCode = document.getElementById('modalEnvCode');
-      if (modalCode) modalCode.textContent = content;
-      modalOverlay.classList.add('open');
-    });
-  }
-
-  if (btnCloseModal && modalOverlay) {
-    btnCloseModal.addEventListener('click', () => {
-      modalOverlay.classList.remove('open');
-    });
-  }
-
-  if (modalOverlay) {
-    modalOverlay.addEventListener('click', (e) => {
-      if (e.target === modalOverlay) {
-        modalOverlay.classList.remove('open');
-      }
-    });
-  }
-
-  const btnModalCopy = document.getElementById('btnModalCopyEnv');
-  if (btnModalCopy) {
-    btnModalCopy.addEventListener('click', () => {
-      const content = generateEnvContent();
-      navigator.clipboard.writeText(content).then(() => {
-        showToast('Environment specification copied to clipboard');
-      });
-    });
-  }
-
-  const btnModalDownload = document.getElementById('btnModalDownloadEnv');
-  if (btnModalDownload) {
-    btnModalDownload.addEventListener('click', () => {
-      triggerDownload(generateEnvContent());
-    });
-  }
-
-  // Load Initial Status
-  fetch('/devify/api/status')
-    .then(res => res.json())
-    .then(data => {
-      if (data.database && data.database.url) {
-        document.getElementById('dbUrl').value = data.database.url;
-      }
-      if (data.mail) {
-        if (data.mail.host) document.getElementById('mailHost').value = data.mail.host;
-        if (data.mail.port) document.getElementById('mailPort').value = data.mail.port;
-        if (data.mail.from) document.getElementById('mailFrom').value = data.mail.from;
-      }
-      if (data.appName) {
-        document.getElementById('appName').value = data.appName;
-      }
-      updateEnvPreview();
-    })
-    .catch(() => updateEnvPreview());
 
   // Database Dialect Presets
   const dbPreset = document.getElementById('dbPreset');
@@ -229,18 +398,18 @@ document.addEventListener('DOMContentLoaded', () => {
         document.getElementById('dbUsername').value = 'sa';
         document.getElementById('dbPassword').value = '';
       }
-      updateEnvPreview();
+      pullStateFromDom();
     });
   }
 
-  // Test DB Connection
+  // Test DB Connection Button
   const btnTestDb = document.getElementById('btnTestDb');
   const dbStatus = document.getElementById('dbStatus');
   if (btnTestDb) {
     btnTestDb.addEventListener('click', async () => {
       btnTestDb.disabled = true;
       const originalText = btnTestDb.innerHTML;
-      btnTestDb.innerHTML = `<span>Testing...</span>`;
+      btnTestDb.innerHTML = `<span>Connecting...</span>`;
       dbStatus.style.display = 'none';
 
       try {
@@ -257,15 +426,15 @@ document.addEventListener('DOMContentLoaded', () => {
         dbStatus.style.display = 'flex';
         if (data.success) {
           dbStatus.className = 'status-card success';
-          dbStatus.textContent = 'Connection verified: ' + data.message;
+          dbStatus.textContent = '✓ Database connection successful: ' + data.message;
         } else {
           dbStatus.className = 'status-card error';
-          dbStatus.textContent = 'Connection failed: ' + (data.error || 'Check database connection.');
+          dbStatus.textContent = '✕ Unable to connect to database: ' + (data.error || 'Check host, port and credentials.');
         }
       } catch (err) {
         dbStatus.style.display = 'flex';
         dbStatus.className = 'status-card error';
-        dbStatus.textContent = 'Error: ' + err.message;
+        dbStatus.textContent = '✕ Unable to connect to database: ' + err.message;
       } finally {
         btnTestDb.disabled = false;
         btnTestDb.innerHTML = originalText;
@@ -273,28 +442,68 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // Generate JWT Key
+  // JWT Secret Generator & Strength Indicator
+  function updateSecretStrength(secret) {
+    const bar = document.getElementById('secretStrengthBar');
+    const text = document.getElementById('secretStrengthText');
+    if (!bar || !text) return;
+
+    if (!secret || secret.length < 16) {
+      bar.className = 'strength-bar weak';
+      text.textContent = 'Weak (Needs at least 32 characters for 256 bits)';
+    } else if (secret.length < 32) {
+      bar.className = 'strength-bar medium';
+      text.textContent = `Moderate (${secret.length} characters — 256 bits requires 32)`;
+    } else {
+      bar.className = 'strength-bar strong';
+      text.textContent = `256-bit Cryptographic Grade (${secret.length} characters)`;
+    }
+  }
+
+  const jwtSecretInput = document.getElementById('jwtSecret');
+  if (jwtSecretInput) {
+    jwtSecretInput.addEventListener('input', (e) => {
+      updateSecretStrength(e.target.value);
+    });
+  }
+
   const btnGenKey = document.getElementById('btnGenKey');
   if (btnGenKey) {
     btnGenKey.addEventListener('click', async () => {
+      btnGenKey.disabled = true;
       try {
         const res = await fetch('/devify/api/generate-key', { method: 'POST' });
         const data = await res.json();
         if (data.key) {
           document.getElementById('jwtSecret').value = data.key;
-          showToast('256-bit secure key generated');
-          updateEnvPreview();
+          updateSecretStrength(data.key);
+          showToast('256-bit cryptographic secret generated');
+          pullStateFromDom();
         }
       } catch {
         const arr = new Uint8Array(32);
         window.crypto.getRandomValues(arr);
         const secret = btoa(String.fromCharCode.apply(null, arr)).replace(/=/g, '');
         document.getElementById('jwtSecret').value = secret;
-        showToast('256-bit secure key generated');
-        updateEnvPreview();
+        updateSecretStrength(secret);
+        showToast('256-bit cryptographic secret generated');
+        pullStateFromDom();
+      } finally {
+        btnGenKey.disabled = false;
       }
     });
   }
+
+  // OAuth2 Toggle Logic
+  function updateOAuthVisibility() {
+    const isEnabled = document.getElementById('oauthEnabled')?.checked;
+    const wrapper = document.getElementById('oauthProvidersWrapper');
+    const notice = document.getElementById('oauthDisabledNotice');
+    if (wrapper) wrapper.style.display = isEnabled ? 'block' : 'none';
+    if (notice) notice.style.display = isEnabled ? 'none' : 'block';
+  }
+
+  document.getElementById('oauthEnabled')?.addEventListener('change', updateOAuthVisibility);
 
   // Mail Preset Selector
   const mailPreset = document.getElementById('mailPreset');
@@ -320,18 +529,18 @@ document.addEventListener('DOMContentLoaded', () => {
         document.getElementById('mailTls').checked = true;
         document.getElementById('mailUsername').value = 'apikey';
       }
-      updateEnvPreview();
+      pullStateFromDom();
     });
   }
 
-  // Test Email Dispatch
+  // Test Mail Sending
   const btnTestMail = document.getElementById('btnTestMail');
   const mailStatus = document.getElementById('mailStatus');
   if (btnTestMail) {
     btnTestMail.addEventListener('click', async () => {
       const to = document.getElementById('testMailTo').value;
-      if (!to) {
-        showToast('Please specify a recipient email');
+      if (!to || !to.includes('@')) {
+        showToast('Please specify a valid recipient email');
         return;
       }
       btnTestMail.disabled = true;
@@ -358,15 +567,15 @@ document.addEventListener('DOMContentLoaded', () => {
         mailStatus.style.display = 'flex';
         if (data.success) {
           mailStatus.className = 'status-card success';
-          mailStatus.textContent = 'Email dispatched: ' + data.message;
+          mailStatus.textContent = '✓ Verification test email dispatched: ' + data.message;
         } else {
           mailStatus.className = 'status-card error';
-          mailStatus.textContent = 'Failed: ' + (data.error || 'Check SMTP configuration.');
+          mailStatus.textContent = '✕ Test dispatch failed: ' + (data.error || 'Verify SMTP credentials.');
         }
       } catch (err) {
         mailStatus.style.display = 'flex';
         mailStatus.className = 'status-card error';
-        mailStatus.textContent = 'Error: ' + err.message;
+        mailStatus.textContent = '✕ Dispatch error: ' + err.message;
       } finally {
         btnTestMail.disabled = false;
         btnTestMail.innerHTML = originalText;
@@ -374,174 +583,267 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // Form Value Extraction & .env Building
-  function generateEnvContent() {
-    const appName = document.getElementById('appName')?.value || 'Devify';
-    const port = document.getElementById('serverPort')?.value || '8080';
-    const appUrl = document.getElementById('appUrl')?.value || 'http://localhost:8080';
-    const frontendUrl = document.getElementById('frontendUrl')?.value || 'http://localhost:5173';
+  // Observability Visibility Toggle
+  function updateObservabilityVisibility() {
+    const provider = document.getElementById('logProvider')?.value;
+    const wrapLoki = document.getElementById('wrapLogUrl');
+    const wrapOtel = document.getElementById('wrapOtelEndpoint');
+    if (wrapLoki) wrapLoki.style.display = provider === 'loki' ? 'block' : 'none';
+    if (wrapOtel) wrapOtel.style.display = provider === 'otlp' ? 'block' : 'none';
+  }
 
-    const dbUrl = document.getElementById('dbUrl')?.value || 'jdbc:postgresql://localhost:5432/devify';
-    const dbUser = document.getElementById('dbUsername')?.value || 'postgres';
-    const dbPass = document.getElementById('dbPassword')?.value || '';
+  document.getElementById('logProvider')?.addEventListener('change', () => {
+    updateObservabilityVisibility();
+    pullStateFromDom();
+  });
 
-    const jwtSecret = document.getElementById('jwtSecret')?.value || 'devifyDefaultJwtSecretKeyMustBe32CharsOrLonger!';
-    const jwtAccess = document.getElementById('jwtAccess')?.value || '15m';
-    const jwtRefresh = document.getElementById('jwtRefresh')?.value || '15d';
+  // Real-Time .env Specification Generator
+  function generateEnvContent(showSecrets = false) {
+    const mask = (val) => {
+      if (!val) return '';
+      return showSecrets ? val : '********';
+    };
 
-    const mailHost = document.getElementById('mailHost')?.value || 'smtp.gmail.com';
-    const mailPort = document.getElementById('mailPort')?.value || '587';
-    const mailUser = document.getElementById('mailUsername')?.value || '';
-    const mailPass = document.getElementById('mailPassword')?.value || '';
-    const mailFrom = document.getElementById('mailFrom')?.value || 'noreply@devify.com';
+    const s = state;
+    const dbDialect = s.dbPreset === 'mysql' ? 'mysql' : s.dbPreset === 'h2' ? 'h2' : 'postgresql';
 
-    const oauthEnabled = document.getElementById('oauthEnabled')?.checked ?? true;
-    const googleEnabled = document.getElementById('googleEnabled')?.checked ?? false;
-    const googleId = document.getElementById('googleClientId')?.value || '';
-    const googleSecret = document.getElementById('googleClientSecret')?.value || '';
-
-    const githubEnabled = document.getElementById('githubEnabled')?.checked ?? false;
-    const githubId = document.getElementById('githubClientId')?.value || '';
-    const githubSecret = document.getElementById('githubClientSecret')?.value || '';
-
-    const logProvider = document.getElementById('logProvider')?.value || 'stdout';
-    const logUrl = document.getElementById('logUrl')?.value || '';
-    const logToken = document.getElementById('logToken')?.value || '';
-
-    return `# ==============================================================================
+    let content = `# ==============================================================================
 # DEVIFY ENVIRONMENT SPECIFICATION (.env)
-# Generated via Devify Setup Console
+# Generated via Devify Environment Setup Console
 # ==============================================================================
 
-PORT=${port}
-DEVIFY_NAME=${appName}
-APP_BASE_URL=${appUrl}
-APP_FRONTEND_URL=${frontendUrl}
+# Application
+APP_NAME=${s.appName || 'Devify'}
+SERVER_PORT=${s.serverPort || '8080'}
+BACKEND_URL=${s.appUrl || 'http://localhost:8080'}
+CLIENT_URL=${s.frontendUrl || 'http://localhost:3000'}
 
-# Relational Persistence
-DB_URL=${dbUrl}
-DB_USERNAME=${dbUser}
-DB_PASSWORD=${dbPass}
+# Database
+DB_DIALECT=${dbDialect}
+DB_URL=${s.dbUrl || 'jdbc:postgresql://localhost:5432/devify'}
+DB_USERNAME=${s.dbUsername || 'postgres'}
+DB_PASSWORD=${mask(s.dbPassword)}
 
-# Cryptographic Token Management
-JWT_SECRET=${jwtSecret}
-JWT_ISSUER=${appName}
-JWT_ACCESS_EXPIRATION=${jwtAccess}
-JWT_REFRESH_EXPIRATION=${jwtRefresh}
+# JWT
+JWT_SECRET=${mask(s.jwtSecret)}
+JWT_ACCESS_EXPIRATION=${s.jwtAccess || '15m'}
+JWT_REFRESH_EXPIRATION=${s.jwtRefresh || '7d'}
 
-# SMTP Transport & Verification
-MAIL_HOST=${mailHost}
-MAIL_PORT=${mailPort}
-MAIL_USERNAME=${mailUser}
-MAIL_PASSWORD=${mailPass}
-MAIL_FROM=${mailFrom}
+# OAuth2
+OAUTH2_ENABLED=${Boolean(s.oauthEnabled)}
+GOOGLE_CLIENT_ID=${s.oauthEnabled && s.googleEnabled ? s.googleClientId : ''}
+GOOGLE_CLIENT_SECRET=${s.oauthEnabled && s.googleEnabled ? mask(s.googleClientSecret) : ''}
+GITHUB_CLIENT_ID=${s.oauthEnabled && s.githubEnabled ? s.githubClientId : ''}
+GITHUB_CLIENT_SECRET=${s.oauthEnabled && s.githubEnabled ? mask(s.githubClientSecret) : ''}
 
-# Federated Identity (OAuth2)
-OAUTH2_ENABLED=${oauthEnabled}
-OAUTH2_REDIRECT_URI=${frontendUrl}/oauth2/redirect
+# Mail
+MAIL_HOST=${s.mailHost || 'localhost'}
+MAIL_PORT=${s.mailPort || '1025'}
+MAIL_USERNAME=${s.mailUsername || ''}
+MAIL_PASSWORD=${mask(s.mailPassword)}
+MAIL_FROM=${s.mailFrom || 'no-reply@devify.local'}
+MAIL_SMTP_AUTH=${Boolean(s.mailAuth)}
+MAIL_STARTTLS=${Boolean(s.mailTls)}
 
-# Google OAuth2
-GOOGLE_OAUTH_ENABLED=${googleEnabled}
-GOOGLE_CLIENT_ID=${googleId}
-GOOGLE_CLIENT_SECRET=${googleSecret}
-
-# GitHub OAuth2
-GITHUB_OAUTH_ENABLED=${githubEnabled}
-GITHUB_CLIENT_ID=${githubId}
-GITHUB_CLIENT_SECRET=${githubSecret}
+# OTP
+OTP_LENGTH=6
+OTP_EXPIRATION=${s.otpExpiration || '5m'}
 
 # Observability
-LOG_PROVIDER=${logProvider}
-LOG_LEVEL_AUDIT=INFO
-LOG_URL=${logUrl}
-LOG_TOKEN=${logToken}
-`;
+OBSERVABILITY_PROVIDER=${s.logProvider || 'stdout'}\n`;
+
+    if (s.logProvider === 'loki') {
+      content += `LOG_REMOTE_URL=${s.logUrl || 'http://localhost:3100'}\n`;
+    } else if (s.logProvider === 'otlp') {
+      content += `OTEL_EXPORTER_OTLP_ENDPOINT=${s.otelEndpoint || 'http://localhost:4317'}\n`;
+    }
+
+    return content;
   }
 
   function updateEnvPreview() {
-    const preview = document.getElementById('envCode');
-    if (preview) {
-      const content = generateEnvContent();
-      preview.textContent = content;
-      const lineCount = content.split('\n').length;
-      const lineLabel = document.getElementById('envLineCount');
-      if (lineLabel) lineLabel.textContent = `${lineCount} lines`;
+    const showSecrets = document.getElementById('chkShowSecrets')?.checked ?? false;
+    const content = generateEnvContent(showSecrets);
+    const envEl = document.getElementById('envCode');
+    if (envEl) {
+      envEl.textContent = content;
+      const count = content.trim().split('\n').length;
+      const countEl = document.getElementById('envLineCount');
+      if (countEl) countEl.textContent = `${count} lines`;
+    }
+
+    // Modal sync
+    const modalShowSecrets = document.getElementById('chkModalShowSecrets')?.checked ?? false;
+    const modalEl = document.getElementById('modalEnvCode');
+    if (modalEl) {
+      modalEl.textContent = generateEnvContent(modalShowSecrets);
     }
   }
 
-  // Real-Time Form Listener
-  document.querySelectorAll('input, select').forEach(el => {
-    el.addEventListener('input', updateEnvPreview);
-    el.addEventListener('change', updateEnvPreview);
+  document.getElementById('chkShowSecrets')?.addEventListener('change', updateEnvPreview);
+  document.getElementById('chkModalShowSecrets')?.addEventListener('change', updateEnvPreview);
+  document.getElementById('btnRegenerate')?.addEventListener('click', () => {
+    pullStateFromDom();
+    showToast('Preview refreshed');
   });
 
-  // Copy .env
-  const btnCopyEnv = document.getElementById('btnCopyEnv');
-  if (btnCopyEnv) {
-    btnCopyEnv.addEventListener('click', () => {
-      const content = generateEnvContent();
-      navigator.clipboard.writeText(content).then(() => {
-        showToast('Environment specification copied');
-      });
+  // Attach Live Change Listeners to all inputs
+  document.querySelectorAll('input, select').forEach(el => {
+    el.addEventListener('input', () => {
+      pullStateFromDom();
     });
-  }
+    el.addEventListener('change', () => {
+      pullStateFromDom();
+    });
+  });
 
+  // Download Utility
   function triggerDownload(content) {
     const blob = new Blob([content], { type: 'text/plain' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
     a.download = '.env';
     a.click();
-    showToast('Downloaded .env file');
+    showToast('Downloaded .env specification');
   }
 
-  // Download .env
-  const btnDownloadEnv = document.getElementById('btnDownloadEnv');
-  if (btnDownloadEnv) {
-    btnDownloadEnv.addEventListener('click', () => {
-      triggerDownload(generateEnvContent());
+  // Copy .env
+  document.getElementById('btnCopyEnv')?.addEventListener('click', () => {
+    const content = generateEnvContent(true);
+    navigator.clipboard.writeText(content).then(() => {
+      showToast('Environment specification copied to clipboard');
     });
-  }
+  });
 
-  // Save .env to Project
-  const btnSaveEnv = document.getElementById('btnSaveEnv');
-  if (btnSaveEnv) {
-    btnSaveEnv.addEventListener('click', async () => {
-      const content = generateEnvContent();
-      btnSaveEnv.disabled = true;
-      const originalText = btnSaveEnv.innerHTML;
-      btnSaveEnv.innerHTML = `<span>Saving...</span>`;
+  document.getElementById('btnDownloadEnv')?.addEventListener('click', () => {
+    triggerDownload(generateEnvContent(true));
+  });
 
-      try {
-        const res = await fetch('/devify/api/save-env', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ content: content })
-        });
-        const data = await res.json();
-        if (data.success) {
-          showToast('Saved to project root (.env)');
-        } else {
-          showToast('Failed to save: ' + (data.error || 'Write error'));
-        }
-      } catch (err) {
-        showToast('Error: ' + err.message);
-      } finally {
-        btnSaveEnv.disabled = false;
-        btnSaveEnv.innerHTML = originalText;
+  // Final Action: Generate .env Button
+  document.getElementById('btnGenerateEnv')?.addEventListener('click', async () => {
+    const allValid = validateAllSteps(true);
+    if (!allValid) {
+      showToast('Configuration contains invalid fields. Please review.');
+      updateValidationSummary();
+      return;
+    }
+
+    const content = generateEnvContent(true);
+    triggerDownload(content);
+
+    // Persist to backend
+    try {
+      const res = await fetch('/devify/api/save-env', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ content: content })
+      });
+      const data = await res.json();
+      if (data.success) {
+        const banner = document.getElementById('generateSuccessBanner');
+        if (banner) banner.classList.add('show');
+        showToast('✓ Environment configuration generated & saved to project root');
       }
-    });
+    } catch (e) {
+      const banner = document.getElementById('generateSuccessBanner');
+      if (banner) banner.classList.add('show');
+      showToast('Downloaded .env specification');
+    }
+  });
+
+  // Reset Wizard Confirmation
+  document.getElementById('btnResetWizard')?.addEventListener('click', () => {
+    if (confirm('Are you sure you want to reset all wizard settings to default?')) {
+      localStorage.removeItem(STORAGE_KEY);
+      state = { ...defaultState };
+      populateDomFromState();
+      goToStep(1);
+      showToast('Configuration reset to default');
+    }
+  });
+
+  // Theme Toggle
+  const themeToggleBtn = document.getElementById('themeToggleBtn');
+  const themeToggleIcon = document.getElementById('themeToggleIcon');
+  const themeToggleLabel = document.getElementById('themeToggleLabel');
+
+  function applyTheme(theme) {
+    document.documentElement.setAttribute('data-theme', theme);
+    localStorage.setItem('devify_theme_v2', theme);
+    localStorage.setItem('devify_theme', theme);
+    if (theme === 'dark') {
+      if (themeToggleIcon) themeToggleIcon.textContent = '☀️';
+      if (themeToggleLabel) themeToggleLabel.textContent = 'Light';
+    } else {
+      if (themeToggleIcon) themeToggleIcon.textContent = '🌙';
+      if (themeToggleLabel) themeToggleLabel.textContent = 'Dark';
+    }
   }
+
+  const savedTheme = localStorage.getItem('devify_theme_v2') || 'light';
+  applyTheme(savedTheme);
+
+  themeToggleBtn?.addEventListener('click', () => {
+    const current = document.documentElement.getAttribute('data-theme') || 'light';
+    applyTheme(current === 'light' ? 'dark' : 'light');
+  });
+
+  // Modal Live Preview Drawer
+  const modalOverlay = document.getElementById('previewModalOverlay');
+  document.getElementById('btnOpenModalPreview')?.addEventListener('click', () => {
+    updateEnvPreview();
+    modalOverlay?.classList.add('open');
+  });
+  document.getElementById('btnCloseModalPreview')?.addEventListener('click', () => {
+    modalOverlay?.classList.remove('open');
+  });
+  modalOverlay?.addEventListener('click', (e) => {
+    if (e.target === modalOverlay) modalOverlay.classList.remove('open');
+  });
+
+  document.getElementById('btnModalCopyEnv')?.addEventListener('click', () => {
+    const showSecrets = document.getElementById('chkModalShowSecrets')?.checked ?? false;
+    navigator.clipboard.writeText(generateEnvContent(showSecrets)).then(() => {
+      showToast('Copied to clipboard');
+    });
+  });
+
+  document.getElementById('btnModalDownloadEnv')?.addEventListener('click', () => {
+    const showSecrets = document.getElementById('chkModalShowSecrets')?.checked ?? false;
+    triggerDownload(generateEnvContent(showSecrets));
+  });
+
+  // Quick Copy Helper
+  window.copyToClipboard = function(text) {
+    navigator.clipboard.writeText(text).then(() => {
+      showToast('Callback URL copied');
+    });
+  };
 
   function showToast(msg) {
     const toast = document.getElementById('toast');
     if (toast) {
       toast.textContent = msg;
       toast.style.display = 'block';
-      setTimeout(() => { toast.style.display = 'none'; }, 3000);
+      setTimeout(() => { toast.style.display = 'none'; }, 3200);
     }
   }
 
-  // Initial render on Step 1
+  // Load Status from Starter API if available
+  fetch('/devify/api/status')
+    .then(res => res.json())
+    .then(data => {
+      if (data.database?.url) state.dbUrl = data.database.url;
+      if (data.mail?.host) state.mailHost = data.mail.host;
+      if (data.mail?.port) state.mailPort = data.mail.port;
+      if (data.mail?.from) state.mailFrom = data.mail.from;
+      if (data.appName) state.appName = data.appName;
+      populateDomFromState();
+    })
+    .catch(() => {
+      populateDomFromState();
+    });
+
+  // Init Step 1
   goToStep(1);
 });

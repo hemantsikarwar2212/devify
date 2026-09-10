@@ -60,6 +60,7 @@ public class SecurityConfig {
         "/auth/verify",
         "/auth/forgot-password",
         "/auth/reset-password",
+        "/auth/success",
         "/auth/resend-verification",
         "/auth/refresh",
         "/auth/logout",

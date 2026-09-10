@@ -3,26 +3,25 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Devify • Setup & Configuration</title>
+  <title>Devify • Environment Setup Wizard</title>
   <link rel="stylesheet" href="/devify/setup.css">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22><path d=%22M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5%22/></svg>">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%232563eb%22 stroke-width=%222.5%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22><path d=%22M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5%22/></svg>">
 </head>
 <body>
 
-  <!-- Ambient Backdrop Ornaments -->
-  <div class="ambient-shape-1" aria-hidden="true"></div>
-  <div class="ambient-shape-2" aria-hidden="true"></div>
+  <!-- Ambient Backdrop Coral Disc (Matches Screenshot Corner) -->
+  <div class="ambient-coral-disc" aria-hidden="true"></div>
 
-  <!-- Multi-Step Card (Exact Replicated Structure) -->
+  <!-- Master Card Layout (Exact InsideBox Architecture) -->
   <div class="wizard-card">
-    
+
     <!-- Left Navigation Sidebar -->
     <aside class="wizard-sidebar">
       <div>
-        <!-- Brand Logo (Isometric Cube / Box Style like screenshot) -->
+        <!-- Brand Identity -->
         <div class="brand-box">
           <div class="brand-icon-box">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
               <path d="M12 2L2 7l10 5 10-5-10-5z"></path>
               <path d="M2 17l10 5 10-5"></path>
               <path d="M2 12l10 5 10-5"></path>
@@ -31,55 +30,60 @@
           <span class="brand-title-text">Devify</span>
         </div>
 
-        <!-- Vertical Stepper List -->
-        <nav class="stepper-nav" aria-label="Setup Steps">
-          <button type="button" class="step-item active" data-step="1" data-tab="tab-general">
+        <!-- Vertical Stepper Items -->
+        <nav class="stepper-nav" aria-label="Wizard Steps">
+          <button type="button" class="step-item active" data-step="1" id="nav-step-1">
             <div class="step-badge active" id="badge-1">1</div>
             <span class="step-text">General setup</span>
           </button>
 
-          <button type="button" class="step-item" data-step="2" data-tab="tab-database">
+          <button type="button" class="step-item" data-step="2" id="nav-step-2">
             <div class="step-badge pending" id="badge-2">2</div>
             <span class="step-text">Database store</span>
           </button>
 
-          <button type="button" class="step-item" data-step="3" data-tab="tab-security">
+          <button type="button" class="step-item" data-step="3" id="nav-step-3">
             <div class="step-badge pending" id="badge-3">3</div>
             <span class="step-text">JWT & tokens</span>
           </button>
 
-          <button type="button" class="step-item" data-step="4" data-tab="tab-oauth">
+          <button type="button" class="step-item" data-step="4" id="nav-step-4">
             <div class="step-badge pending" id="badge-4">4</div>
             <span class="step-text">OAuth2 identity</span>
           </button>
 
-          <button type="button" class="step-item" data-step="5" data-tab="tab-mail">
+          <button type="button" class="step-item" data-step="5" id="nav-step-5">
             <div class="step-badge pending" id="badge-5">5</div>
             <span class="step-text">Mail & verification</span>
           </button>
 
-          <button type="button" class="step-item" data-step="6" data-tab="tab-export">
+          <button type="button" class="step-item" data-step="6" id="nav-step-6">
             <div class="step-badge pending" id="badge-6">6</div>
             <span class="step-text">Review & export</span>
           </button>
         </nav>
       </div>
 
-      <!-- Sidebar Status Footer -->
+      <!-- Sidebar Status & Quick Reset -->
       <div class="sidebar-footer">
         <div class="sidebar-status-tag">
           <span class="status-dot-pulse"></span>
           <span>Runtime: Zero-Dependency</span>
         </div>
+        <button type="button" class="btn-reset-wizard" id="btnResetWizard">
+          Reset wizard configuration
+        </button>
       </div>
     </aside>
 
-    <!-- Right Form Content Area -->
+    <!-- Right Form Content Panel -->
     <main class="wizard-content">
-      
-      <!-- Top Action Bar -->
+
+      <!-- Header Bar -->
       <div class="content-top-bar">
-        <button type="button" class="theme-toggle-btn" id="themeToggleBtn" title="Switch between Light and Dark mode">
+        <span class="runtime-badge">Spring Boot • Zero-Dependency</span>
+
+        <button type="button" class="theme-toggle-btn" id="themeToggleBtn" title="Switch Light/Dark mode">
           <span id="themeToggleIcon">🌙</span>
           <span id="themeToggleLabel">Dark</span>
         </button>
@@ -102,41 +106,52 @@
         </a>
       </div>
 
-      <!-- Step Panels -->
+      <!-- Panels Container -->
       <div class="panels-container">
 
-        <!-- Step 1: General Setup -->
+        <!-- ========================================== -->
+        <!-- STEP 1: GENERAL SETUP                      -->
+        <!-- ========================================== -->
         <section id="tab-general" class="tab-panel active">
           <div class="step-header">
             <h1 class="step-title">General setup</h1>
             <p class="step-subtitle">Enter application identity and service routing origins.</p>
           </div>
 
-          <div class="form-field">
+          <div class="form-field" id="field-appName">
             <label for="appName">Application name</label>
-            <input type="text" id="appName" class="form-input" value="Devify" spellcheck="false">
+            <input type="text" id="appName" class="form-input" value="Devify" spellcheck="false" required>
             <div class="field-hint">Used in email templates and JWT issuer claims.</div>
+            <div class="field-error-msg">Application name is required.</div>
           </div>
 
           <div class="form-row">
-            <div class="form-field">
+            <div class="form-field" id="field-serverPort">
               <label for="serverPort">Server port</label>
-              <input type="number" id="serverPort" class="form-input font-mono" value="8080">
+              <input type="number" id="serverPort" class="form-input font-mono" value="8080" required min="1" max="65535">
+              <div class="field-hint">Standard Spring Boot port binding.</div>
+              <div class="field-error-msg">Enter a valid port number (1-65535).</div>
             </div>
-            <div class="form-field">
+
+            <div class="form-field" id="field-appUrl">
               <label for="appUrl">Backend origin URL</label>
-              <input type="url" id="appUrl" class="form-input" value="http://localhost:8080" spellcheck="false">
+              <input type="url" id="appUrl" class="form-input" value="http://localhost:8080" spellcheck="false" required>
+              <div class="field-hint">Base URL for verification and callback links.</div>
+              <div class="field-error-msg">Enter a valid HTTP/HTTPS URL.</div>
             </div>
           </div>
 
-          <div class="form-field">
+          <div class="form-field" id="field-frontendUrl">
             <label for="frontendUrl">Client origin URL</label>
-            <input type="url" id="frontendUrl" class="form-input" value="http://localhost:5173" spellcheck="false">
+            <input type="url" id="frontendUrl" class="form-input" value="http://localhost:3000" spellcheck="false" required>
             <div class="field-hint">OAuth2 redirect destination and web application base URL.</div>
+            <div class="field-error-msg">Enter a valid client URL (e.g. http://localhost:3000).</div>
           </div>
         </section>
 
-        <!-- Step 2: Database Store -->
+        <!-- ========================================== -->
+        <!-- STEP 2: DATABASE CONNECTION                -->
+        <!-- ========================================== -->
         <section id="tab-database" class="tab-panel">
           <div class="step-header">
             <h1 class="step-title">Database connection</h1>
@@ -152,42 +167,65 @@
             </select>
           </div>
 
-          <div class="form-field">
+          <div class="form-field" id="field-dbUrl">
             <label for="dbUrl">JDBC connection URL</label>
-            <input type="text" id="dbUrl" class="form-input font-mono" value="jdbc:postgresql://localhost:5432/devify" spellcheck="false">
+            <input type="text" id="dbUrl" class="form-input font-mono" value="jdbc:postgresql://localhost:5432/devify" spellcheck="false" required>
+            <div class="field-hint">Standard JDBC connection string for your database dialect.</div>
+            <div class="field-error-msg">JDBC URL is required.</div>
           </div>
 
           <div class="form-row">
-            <div class="form-field">
+            <div class="form-field" id="field-dbUsername">
               <label for="dbUsername">Username</label>
-              <input type="text" id="dbUsername" class="form-input" value="postgres" spellcheck="false">
+              <input type="text" id="dbUsername" class="form-input" value="postgres" spellcheck="false" required>
+              <div class="field-error-msg">Username is required.</div>
             </div>
-            <div class="form-field">
+
+            <div class="form-field" id="field-dbPassword">
               <label for="dbPassword">Password</label>
-              <input type="password" id="dbPassword" class="form-input" placeholder="Enter database password">
+              <div class="password-wrap">
+                <input type="password" id="dbPassword" class="form-input" placeholder="Enter database password">
+                <button type="button" class="password-toggle-btn" data-target="dbPassword" title="Show/Hide password">👁️</button>
+              </div>
             </div>
           </div>
 
-          <button type="button" id="btnTestDb" class="btn btn-secondary" style="margin-top: 4px;">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
-            </svg>
-            <span>Test DB Connection</span>
-          </button>
+          <div style="display: flex; gap: 12px; align-items: center; margin-top: 6px;">
+            <button type="button" id="btnTestDb" class="btn btn-secondary">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+              </svg>
+              <span>Test DB Connection</span>
+            </button>
+          </div>
           <div id="dbStatus" class="status-card" style="display: none;"></div>
         </section>
 
-        <!-- Step 3: JWT & Security -->
+        <!-- ========================================== -->
+        <!-- STEP 3: SECURITY & TOKENS                  -->
+        <!-- ========================================== -->
         <section id="tab-security" class="tab-panel">
           <div class="step-header">
             <h1 class="step-title">Security & tokens</h1>
             <p class="step-subtitle">Configure HMAC-SHA256 signature keys and token expiration lifespans.</p>
           </div>
 
-          <div class="form-field">
+          <div class="security-alert-box">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+              <line x1="12" y1="9" x2="12" y2="13"></line>
+              <line x1="12" y1="17" x2="12.01" y2="17"></line>
+            </svg>
+            <span><strong>Security Warning:</strong> Never expose JWT secrets in frontend code or source control.</span>
+          </div>
+
+          <div class="form-field" id="field-jwtSecret">
             <label for="jwtSecret">HMAC secret key (min 256 bits)</label>
             <div style="display: flex; gap: 10px;">
-              <input type="text" id="jwtSecret" class="form-input font-mono" value="devifyDefaultJwtSecretKeyMustBe32CharsOrLonger!" spellcheck="false">
+              <div class="password-wrap" style="flex: 1;">
+                <input type="password" id="jwtSecret" class="form-input font-mono" value="devifyDefaultJwtSecretKeyMustBe32CharsOrLonger!" spellcheck="false" required minlength="32">
+                <button type="button" class="password-toggle-btn" data-target="jwtSecret" title="Show/Hide secret">👁️</button>
+              </div>
               <button type="button" id="btnGenKey" class="btn btn-secondary" style="white-space: nowrap;">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                   <polyline points="23 4 23 10 17 10"></polyline>
@@ -196,24 +234,47 @@
                 <span>Generate</span>
               </button>
             </div>
+            <div class="strength-meter">
+              <div class="strength-bar strong" id="secretStrengthBar"></div>
+            </div>
+            <div class="strength-text" id="secretStrengthText">256-bit Cryptographic Grade (32+ chars)</div>
             <div class="field-hint">Must remain confidential across production deployments.</div>
+            <div class="field-error-msg">Secret key must be at least 32 characters (256 bits).</div>
           </div>
 
           <div class="form-row">
             <div class="form-field">
               <label for="jwtAccess">Access token lifespan</label>
-              <input type="text" id="jwtAccess" class="form-input font-mono" value="15m">
-              <div class="field-hint">Standard duration (e.g. 15m, 1h).</div>
+              <select id="jwtAccess" class="form-select font-mono">
+                <option value="15m" selected>15m (Recommended for APIs)</option>
+                <option value="30m">30m</option>
+                <option value="1h">1h</option>
+                <option value="2h">2h</option>
+                <option value="6h">6h</option>
+                <option value="12h">12h</option>
+                <option value="1d">1d</option>
+              </select>
+              <div class="field-hint">Standard stateless JWT authorization duration.</div>
             </div>
+
             <div class="form-field">
               <label for="jwtRefresh">Refresh token lifespan</label>
-              <input type="text" id="jwtRefresh" class="form-input font-mono" value="15d">
-              <div class="field-hint">Duration before user re-login (e.g. 7d, 15d).</div>
+              <select id="jwtRefresh" class="form-select font-mono">
+                <option value="1d">1d</option>
+                <option value="7d" selected>7d (Recommended Session Window)</option>
+                <option value="15d">15d</option>
+                <option value="30d">30d</option>
+                <option value="60d">60d</option>
+                <option value="90d">90d</option>
+              </select>
+              <div class="field-hint">Session window before user must re-authenticate.</div>
             </div>
           </div>
         </section>
 
-        <!-- Step 4: OAuth2 Identity -->
+        <!-- ========================================== -->
+        <!-- STEP 4: OAUTH2 IDENTITY                    -->
+        <!-- ========================================== -->
         <section id="tab-oauth" class="tab-panel">
           <div class="step-header">
             <h1 class="step-title">OAuth2 identity</h1>
@@ -233,52 +294,86 @@
             </div>
           </div>
 
-          <!-- Google -->
-          <div class="card-toggle-box">
-            <div class="card-toggle-header" style="margin-bottom: 14px;">
-              <div class="toggle-title">Google Identity Provider</div>
-              <label class="switch">
-                <input type="checkbox" id="googleEnabled">
-                <span class="slider"></span>
-              </label>
-            </div>
-            <div class="form-row">
-              <div class="form-field" style="margin-bottom: 0;">
-                <label for="googleClientId">Client ID</label>
-                <input type="text" id="googleClientId" class="form-input font-mono" placeholder="apps.googleusercontent.com" spellcheck="false">
-              </div>
-              <div class="form-field" style="margin-bottom: 0;">
-                <label for="googleClientSecret">Client secret</label>
-                <input type="password" id="googleClientSecret" class="form-input font-mono" placeholder="••••••••••••">
-              </div>
-            </div>
-            <div class="field-hint" style="margin-top: 8px;">Callback: <code>http://localhost:8080/login/oauth2/code/google</code></div>
+          <div id="oauthDisabledNotice" style="display: none; padding: 14px 18px; border: 1px dashed var(--border-medium); border-radius: var(--radius-input); margin-bottom: 20px; font-size: 13px; color: var(--text-desc);">
+            ℹ️ OAuth2 is currently disabled. All third-party federated identity login routes are turned off. Local email/password registration and OTP remains active.
           </div>
 
-          <!-- GitHub -->
-          <div class="card-toggle-box">
-            <div class="card-toggle-header" style="margin-bottom: 14px;">
-              <div class="toggle-title">GitHub OAuth Application</div>
-              <label class="switch">
-                <input type="checkbox" id="githubEnabled">
-                <span class="slider"></span>
-              </label>
-            </div>
-            <div class="form-row">
-              <div class="form-field" style="margin-bottom: 0;">
-                <label for="githubClientId">Client ID</label>
-                <input type="text" id="githubClientId" class="form-input font-mono" placeholder="Iv1.••••••••••••" spellcheck="false">
+          <div id="oauthProvidersWrapper">
+            <!-- Google -->
+            <div class="card-toggle-box">
+              <div class="card-toggle-header" style="margin-bottom: 14px;">
+                <div class="toggle-title">Google Identity Provider</div>
+                <label class="switch">
+                  <input type="checkbox" id="googleEnabled">
+                  <span class="slider"></span>
+                </label>
               </div>
-              <div class="form-field" style="margin-bottom: 0;">
-                <label for="githubClientSecret">Client secret</label>
-                <input type="password" id="githubClientSecret" class="form-input font-mono" placeholder="••••••••••••">
+
+              <div id="googleInputsWrap">
+                <div class="form-row">
+                  <div class="form-field" id="field-googleClientId" style="margin-bottom: 0;">
+                    <label for="googleClientId">Client ID</label>
+                    <input type="text" id="googleClientId" class="form-input font-mono" placeholder="apps.googleusercontent.com" spellcheck="false">
+                    <div class="field-error-msg">Client ID is required when Google is enabled.</div>
+                  </div>
+
+                  <div class="form-field" id="field-googleClientSecret" style="margin-bottom: 0;">
+                    <label for="googleClientSecret">Client secret</label>
+                    <div class="password-wrap">
+                      <input type="password" id="googleClientSecret" class="form-input font-mono" placeholder="GOCSPX-••••••••••••">
+                      <button type="button" class="password-toggle-btn" data-target="googleClientSecret" title="Show/Hide secret">👁️</button>
+                    </div>
+                    <div class="field-error-msg">Client secret is required when Google is enabled.</div>
+                  </div>
+                </div>
+
+                <div style="display: flex; align-items: center; justify-content: space-between; margin-top: 12px;">
+                  <div class="field-hint" style="margin-top: 0;">Callback URL: <code>http://localhost:8080/login/oauth2/code/google</code></div>
+                  <button type="button" class="btn btn-secondary" style="padding: 4px 10px; font-size: 11px;" onclick="copyToClipboard('http://localhost:8080/login/oauth2/code/google')">Copy URL</button>
+                </div>
               </div>
             </div>
-            <div class="field-hint" style="margin-top: 8px;">Callback: <code>http://localhost:8080/login/oauth2/code/github</code></div>
+
+            <!-- GitHub -->
+            <div class="card-toggle-box">
+              <div class="card-toggle-header" style="margin-bottom: 14px;">
+                <div class="toggle-title">GitHub OAuth Application</div>
+                <label class="switch">
+                  <input type="checkbox" id="githubEnabled">
+                  <span class="slider"></span>
+                </label>
+              </div>
+
+              <div id="githubInputsWrap">
+                <div class="form-row">
+                  <div class="form-field" id="field-githubClientId" style="margin-bottom: 0;">
+                    <label for="githubClientId">Client ID</label>
+                    <input type="text" id="githubClientId" class="form-input font-mono" placeholder="Iv1.••••••••••••" spellcheck="false">
+                    <div class="field-error-msg">Client ID is required when GitHub is enabled.</div>
+                  </div>
+
+                  <div class="form-field" id="field-githubClientSecret" style="margin-bottom: 0;">
+                    <label for="githubClientSecret">Client secret</label>
+                    <div class="password-wrap">
+                      <input type="password" id="githubClientSecret" class="form-input font-mono" placeholder="••••••••••••">
+                      <button type="button" class="password-toggle-btn" data-target="githubClientSecret" title="Show/Hide secret">👁️</button>
+                    </div>
+                    <div class="field-error-msg">Client secret is required when GitHub is enabled.</div>
+                  </div>
+                </div>
+
+                <div style="display: flex; align-items: center; justify-content: space-between; margin-top: 12px;">
+                  <div class="field-hint" style="margin-top: 0;">Callback URL: <code>http://localhost:8080/login/oauth2/code/github</code></div>
+                  <button type="button" class="btn btn-secondary" style="padding: 4px 10px; font-size: 11px;" onclick="copyToClipboard('http://localhost:8080/login/oauth2/code/github')">Copy URL</button>
+                </div>
+              </div>
+            </div>
           </div>
         </section>
 
-        <!-- Step 5: Mail & OTP -->
+        <!-- ========================================== -->
+        <!-- STEP 5: MAIL & VERIFICATION                -->
+        <!-- ========================================== -->
         <section id="tab-mail" class="tab-panel">
           <div class="step-header">
             <h1 class="step-title">Mail & verification</h1>
@@ -295,13 +390,16 @@
           </div>
 
           <div class="form-row">
-            <div class="form-field">
+            <div class="form-field" id="field-mailHost">
               <label for="mailHost">SMTP host</label>
-              <input type="text" id="mailHost" class="form-input" value="localhost" spellcheck="false">
+              <input type="text" id="mailHost" class="form-input" value="localhost" spellcheck="false" required>
+              <div class="field-error-msg">SMTP host is required.</div>
             </div>
-            <div class="form-field">
+
+            <div class="form-field" id="field-mailPort">
               <label for="mailPort">SMTP port</label>
-              <input type="number" id="mailPort" class="form-input font-mono" value="1025">
+              <input type="number" id="mailPort" class="form-input font-mono" value="1025" required>
+              <div class="field-error-msg">Enter a valid port number.</div>
             </div>
           </div>
 
@@ -310,31 +408,55 @@
               <label for="mailUsername">Username</label>
               <input type="text" id="mailUsername" class="form-input font-mono" placeholder="Username / Access key" spellcheck="false">
             </div>
+
             <div class="form-field">
               <label for="mailPassword">Password</label>
-              <input type="password" id="mailPassword" class="form-input font-mono" placeholder="••••••••••••">
+              <div class="password-wrap">
+                <input type="password" id="mailPassword" class="form-input font-mono" placeholder="••••••••••••">
+                <button type="button" class="password-toggle-btn" data-target="mailPassword" title="Show/Hide password">👁️</button>
+              </div>
             </div>
           </div>
 
-          <div class="form-field">
+          <div class="form-field" id="field-mailFrom">
             <label for="mailFrom">Sender address ("From")</label>
-            <input type="email" id="mailFrom" class="form-input" value="noreply@devify.com" spellcheck="false">
+            <input type="email" id="mailFrom" class="form-input" value="no-reply@devify.local" spellcheck="false" required>
+            <div class="field-error-msg">Enter a valid sender email.</div>
           </div>
 
-          <div style="display: flex; gap: 20px; margin-bottom: 22px;">
-            <label style="display: inline-flex; align-items: center; gap: 8px; font-size: 13px; cursor: pointer;">
+          <div style="display: flex; gap: 24px; margin-bottom: 22px;">
+            <label style="display: inline-flex; align-items: center; gap: 8px; font-size: 13px; cursor: pointer; color: var(--text-body);">
               <input type="checkbox" id="mailAuth"> Require SMTP auth
             </label>
-            <label style="display: inline-flex; align-items: center; gap: 8px; font-size: 13px; cursor: pointer;">
+            <label style="display: inline-flex; align-items: center; gap: 8px; font-size: 13px; cursor: pointer; color: var(--text-body);">
               <input type="checkbox" id="mailTls"> Enable STARTTLS
             </label>
           </div>
 
-          <!-- Test Mail Card -->
+          <!-- OTP Configuration Sub-box -->
+          <div class="card-toggle-box">
+            <div class="toggle-title" style="margin-bottom: 12px;">OTP verification parameters</div>
+            <div class="form-row" style="margin-bottom: 0;">
+              <div class="form-field" style="margin-bottom: 0;">
+                <label for="otpLength">Verification OTP length</label>
+                <input type="text" id="otpLength" class="form-input font-mono" value="6 digits" readonly>
+              </div>
+              <div class="form-field" style="margin-bottom: 0;">
+                <label for="otpExpiration">OTP expiration</label>
+                <select id="otpExpiration" class="form-select font-mono">
+                  <option value="5m" selected>5 minutes</option>
+                  <option value="10m">10 minutes</option>
+                  <option value="15m">15 minutes</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- Send Test Verification Email -->
           <div class="card-toggle-box" style="margin-bottom: 0;">
             <div class="toggle-title" style="margin-bottom: 10px;">Send Test Verification Message</div>
             <div style="display: flex; gap: 10px;">
-              <input type="email" id="testMailTo" class="form-input" placeholder="recipient@example.com" value="test@example.com" spellcheck="false">
+              <input type="email" id="testMailTo" class="form-input" placeholder="recipient@example.com" value="developer@example.com" spellcheck="false">
               <button type="button" id="btnTestMail" class="btn btn-secondary" style="white-space: nowrap;">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                   <line x1="22" y1="2" x2="11" y2="13"></line>
@@ -347,11 +469,23 @@
           </div>
         </section>
 
-        <!-- Step 6: Review & Export -->
+        <!-- ========================================== -->
+        <!-- STEP 6: REVIEW & EXPORT                    -->
+        <!-- ========================================== -->
         <section id="tab-export" class="tab-panel">
           <div class="step-header">
             <h1 class="step-title">Review & export</h1>
             <p class="step-subtitle">Review generated environment variables and export to project.</p>
+          </div>
+
+          <!-- Validation Checklist Summary -->
+          <div class="validation-summary-grid" id="validationSummaryGrid">
+            <div class="validation-chip valid" data-jump="1" id="chip-step-1">✓ General setup</div>
+            <div class="validation-chip valid" data-jump="2" id="chip-step-2">✓ Database connection</div>
+            <div class="validation-chip valid" data-jump="3" id="chip-step-3">✓ Security & tokens</div>
+            <div class="validation-chip valid" data-jump="4" id="chip-step-4">✓ OAuth2 identity</div>
+            <div class="validation-chip valid" data-jump="5" id="chip-step-5">✓ Mail & verification</div>
+            <div class="validation-chip valid" data-jump="6" id="chip-step-6">✓ Observability</div>
           </div>
 
           <div class="form-row">
@@ -363,25 +497,50 @@
                 <option value="otlp">OpenTelemetry Collector (OTLP)</option>
               </select>
             </div>
-            <div class="form-field">
+
+            <div class="form-field" id="wrapLogUrl">
               <label for="logUrl">Remote log URL</label>
-              <input type="text" id="logUrl" class="form-input font-mono" placeholder="https://loki.internal/loki/api/v1/push" spellcheck="false">
+              <input type="text" id="logUrl" class="form-input font-mono" placeholder="http://localhost:3100" spellcheck="false">
+            </div>
+
+            <div class="form-field" id="wrapOtelEndpoint" style="display: none;">
+              <label for="otelEndpoint">OTLP endpoint</label>
+              <input type="text" id="otelEndpoint" class="form-input font-mono" placeholder="http://localhost:4317" spellcheck="false">
             </div>
           </div>
           <input type="hidden" id="logToken" value="">
 
+          <!-- Large Terminal/Code Editor Style Preview -->
           <div class="code-box-container">
             <div class="code-box-header">
               <span>.env — GENERATED SPECIFICATION</span>
-              <span id="envLineCount">35 lines</span>
+              <div class="code-header-actions">
+                <label style="display: flex; align-items: center; gap: 6px; cursor: pointer; color: var(--text-desc); font-size: 11px;">
+                  <input type="checkbox" id="chkShowSecrets"> Show secrets
+                </label>
+                <button type="button" class="action-link" id="btnRegenerate" style="font-size: 11px; color: var(--color-primary);">Regenerate</button>
+                <span id="envLineCount" style="font-family: var(--font-mono); color: #94a3b8;">40 lines</span>
+              </div>
             </div>
             <div id="envCode" class="code-preview"></div>
+          </div>
+
+          <!-- Success Banner -->
+          <div class="success-banner" id="generateSuccessBanner">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+              <polyline points="22 4 12 14.01 9 11.01"></polyline>
+            </svg>
+            <div>
+              <div class="success-banner-title">✓ Environment configuration generated</div>
+              <div class="success-banner-desc">Your Devify environment specification is ready and saved to project root.</div>
+            </div>
           </div>
         </section>
 
       </div>
 
-      <!-- Bottom Step Navigation Actions (Previous step / Next step like screenshot) -->
+      <!-- Bottom Step Navigation Actions (Previous step / Next step) -->
       <footer class="wizard-actions">
         <div class="actions-left">
           <button type="button" id="btnPrevStep" class="btn btn-secondary" style="visibility: hidden;">
@@ -395,14 +554,14 @@
             Next step
           </button>
 
-          <!-- Step 6 action buttons -->
-          <div id="exportActionGroup" style="display: none; gap: 10px;">
+          <!-- Step 6 primary actions -->
+          <div id="exportActionGroup" style="display: none; gap: 10px; align-items: center;">
             <button type="button" id="btnCopyEnv" class="btn btn-secondary">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
                 <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
               </svg>
-              <span>Copy</span>
+              <span>Copy .env</span>
             </button>
             <button type="button" id="btnDownloadEnv" class="btn btn-secondary">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -412,13 +571,13 @@
               </svg>
               <span>Download</span>
             </button>
-            <button type="button" id="btnSaveEnv" class="btn btn-primary">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <button type="button" id="btnGenerateEnv" class="btn btn-primary">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
                 <polyline points="17 21 17 13 7 13 7 21"></polyline>
                 <polyline points="7 3 7 8 15 8"></polyline>
               </svg>
-              <span>Save to Project (.env)</span>
+              <span>Generate .env</span>
             </button>
           </div>
         </div>
@@ -435,10 +594,16 @@
         <button type="button" class="modal-close-btn" id="btnCloseModalPreview">✕</button>
       </div>
       <div class="code-box-container" style="margin-bottom: 16px;">
-        <div id="modalEnvCode" class="code-preview" style="max-height: 340px;"></div>
+        <div class="code-box-header">
+          <span>REAL-TIME ENVIRONMENT STREAM</span>
+          <label style="display: flex; align-items: center; gap: 6px; cursor: pointer; color: var(--text-desc); font-size: 11px;">
+            <input type="checkbox" id="chkModalShowSecrets"> Show secrets
+          </label>
+        </div>
+        <div id="modalEnvCode" class="code-preview" style="max-height: 320px;"></div>
       </div>
       <div style="display: flex; justify-content: flex-end; gap: 10px;">
-        <button type="button" class="btn btn-secondary" id="btnModalCopyEnv">Copy to Clipboard</button>
+        <button type="button" class="btn btn-secondary" id="btnModalCopyEnv">Copy .env</button>
         <button type="button" class="btn btn-primary" id="btnModalDownloadEnv">Download .env</button>
       </div>
     </div>

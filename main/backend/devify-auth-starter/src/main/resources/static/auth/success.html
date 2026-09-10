@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Authentication Successful • Devify</title>
+  <link rel="stylesheet" href="/auth/auth.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%232563eb%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22><path d=%22M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5%22/></svg>">
+</head>
+<body>
+
+  <div class="auth-topbar">
+    <a href="/devify/setup" class="auth-nav-link">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+      Setup Console
+    </a>
+    <button class="auth-theme-toggle" onclick="toggleAuthTheme()" title="Toggle theme">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+    </button>
+  </div>
+
+  <div class="auth-wrapper">
+    <div class="auth-card" style="text-align: center;">
+      <div class="auth-header" style="margin-bottom: 20px;">
+        <div class="auth-icon" style="background: rgba(16, 185, 129, 0.15); border-color: rgba(16, 185, 129, 0.3); color: #10b981; margin: 0 auto 16px auto;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="20 6 9 17 4 12"></polyline>
+          </svg>
+        </div>
+        <h1 class="auth-title">Authentication Successful</h1>
+        <p class="auth-subtitle">Your identity has been verified and a secure session was issued.</p>
+      </div>
+
+      <div style="background: rgba(0, 0, 0, 0.04); border: 1px solid var(--border-subtle); border-radius: 10px; padding: 16px; margin-bottom: 24px; text-align: left;">
+        <div style="font-size: 11px; font-weight: 700; text-transform: uppercase; color: var(--text-muted); margin-bottom: 6px; letter-spacing: 0.05em;">Session Status</div>
+        <div style="display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: #10b981;">
+          <span style="width: 8px; height: 8px; border-radius: 50%; background: #10b981; display: inline-block;"></span>
+          <span>Access Token & Refresh Token Active</span>
+        </div>
+        <div style="font-size: 12px; color: var(--text-muted); margin-top: 6px; font-family: var(--font-mono);">Role: USER • Provider: LOCAL / OAUTH2</div>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 10px;">
+        <a href="/devify/setup" class="btn-submit" style="display: flex; text-decoration: none; padding: 12px;">Return to Setup Console</a>
+        <a href="/auth/login" class="btn-oauth" style="justify-content: center; text-decoration: none;">Sign In Again</a>
+      </div>
+    </div>
+  </div>
+
+  <script src="/auth/auth.js"></script>
+</body>
+</html>

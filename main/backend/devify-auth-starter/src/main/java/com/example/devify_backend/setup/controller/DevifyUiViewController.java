@@ -37,4 +37,9 @@ public class DevifyUiViewController {
     public String resetPasswordPage() {
         return "forward:/auth/reset-password.html";
     }
+
+    @GetMapping("/auth/success")
+    public String successPage() {
+        return "forward:/auth/success.html";
+    }
 }

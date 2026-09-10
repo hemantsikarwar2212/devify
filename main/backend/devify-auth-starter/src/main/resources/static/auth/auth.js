@@ -1,3 +1,25 @@
+// Theme Synchronization
+(function initTheme() {
+  const saved = localStorage.getItem('devify_theme_v2') || localStorage.getItem('devify_theme');
+  if (saved === 'dark') {
+    document.documentElement.setAttribute('data-theme', 'dark');
+  } else {
+    document.documentElement.removeAttribute('data-theme');
+  }
+})();
+
+function toggleAuthTheme() {
+  const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+  const newTheme = isDark ? 'light' : 'dark';
+  if (newTheme === 'dark') {
+    document.documentElement.setAttribute('data-theme', 'dark');
+  } else {
+    document.documentElement.removeAttribute('data-theme');
+  }
+  localStorage.setItem('devify_theme_v2', newTheme);
+  localStorage.setItem('devify_theme', newTheme);
+}
+
 // Helper: Alert Display
 function showAlert(elId, msg, isSuccess = false) {
   const el = document.getElementById(elId);
