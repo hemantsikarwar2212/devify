@@ -11,12 +11,6 @@ class DevifyUiViewControllerTest {
     private final DevifyUiViewController controller = new DevifyUiViewController();
 
     @Test
-    @DisplayName("setupPage: Should forward to /devify/index.html")
-    void setupPage_ShouldForwardToIndex() {
-        assertEquals("forward:/devify/index.html", controller.setupPage());
-    }
-
-    @Test
     @DisplayName("loginPage: Should forward to /auth/login.html")
     void loginPage_ShouldForwardToLogin() {
         assertEquals("forward:/auth/login.html", controller.loginPage());

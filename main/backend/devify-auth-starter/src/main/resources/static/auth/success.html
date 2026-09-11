@@ -10,12 +10,12 @@
 <body>
 
   <div class="auth-topbar">
-    <a href="/devify/setup" class="auth-nav-link">
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
-      Setup Console
-    </a>
+    <div class="auth-brand-badge">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+      <span>Devify</span>
+    </div>
     <button class="auth-theme-toggle" onclick="toggleAuthTheme()" title="Toggle theme">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 0 1 1-9-9Z"/></svg>
     </button>
   </div>
 
@@ -41,8 +41,7 @@
       </div>
 
       <div style="display: flex; flex-direction: column; gap: 10px;">
-        <a href="/devify/setup" class="btn-submit" style="display: flex; text-decoration: none; padding: 12px;">Return to Setup Console</a>
-        <a href="/auth/login" class="btn-oauth" style="justify-content: center; text-decoration: none;">Sign In Again</a>
+        <a href="/auth/login" class="btn-submit" style="display: flex; text-decoration: none; padding: 12px;">Sign In / Continue</a>
       </div>
     </div>
   </div>

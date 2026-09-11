@@ -8,11 +8,6 @@ import org.springframework.web.bind.annotation.GetMapping;
 @ConditionalOnProperty(prefix = "devify.ui", name = "enabled", havingValue = "true", matchIfMissing = true)
 public class DevifyUiViewController {
 
-    @GetMapping({"/devify", "/devify/setup"})
-    public String setupPage() {
-        return "forward:/devify/index.html";
-    }
-
     @GetMapping("/auth/login")
     public String loginPage() {
         return "forward:/auth/login.html";

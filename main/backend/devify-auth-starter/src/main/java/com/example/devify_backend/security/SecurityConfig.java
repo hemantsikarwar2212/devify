@@ -54,7 +54,6 @@ public class SecurityConfig {
     List<String> permitAllPaths = new ArrayList<>(List.of(
         "/health",
         "/api/auth/**",
-        "/devify/**",
         "/auth/login",
         "/auth/register",
         "/auth/verify",
