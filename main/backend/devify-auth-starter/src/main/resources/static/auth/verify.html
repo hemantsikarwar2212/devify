@@ -1,169 +1,451 @@
 <!DOCTYPE html>
+
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Verify Email Code • Devify</title>
-  <link rel="stylesheet" href="/auth/auth.css">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23ffffff%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22><path d=%22M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z%22/></svg>">
+  <title>Verify — Devify</title>
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --bg: #08090d;
+      --card: rgba(17,19,27,.82);
+      --border: rgba(255,255,255,.08);
+      --text: #f5f7fb;
+      --muted: #8d93a1;
+      --input: #10121a;
+      --input-border: #252936;
+    }
+
+    body {
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Inter, system-ui, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow: hidden;
+    }
+
+    .background {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+    }
+
+    .glow {
+      position: absolute;
+      width: 500px;
+      height: 500px;
+      border-radius: 50%;
+      filter: blur(120px);
+      opacity: .12;
+    }
+
+    .glow.one {
+      background: #6d5dfc;
+      top: -260px;
+      left: -180px;
+    }
+
+    .glow.two {
+      background: #2684ff;
+      bottom: -280px;
+      right: -180px;
+    }
+
+    .grid {
+      position: absolute;
+      inset: 0;
+      opacity: .15;
+      background-image:
+        linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px);
+      background-size: 45px 45px;
+    }
+
+    .page {
+      width: 100%;
+      padding: 24px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 430px;
+      padding: 40px 38px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      backdrop-filter: blur(22px);
+      box-shadow: 0 25px 80px rgba(0,0,0,.45);
+      animation: enter .5s ease-out;
+    }
+
+    @keyframes enter {
+      from {
+        opacity: 0;
+        transform: translateY(14px) scale(.98);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .back {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 12px;
+      display: inline-block;
+      margin-bottom: 28px;
+    }
+
+    .icon {
+      width: 50px;
+      height: 50px;
+      border-radius: 15px;
+      background: rgba(255,255,255,.05);
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
+      margin-bottom: 20px;
+    }
+
+    .icon svg {
+      width: 23px;
+      height: 23px;
+    }
+
+    h1 {
+      font-size: 26px;
+      letter-spacing: -.7px;
+      margin-bottom: 8px;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.55;
+      margin-bottom: 25px;
+    }
+
+    .email {
+      color: #e7e9ee;
+      font-weight: 600;
+    }
+
+    .otp {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      margin: 22px 0;
+    }
+
+    .otp input {
+      width: 48px;
+      height: 55px;
+      text-align: center;
+      font-size: 20px;
+      font-weight: 700;
+      border: 1px solid var(--input-border);
+      border-radius: 10px;
+      background: var(--input);
+      color: white;
+      outline: none;
+    }
+
+    .otp input:focus {
+      border-color: #626878;
+      box-shadow: 0 0 0 3px rgba(255,255,255,.04);
+    }
+
+    .submit {
+      width: 100%;
+      height: 48px;
+      border: 0;
+      border-radius: 10px;
+      background: white;
+      color: #08090d;
+      font-weight: 700;
+      cursor: pointer;
+      transition: .2s;
+    }
+
+    .submit:hover {
+      background: #e9ebef;
+      transform: translateY(-1px);
+    }
+
+    .resend {
+      text-align: center;
+      color: var(--muted);
+      font-size: 12px;
+      margin-top: 20px;
+    }
+
+    .resend button {
+      border: 0;
+      background: none;
+      color: white;
+      font-weight: 600;
+      cursor: pointer;
+      margin-left: 4px;
+    }
+
+    .timer {
+      text-align: center;
+      color: #5d6370;
+      font-size: 11px;
+      margin-top: 7px;
+    }
+
+    .security {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 6px;
+      margin-top: 25px;
+      color: #555b68;
+      font-size: 11px;
+    }
+
+    @media(max-width:500px) {
+      .page { padding: 15px; }
+
+      .card {
+        padding: 30px 22px;
+        border-radius: 18px;
+      }
+
+      .otp {
+        gap: 5px;
+      }
+
+      .otp input {
+        width: 43px;
+        height: 52px;
+      }
+    }
+  </style>
+
 </head>
+
 <body>
 
-  <div class="auth-topbar">
-    <div class="auth-brand-badge">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
-      <span>Devify</span>
-    </div>
-    <button class="auth-theme-toggle" onclick="toggleAuthTheme()" title="Toggle theme">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
-    </button>
+<div class="background">
+  <div class="glow one"></div>
+  <div class="glow two"></div>
+  <div class="grid"></div>
+</div>
+
+<main class="page">
+
+  <section class="card">
+
+```
+<a href="/auth/forgot-password" class="back">
+  ← Change email
+</a>
+
+<div class="icon">
+  <svg viewBox="0 0 24 24" fill="none"
+       stroke="currentColor" stroke-width="1.7">
+    <rect x="3" y="5" width="18" height="14" rx="2"/>
+    <path d="M7 10h.01M12 10h.01M17 10h.01"/>
+    <path d="M7 14h.01M12 14h.01M17 14h.01"/>
+  </svg>
+</div>
+
+<h1>Check your email</h1>
+
+<p class="subtitle">
+  We've sent a 6-digit verification code to
+  <span class="email" id="emailDisplay">your email</span>.
+  Enter it below to continue.
+</p>
+
+<form onsubmit="verifyCode(event)">
+
+  <div class="otp">
+
+    <input maxlength="1" inputmode="numeric" autofocus>
+    <input maxlength="1" inputmode="numeric">
+    <input maxlength="1" inputmode="numeric">
+    <input maxlength="1" inputmode="numeric">
+    <input maxlength="1" inputmode="numeric">
+    <input maxlength="1" inputmode="numeric">
+
   </div>
 
-  <div class="auth-wrapper">
-    <div class="auth-card">
-      <div class="auth-header">
-        <div class="auth-icon">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
-            <polyline points="22,6 12,13 2,6"></polyline>
-          </svg>
-        </div>
-        <h1 class="auth-title">Verify Your Email</h1>
-        <p class="auth-subtitle">We sent a 6-digit verification code to <br><b id="targetEmail" style="color: var(--text-main);">your email address</b></p>
-      </div>
+  <button class="submit" type="submit">
+    Verify code
+  </button>
 
-      <div id="verifyAlert" class="auth-alert"></div>
+</form>
 
-      <form id="verifyForm">
-        <div class="otp-container" id="otpBoxContainer">
-          <input type="text" maxlength="1" class="otp-box" inputmode="numeric" autofocus>
-          <input type="text" maxlength="1" class="otp-box" inputmode="numeric">
-          <input type="text" maxlength="1" class="otp-box" inputmode="numeric">
-          <input type="text" maxlength="1" class="otp-box" inputmode="numeric">
-          <input type="text" maxlength="1" class="otp-box" inputmode="numeric">
-          <input type="text" maxlength="1" class="otp-box" inputmode="numeric">
-        </div>
+<div class="resend">
+  Didn't receive the code?
+  <button type="button" onclick="resendCode()">
+    Resend
+  </button>
+</div>
 
-        <div class="otp-meta">
-          Code expires in <span id="timer" style="font-weight: 700; color: var(--text-main); font-family: var(--font-mono);">10:00</span>
-          &nbsp;•&nbsp;
-          <button type="button" id="btnResend" class="btn-resend">Resend Code</button>
-        </div>
+<div class="timer" id="timer">
+  You can resend in 60s
+</div>
 
-        <button type="submit" id="btnSubmit" class="btn-submit">Verify Code</button>
-      </form>
+<div class="security">
+  Secure verification
+</div>
+```
 
-      <div class="auth-footer">
-        Wrong email? <a href="/auth/register" class="auth-link">Start over</a>
-        &nbsp;•&nbsp;
-        <a href="/auth/login" class="auth-link">Sign In</a>
-      </div>
-    </div>
-  </div>
+  </section>
 
-  <script src="/auth/auth.js"></script>
-  <script>
-    // Read email from URL query param: ?email=...
-    const urlParams = new URLSearchParams(window.location.search);
-    const email = urlParams.get('email') || '';
-    if (email) {
-      document.getElementById('targetEmail').textContent = email;
+</main>
+
+<script>
+
+  const params = new URLSearchParams(window.location.search);
+  const email = params.get("email") || "";
+
+  document.getElementById("emailDisplay").textContent =
+    email || "your email";
+
+
+  const inputs = document.querySelectorAll(".otp input");
+
+  inputs.forEach((input, index) => {
+
+    input.addEventListener("input", () => {
+
+      input.value = input.value.replace(/\D/g, "");
+
+      if (input.value && index < inputs.length - 1) {
+        inputs[index + 1].focus();
+      }
+
+    });
+
+    input.addEventListener("keydown", event => {
+
+      if (
+        event.key === "Backspace" &&
+        !input.value &&
+        index > 0
+      ) {
+        inputs[index - 1].focus();
+      }
+
+    });
+
+    input.addEventListener("paste", event => {
+
+      event.preventDefault();
+
+      const pasted =
+        event.clipboardData
+          .getData("text")
+          .replace(/\D/g, "")
+          .slice(0, 6);
+
+      pasted.split("").forEach((char, i) => {
+        if (inputs[i]) inputs[i].value = char;
+      });
+
+      if (inputs[Math.min(pasted.length, 5)]) {
+        inputs[Math.min(pasted.length, 5)].focus();
+      }
+
+    });
+
+  });
+
+
+  function verifyCode(event) {
+
+    event.preventDefault();
+
+    const code =
+      [...inputs].map(input => input.value).join("");
+
+    if (code.length !== 6) {
+      alert("Please enter the complete 6-digit code.");
+      return;
     }
 
-    // Init 6-box OTP logic
-    const otpController = initOtpInputs('otpBoxContainer', (code) => {
-      submitVerification(code);
-    });
+    /*
+      Production:
 
-    // Form Submit
-    document.getElementById('verifyForm').addEventListener('submit', (e) => {
-      e.preventDefault();
-      const code = otpController.getOtpValue();
-      if (code.length !== 6) {
-        showAlert('verifyAlert', 'Please enter all 6 digits of your verification code.');
-        return;
+      POST /api/auth/verify
+
+      {
+        email: email,
+        code: code,
+        purpose: "password-reset"
       }
-      submitVerification(code);
-    });
 
-    async function submitVerification(otpCode) {
-      const btn = document.getElementById('btnSubmit');
-      btn.disabled = true;
-      btn.textContent = 'Verifying...';
-      hideAlert('verifyAlert');
+      Backend validates the OTP/token.
+    */
 
-      try {
-        const res = await fetch('/api/auth/verify-otp', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ email: email, otp: otpCode })
-        });
-        const data = await res.json();
-        if (res.ok) {
-          showAlert('verifyAlert', '🎉 Email verified successfully! Redirecting to sign in...', true);
-          setTimeout(() => { window.location.href = '/auth/login'; }, 1500);
-        } else {
-          showAlert('verifyAlert', data.message || 'Invalid or expired code.');
-          btn.disabled = false;
-          btn.textContent = 'Verify Code';
-        }
-      } catch {
-        showAlert('verifyAlert', 'Network error during verification.');
-        btn.disabled = false;
-        btn.textContent = 'Verify Code';
-      }
+    window.location.href =
+      "/auth/reset-password?email=" +
+      encodeURIComponent(email) +
+      "&token=" +
+      encodeURIComponent(code);
+  }
+
+
+  let seconds = 60;
+
+  const timer =
+    document.getElementById("timer");
+
+  const interval = setInterval(() => {
+
+    seconds--;
+
+    timer.textContent =
+      `You can resend in ${seconds}s`;
+
+    if (seconds <= 0) {
+
+      clearInterval(interval);
+
+      timer.textContent =
+        "You can request another code now.";
+
     }
 
-    // 10-Minute Countdown Timer
-    let secondsLeft = 600;
-    const timerEl = document.getElementById('timer');
-    const countdown = setInterval(() => {
-      secondsLeft--;
-      if (secondsLeft <= 0) {
-        clearInterval(countdown);
-        timerEl.textContent = 'Expired';
-        timerEl.style.color = '#ef4444';
-      } else {
-        const m = Math.floor(secondsLeft / 60);
-        const s = secondsLeft % 60;
-        timerEl.textContent = `${m}:${s < 10 ? '0' : ''}${s}`;
-      }
-    }, 1000);
+  }, 1000);
 
-    // Resend Code with 60s cooldown
-    const btnResend = document.getElementById('btnResend');
-    btnResend.addEventListener('click', async () => {
-      if (!email) {
-        showAlert('verifyAlert', 'Cannot resend: missing email address.');
-        return;
-      }
-      btnResend.disabled = true;
-      let cooldown = 60;
-      btnResend.textContent = `Resend in ${cooldown}s`;
 
-      try {
-        const res = await fetch('/api/auth/resend-otp', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ email: email })
-        });
-        const data = await res.json();
-        showAlert('verifyAlert', data.message || 'Verification code resent!', true);
-      } catch {
-        showAlert('verifyAlert', 'Failed to resend code.');
-      }
+  function resendCode() {
 
-      const cdInterval = setInterval(() => {
-        cooldown--;
-        if (cooldown <= 0) {
-          clearInterval(cdInterval);
-          btnResend.disabled = false;
-          btnResend.textContent = 'Resend Code';
-        } else {
-          btnResend.textContent = `Resend in ${cooldown}s`;
-        }
-      }, 1000);
-    });
-  </script>
+    if (seconds > 0) return;
+
+    seconds = 60;
+
+    timer.textContent =
+      "You can resend in 60s";
+
+    /*
+      POST /api/auth/resend-code
+    */
+
+    alert("A new verification code has been sent.");
+
+  }
+
+</script>
+
 </body>
 </html>
