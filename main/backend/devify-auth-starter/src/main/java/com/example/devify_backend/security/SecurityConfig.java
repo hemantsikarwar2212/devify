@@ -63,6 +63,7 @@ public class SecurityConfig {
         "/auth/resend-verification",
         "/auth/refresh",
         "/auth/logout",
+        "/auth/*.html",
         "/auth/*.css",
         "/auth/*.js",
         "/auth/auth.css",

@@ -555,6 +555,8 @@
 
         </div>
 
+        <div class="error" id="formError" style="margin-bottom: 14px; text-align: center;"></div>
+
         <button class="login-btn" id="loginBtn" type="submit">
           Sign in
         </button>
@@ -596,15 +598,17 @@
       }
     }
 
-    function handleLogin(event) {
+    async function handleLogin(event) {
       event.preventDefault();
 
       const email = document.getElementById("email");
       const password = document.getElementById("password");
       const emailError = document.getElementById("emailError");
+      const formError = document.getElementById("formError");
       const loginBtn = document.getElementById("loginBtn");
 
       emailError.style.display = "none";
+      formError.style.display = "none";
 
       if (!email.checkValidity()) {
         emailError.style.display = "block";
@@ -614,40 +618,39 @@
 
       loginBtn.classList.add("loading");
 
-      /*
-        Replace this with your API call.
-
-        Example:
-
-        fetch("/api/auth/login", {
+      try {
+        const res = await fetch("/auth/login", {
           method: "POST",
-          headers: {
-            "Content-Type": "application/json"
-          },
+          headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            email: email.value,
+            email: email.value.trim(),
             password: password.value
           })
-        })
-        .then(...)
-      */
-
-      setTimeout(() => {
-        loginBtn.classList.remove("loading");
-        console.log("Login:", {
-          email: email.value,
-          password: password.value
         });
-      }, 1200);
+
+        const data = await res.json().catch(() => ({}));
+
+        if (res.ok) {
+          if (data.accessToken) localStorage.setItem("devify_token", data.accessToken);
+          if (data.refreshToken) localStorage.setItem("devify_refresh_token", data.refreshToken);
+          window.location.href = "/auth/success?type=login";
+        } else {
+          loginBtn.classList.remove("loading");
+          formError.textContent = data.message || "Invalid email or password.";
+          formError.style.display = "block";
+        }
+      } catch (err) {
+        loginBtn.classList.remove("loading");
+        formError.textContent = "Unable to reach authentication server.";
+        formError.style.display = "block";
+      }
     }
 
     function googleLogin() {
-      // Replace with your backend OAuth endpoint
       window.location.href = "/oauth2/authorization/google";
     }
 
     function githubLogin() {
-      // Replace with your backend OAuth endpoint
       window.location.href = "/oauth2/authorization/github";
     }
 

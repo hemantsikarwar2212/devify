@@ -251,9 +251,9 @@
 
   <section class="card">
 
-```
-<a href="/auth/forgot-password" class="back">
-  ← Change email
+
+<a href="/auth/forgot-password" class="back" id="backLink">
+  ← Back
 </a>
 
 <div class="icon">
@@ -286,7 +286,9 @@
 
   </div>
 
-  <button class="submit" type="submit">
+  <div class="error" id="formError" style="margin-bottom: 14px; text-align: center; color: var(--danger); font-size: 12px; display: none;"></div>
+
+  <button class="submit" id="submitBtn" type="submit">
     Verify code
   </button>
 
@@ -294,7 +296,7 @@
 
 <div class="resend">
   Didn't receive the code?
-  <button type="button" onclick="resendCode()">
+  <button type="button" id="resendBtn" onclick="resendCode()">
     Resend
   </button>
 </div>
@@ -306,7 +308,7 @@
 <div class="security">
   Secure verification
 </div>
-```
+
 
   </section>
 
@@ -315,28 +317,32 @@
 <script>
 
   const params = new URLSearchParams(window.location.search);
-  const email = params.get("email") || "";
+  const email = (params.get("email") || "").trim();
+  const purpose = params.get("purpose") || "email-verification";
 
   document.getElementById("emailDisplay").textContent =
     email || "your email";
 
+  const backLink = document.getElementById("backLink");
+  if (backLink) {
+    backLink.href = purpose === "password-reset" ? "/auth/forgot-password" : "/auth/register";
+  }
 
   const inputs = document.querySelectorAll(".otp input");
+  const formError = document.getElementById("formError");
+  const submitBtn = document.getElementById("submitBtn");
 
   inputs.forEach((input, index) => {
 
     input.addEventListener("input", () => {
-
       input.value = input.value.replace(/\D/g, "");
-
+      if (formError) formError.style.display = "none";
       if (input.value && index < inputs.length - 1) {
         inputs[index + 1].focus();
       }
-
     });
 
     input.addEventListener("keydown", event => {
-
       if (
         event.key === "Backspace" &&
         !input.value &&
@@ -344,13 +350,10 @@
       ) {
         inputs[index - 1].focus();
       }
-
     });
 
     input.addEventListener("paste", event => {
-
       event.preventDefault();
-
       const pasted =
         event.clipboardData
           .getData("text")
@@ -364,85 +367,106 @@
       if (inputs[Math.min(pasted.length, 5)]) {
         inputs[Math.min(pasted.length, 5)].focus();
       }
-
     });
 
   });
 
-
-  function verifyCode(event) {
-
+  async function verifyCode(event) {
     event.preventDefault();
+    if (formError) formError.style.display = "none";
 
-    const code =
-      [...inputs].map(input => input.value).join("");
+    const code = [...inputs].map(input => input.value).join("");
 
     if (code.length !== 6) {
-      alert("Please enter the complete 6-digit code.");
+      if (formError) {
+        formError.textContent = "Please enter all 6 digits of the code.";
+        formError.style.display = "block";
+      } else {
+        alert("Please enter all 6 digits of the code.");
+      }
       return;
     }
 
-    /*
-      Production:
-
-      POST /api/auth/verify
-
-      {
-        email: email,
-        code: code,
-        purpose: "password-reset"
-      }
-
-      Backend validates the OTP/token.
-    */
-
-    window.location.href =
-      "/auth/reset-password?email=" +
-      encodeURIComponent(email) +
-      "&token=" +
-      encodeURIComponent(code);
-  }
-
-
-  let seconds = 60;
-
-  const timer =
-    document.getElementById("timer");
-
-  const interval = setInterval(() => {
-
-    seconds--;
-
-    timer.textContent =
-      `You can resend in ${seconds}s`;
-
-    if (seconds <= 0) {
-
-      clearInterval(interval);
-
-      timer.textContent =
-        "You can request another code now.";
-
+    if (purpose === "password-reset") {
+      window.location.href =
+        "/auth/reset-password?email=" +
+        encodeURIComponent(email) +
+        "&token=" +
+        encodeURIComponent(code);
+      return;
     }
 
+    // Email verification flow for new users
+    if (submitBtn) submitBtn.disabled = true;
+
+    try {
+      const res = await fetch("/api/auth/verify-otp", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: email, otp: code })
+      });
+
+      const data = await res.json().catch(() => ({}));
+
+      if (res.ok) {
+        window.location.href = "/auth/success?type=email-verification";
+      } else {
+        if (submitBtn) submitBtn.disabled = false;
+        if (formError) {
+          formError.textContent = data.message || "Invalid or expired verification code.";
+          formError.style.display = "block";
+        } else {
+          alert(data.message || "Verification failed.");
+        }
+      }
+    } catch (err) {
+      if (submitBtn) submitBtn.disabled = false;
+      if (formError) {
+        formError.textContent = "Unable to connect to verification server.";
+        formError.style.display = "block";
+      } else {
+        alert("Connection error.");
+      }
+    }
+  }
+
+  let seconds = 60;
+  const timer = document.getElementById("timer");
+
+  const interval = setInterval(() => {
+    seconds--;
+    if (seconds > 0) {
+      timer.textContent = `You can resend in ${seconds}s`;
+    } else {
+      clearInterval(interval);
+      timer.textContent = "You can request another code now.";
+    }
   }, 1000);
 
-
-  function resendCode() {
-
+  async function resendCode() {
     if (seconds > 0) return;
 
-    seconds = 60;
+    if (!email) {
+      alert("Missing email address to resend code.");
+      return;
+    }
 
-    timer.textContent =
-      "You can resend in 60s";
+    try {
+      const endpoint = purpose === "password-reset" ? "/auth/forgot-password" : "/api/auth/resend-otp";
+      const res = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: email })
+      });
 
-    /*
-      POST /api/auth/resend-code
-    */
+      const data = await res.json().catch(() => ({}));
+      alert(data.message || "A new verification code has been dispatched.");
 
-    alert("A new verification code has been sent.");
-
+      seconds = 60;
+      timer.textContent = "You can resend in 60s";
+    } catch {
+      alert("Failed to resend code. Please try again.");
+    }
   }
 
 </script>

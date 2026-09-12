@@ -508,7 +508,7 @@
 
   <main class="page">
 
-```
+
 <section class="register-card">
 
   <!-- Brand -->
@@ -711,6 +711,9 @@
 
     </label>
 
+    <!-- Form Error -->
+    <div class="error" id="formError" style="margin-bottom: 12px; text-align: center;"></div>
+
     <!-- Submit -->
     <button
       class="register-btn"
@@ -744,16 +747,14 @@
   </div>
 
 </section>
-```
+
 
   </main>
 
   <script>
 
     function togglePassword(id, button) {
-
       const input = document.getElementById(id);
-
       if (input.type === "password") {
         input.type = "text";
         button.setAttribute("aria-label", "Hide password");
@@ -761,23 +762,13 @@
         input.type = "password";
         button.setAttribute("aria-label", "Show password");
       }
-
     }
 
-
     function checkPasswordStrength() {
-
-      const password =
-        document.getElementById("password").value;
-
-      const strength =
-        document.getElementById("passwordStrength");
-
-      const bars =
-        document.querySelectorAll(".strength-bar");
-
-      const text =
-        document.getElementById("strengthText");
+      const password = document.getElementById("password").value;
+      const strength = document.getElementById("passwordStrength");
+      const bars = document.querySelectorAll(".strength-bar");
+      const text = document.getElementById("strengthText");
 
       if (!password) {
         strength.style.display = "none";
@@ -785,26 +776,14 @@
       }
 
       strength.style.display = "block";
-
       let score = 0;
-
-      if (password.length >= 8)
-        score++;
-
-      if (password.length >= 12)
-        score++;
-
-      if (/[A-Z]/.test(password) &&
-          /[a-z]/.test(password))
-        score++;
-
-      if (/[0-9]/.test(password) &&
-          /[^A-Za-z0-9]/.test(password))
-        score++;
+      if (password.length >= 8) score++;
+      if (password.length >= 12) score++;
+      if (/[A-Z]/.test(password) && /[a-z]/.test(password)) score++;
+      if (/[0-9]/.test(password) && /[^A-Za-z0-9]/.test(password)) score++;
 
       bars.forEach((bar, index) => {
-        bar.style.background =
-          index < score ? "#ffffff" : "#292c35";
+        bar.style.background = index < score ? "#ffffff" : "#292c35";
       });
 
       if (score <= 1) {
@@ -816,128 +795,91 @@
       } else {
         text.textContent = "Strong password";
       }
-
     }
 
-
     function checkPasswordMatch() {
-
-      const password =
-        document.getElementById("password").value;
-
-      const confirm =
-        document.getElementById("confirmPassword").value;
-
-      const error =
-        document.getElementById("passwordError");
+      const password = document.getElementById("password").value;
+      const confirm = document.getElementById("confirmPassword").value;
+      const error = document.getElementById("passwordError");
 
       if (confirm && password !== confirm) {
         error.style.display = "block";
       } else {
         error.style.display = "none";
       }
-
     }
 
-
-    function handleRegister(event) {
-
+    async function handleRegister(event) {
       event.preventDefault();
 
-      const name =
-        document.getElementById("name");
-
-      const email =
-        document.getElementById("email");
-
-      const password =
-        document.getElementById("password");
-
-      const confirmPassword =
-        document.getElementById("confirmPassword");
-
-      const emailError =
-        document.getElementById("emailError");
-
-      const passwordError =
-        document.getElementById("passwordError");
-
-      const registerBtn =
-        document.getElementById("registerBtn");
-
+      const name = document.getElementById("name");
+      const email = document.getElementById("email");
+      const password = document.getElementById("password");
+      const confirmPassword = document.getElementById("confirmPassword");
+      const emailError = document.getElementById("emailError");
+      const passwordError = document.getElementById("passwordError");
+      const formError = document.getElementById("formError");
+      const registerBtn = document.getElementById("registerBtn");
 
       emailError.style.display = "none";
       passwordError.style.display = "none";
-
+      if (formError) formError.style.display = "none";
 
       if (!email.checkValidity()) {
-
         emailError.style.display = "block";
         email.focus();
-
         return;
       }
-
 
       if (password.value !== confirmPassword.value) {
-
         passwordError.style.display = "block";
         confirmPassword.focus();
-
         return;
       }
-
 
       registerBtn.classList.add("loading");
 
-
-      /*
-        Replace with your backend API:
-
-        fetch("/api/auth/register", {
+      try {
+        const res = await fetch("/users", {
           method: "POST",
-
-          headers: {
-            "Content-Type": "application/json"
-          },
-
+          headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            name: name.value,
-            email: email.value,
+            name: name.value.trim(),
+            email: email.value.trim(),
             password: password.value
           })
-        })
-        .then(...)
-      */
-
-
-      setTimeout(() => {
-
-        registerBtn.classList.remove("loading");
-
-        console.log("Register:", {
-          name: name.value,
-          email: email.value
         });
 
-      }, 1200);
+        const data = await res.json().catch(() => ({}));
 
+        if (res.ok) {
+          window.location.href = "/auth/verify?email=" + encodeURIComponent(email.value.trim()) + "&purpose=email-verification";
+        } else {
+          registerBtn.classList.remove("loading");
+          if (formError) {
+            formError.textContent = data.message || "Registration failed. Please verify your details.";
+            formError.style.display = "block";
+          } else {
+            alert(data.message || "Registration failed.");
+          }
+        }
+      } catch (err) {
+        registerBtn.classList.remove("loading");
+        if (formError) {
+          formError.textContent = "Unable to connect to server.";
+          formError.style.display = "block";
+        } else {
+          alert("Connection error.");
+        }
+      }
     }
-
 
     function googleRegister() {
-
-      window.location.href =
-        "/oauth2/authorization/google";
-
+      window.location.href = "/oauth2/authorization/google";
     }
 
-
     function githubRegister() {
-
-      window.location.href =
-        "/oauth2/authorization/github";
-
+      window.location.href = "/oauth2/authorization/github";
     }
 
   </script>
