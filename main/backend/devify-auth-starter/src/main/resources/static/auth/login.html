@@ -636,7 +636,12 @@
           window.location.href = "/auth/success?type=login";
         } else {
           loginBtn.classList.remove("loading");
-          formError.textContent = data.message || "Invalid email or password.";
+          if (data.message && data.message.toLowerCase().includes("verify")) {
+            const verifyUrl = "/auth/verify?email=" + encodeURIComponent(email.value.trim()) + "&purpose=email-verification";
+            formError.innerHTML = `${data.message} <br><a href="${verifyUrl}" style="color: #ffffff; text-decoration: underline; font-weight: 600; display: inline-block; margin-top: 6px;">Verify now &rarr;</a>`;
+          } else {
+            formError.textContent = data.message || "Invalid email or password.";
+          }
           formError.style.display = "block";
         }
       } catch (err) {
