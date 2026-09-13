@@ -49,4 +49,7 @@ public class EmailVerificationToken {
     private boolean revoked = false;
 
     private LocalDateTime revokedAt;
+
+    @Transient
+    private String rawOtp;
 }

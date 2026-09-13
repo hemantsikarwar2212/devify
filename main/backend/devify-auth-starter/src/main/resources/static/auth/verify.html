@@ -21,6 +21,8 @@
       --muted: #8d93a1;
       --input: #10121a;
       --input-border: #252936;
+      --danger: #ff6b6b;
+      --success: #65d89a;
     }
 
     body {
@@ -305,6 +307,8 @@
   You can resend in 60s
 </div>
 
+<div id="resendStatus" style="display: none; text-align: center; font-size: 12px; margin-top: 10px; font-weight: 500;"></div>
+
 <div class="security">
   Secure verification
 </div>
@@ -381,8 +385,6 @@
       if (formError) {
         formError.textContent = "Please enter all 6 digits of the code.";
         formError.style.display = "block";
-      } else {
-        alert("Please enter all 6 digits of the code.");
       }
       return;
     }
@@ -415,8 +417,6 @@
         if (formError) {
           formError.textContent = data.message || "Invalid or expired verification code.";
           formError.style.display = "block";
-        } else {
-          alert(data.message || "Verification failed.");
         }
       }
     } catch (err) {
@@ -424,30 +424,49 @@
       if (formError) {
         formError.textContent = "Unable to connect to verification server.";
         formError.style.display = "block";
-      } else {
-        alert("Connection error.");
       }
     }
   }
 
   let seconds = 60;
+  let countdownTimer = null;
   const timer = document.getElementById("timer");
+  const resendBtn = document.getElementById("resendBtn");
+  const resendStatus = document.getElementById("resendStatus");
 
-  const interval = setInterval(() => {
-    seconds--;
-    if (seconds > 0) {
-      timer.textContent = `You can resend in ${seconds}s`;
-    } else {
-      clearInterval(interval);
-      timer.textContent = "You can request another code now.";
+  function startCountdown() {
+    if (countdownTimer) clearInterval(countdownTimer);
+    if (resendBtn) {
+      resendBtn.style.opacity = "0.5";
+      resendBtn.style.pointerEvents = "none";
     }
-  }, 1000);
+    countdownTimer = setInterval(() => {
+      seconds--;
+      if (seconds > 0) {
+        timer.textContent = `You can resend in ${seconds}s`;
+      } else {
+        clearInterval(countdownTimer);
+        timer.textContent = "You can request another code now.";
+        if (resendBtn) {
+          resendBtn.style.opacity = "1";
+          resendBtn.style.pointerEvents = "auto";
+        }
+      }
+    }, 1000);
+  }
+  startCountdown();
 
   async function resendCode() {
     if (seconds > 0) return;
 
+    if (resendStatus) resendStatus.style.display = "none";
+
     if (!email) {
-      alert("Missing email address to resend code.");
+      if (resendStatus) {
+        resendStatus.textContent = "Missing email address to resend code.";
+        resendStatus.style.color = "var(--danger, #ff6b6b)";
+        resendStatus.style.display = "block";
+      }
       return;
     }
 
@@ -460,12 +479,29 @@
       });
 
       const data = await res.json().catch(() => ({}));
-      alert(data.message || "A new verification code has been dispatched.");
 
-      seconds = 60;
-      timer.textContent = "You can resend in 60s";
+      if (res.ok) {
+        if (resendStatus) {
+          resendStatus.textContent = "Verification code resent successfully.";
+          resendStatus.style.color = "var(--success, #65d89a)";
+          resendStatus.style.display = "block";
+        }
+        seconds = 60;
+        timer.textContent = `You can resend in ${seconds}s`;
+        startCountdown();
+      } else {
+        if (resendStatus) {
+          resendStatus.textContent = data.message || "Failed to resend code. Please try again.";
+          resendStatus.style.color = "var(--danger, #ff6b6b)";
+          resendStatus.style.display = "block";
+        }
+      }
     } catch {
-      alert("Failed to resend code. Please try again.");
+      if (resendStatus) {
+        resendStatus.textContent = "Failed to resend code. Please try again.";
+        resendStatus.style.color = "var(--danger, #ff6b6b)";
+        resendStatus.style.display = "block";
+      }
     }
   }
 

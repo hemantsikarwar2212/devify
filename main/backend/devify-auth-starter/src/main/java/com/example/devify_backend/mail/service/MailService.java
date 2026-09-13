@@ -112,7 +112,7 @@ public class MailService {
                 </div>
                 <div class="content">
                   <p>Hello,</p>
-                  <p>You requested a password reset for your %s account. Use the code or click the button below:</p>
+                  <p>You requested a password reset for your %s account. %s</p>
                   %s
                   <p style="text-align: center;">
                     <a href="%s" class="btn">Reset Password</a>
@@ -125,7 +125,7 @@ public class MailService {
               </div>
             </body>
             </html>
-            """.formatted(appName, otpSection, resetLink, appName);
+            """.formatted(appName, otpCode != null ? "Use the code or click the button below:" : "Click the button below to reset your password:", otpSection, resetLink, appName);
 
         sendHtmlEmail(to, subject, htmlContent);
     }

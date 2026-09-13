@@ -87,6 +87,8 @@ class VerificationServiceTest {
     void createVerificationToken_ShouldCreateAndSaveToken() {
         // Arrange
         when(tokenGenerator.generateToken()).thenReturn("mock-generated-token");
+        when(tokenGenerator.generateOtp()).thenReturn("123456");
+        when(tokenGenerator.hashOtp("123456")).thenReturn("mock-hashed-otp");
         when(tokenRepository.save(any(EmailVerificationToken.class))).thenAnswer(i -> i.getArgument(0));
 
         // Act
@@ -95,6 +97,8 @@ class VerificationServiceTest {
         // Assert
         assertNotNull(createdToken);
         assertEquals("mock-generated-token", createdToken.getToken());
+        assertEquals("mock-hashed-otp", createdToken.getOtp());
+        assertEquals("123456", createdToken.getRawOtp());
         assertEquals(testUser, createdToken.getUser());
         assertFalse(createdToken.isRevoked());
         assertNotNull(createdToken.getExpiresAt());
@@ -207,6 +211,8 @@ class VerificationServiceTest {
         when(userRepository.findByEmail("user@example.com")).thenReturn(Optional.of(testUser));
         when(tokenRepository.findAllByUser(testUser)).thenReturn(List.of(oldActiveToken));
         when(tokenGenerator.generateToken()).thenReturn("new-generated-token");
+        when(tokenGenerator.generateOtp()).thenReturn("654321");
+        when(tokenGenerator.hashOtp("654321")).thenReturn("mock-hashed-otp");
         when(tokenRepository.save(any(EmailVerificationToken.class))).thenAnswer(i -> i.getArgument(0));
 
         // Act
@@ -219,7 +225,7 @@ class VerificationServiceTest {
         assertNotNull(oldActiveToken.getRevokedAt());
 
         String expectedLink = "http://localhost:8080" + SecurityConstants.VERIFY_EMAIL_ENDPOINT + "new-generated-token";
-        verify(mailService, times(1)).sendVerificationEmail("user@example.com", expectedLink);
+        verify(mailService, times(1)).sendVerificationEmail("user@example.com", expectedLink, "654321");
     }
 
     @Test
@@ -235,7 +241,7 @@ class VerificationServiceTest {
         // Assert
         assertNotNull(response);
         assertEquals("If an account exists with that email, a verification email has been sent.", response.message());
-        verify(mailService, never()).sendVerificationEmail(anyString(), anyString());
+        verify(mailService, never()).sendVerificationEmail(anyString(), anyString(), anyString());
         verify(tokenRepository, never()).save(any());
     }
 
@@ -255,6 +261,6 @@ class VerificationServiceTest {
         );
 
         assertEquals("Email is already verified.", exception.getMessage());
-        verify(mailService, never()).sendVerificationEmail(anyString(), anyString());
+        verify(mailService, never()).sendVerificationEmail(anyString(), anyString(), anyString());
     }
 }

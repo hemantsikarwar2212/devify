@@ -24,6 +24,15 @@ public class AppProperties {
     private final Oauth2 oauth2 = new Oauth2();
     private final Observability observability = new Observability();
     private final Loki loki = new Loki();
+    private final Admin admin = new Admin();
+
+    @Getter
+    @Setter
+    public static class Admin {
+        private String email;
+        private String password;
+        private String name = "Devify Admin";
+    }
 
     @Getter
     @Setter

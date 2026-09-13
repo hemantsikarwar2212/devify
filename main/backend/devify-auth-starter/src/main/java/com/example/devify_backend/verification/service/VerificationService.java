@@ -47,15 +47,21 @@ public class VerificationService {
     public EmailVerificationToken createVerificationToken(User user){
         LocalDateTime now = LocalDateTime.now();
         String rawToken = tokenGenerator.generateToken();
+        String rawOtp = tokenGenerator.generateOtp();
        
         EmailVerificationToken token =
                 EmailVerificationToken.builder()
                         .user(user)
                         .token(rawToken)
+                        .otp(tokenGenerator.hashOtp(rawOtp))
+                        .otpAttempts(0)
                         .createdAt(now)
                         .expiresAt(now.plus(appProperties.getVerification().getExpiration()))
                         .build();
-        return emailVerificationTokenRepository.save(token);
+        token.setRawOtp(rawOtp);
+        EmailVerificationToken savedToken = emailVerificationTokenRepository.save(token);
+        savedToken.setRawOtp(rawOtp);
+        return savedToken;
     }
 
     @Transactional
@@ -103,7 +109,8 @@ public class VerificationService {
 
         mailService.sendVerificationEmail(
                 user.getEmail(),
-                verificationLink);
+                verificationLink,
+                verificationToken.getRawOtp());
 
         return new ResendVerificationResponse("If an account exists with that email, a verification email has been sent.");
     }

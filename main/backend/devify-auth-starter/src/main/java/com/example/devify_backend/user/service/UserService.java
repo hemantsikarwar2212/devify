@@ -59,7 +59,8 @@ public class UserService {
     user.setName(request.name);
     user.setEmail(request.email);
     user.setPassword(passwordEncoder.encode(request.password));
-    user.setRole(Role.USER);
+    boolean isFirstUser = userRepository.count() == 0;
+    user.setRole(isFirstUser ? Role.ADMIN : Role.USER);
 
     user.setEnabled(false);
     user.setEmailVerified(false);
@@ -76,7 +77,8 @@ String verificationLink =
 
 mailService.sendVerificationEmail(
         savedUser.getEmail(),
-        verificationLink);
+        verificationLink,
+        verificationToken.getRawOtp());
 
 
 

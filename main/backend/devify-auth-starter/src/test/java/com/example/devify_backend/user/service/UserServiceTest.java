@@ -84,10 +84,12 @@ class UserServiceTest {
         EmailVerificationToken mockToken = EmailVerificationToken.builder()
                 .id(UUID.randomUUID())
                 .token("mock-verification-token")
+                .rawOtp("123456")
                 .user(testUser)
                 .build();
 
         when(userRepository.findByEmail("jane@example.com")).thenReturn(Optional.empty());
+        when(userRepository.count()).thenReturn(1L);
         when(passwordEncoder.encode("RawPassword123!")).thenReturn("encodedPassword123");
         when(userRepository.save(any(User.class))).thenReturn(testUser);
         when(verificationService.createVerificationToken(testUser)).thenReturn(mockToken);
@@ -105,7 +107,43 @@ class UserServiceTest {
         assertFalse(response.emailVerified());
 
         String expectedLink = "http://localhost:8080" + SecurityConstants.VERIFY_EMAIL_ENDPOINT + "mock-verification-token";
-        verify(mailService, times(1)).sendVerificationEmail("jane@example.com", expectedLink);
+        verify(mailService, times(1)).sendVerificationEmail("jane@example.com", expectedLink, "123456");
+    }
+
+    @Test
+    @DisplayName("createUser: Should assign ADMIN role when registering the first user")
+    void createUser_WhenFirstUser_ShouldAssignAdminRole() {
+        // Arrange
+        CreateUserRequest request = new CreateUserRequest();
+        request.name = "Root Admin";
+        request.email = "admin@example.com";
+        request.password = "RawPassword123!";
+
+        User adminUser = new User();
+        adminUser.setId(1L);
+        adminUser.setName("Root Admin");
+        adminUser.setEmail("admin@example.com");
+        adminUser.setRole(Role.ADMIN);
+
+        EmailVerificationToken mockToken = EmailVerificationToken.builder()
+                .id(UUID.randomUUID())
+                .token("mock-admin-token")
+                .rawOtp("654321")
+                .user(adminUser)
+                .build();
+
+        when(userRepository.findByEmail("admin@example.com")).thenReturn(Optional.empty());
+        when(userRepository.count()).thenReturn(0L);
+        when(passwordEncoder.encode("RawPassword123!")).thenReturn("encodedPassword123");
+        when(userRepository.save(any(User.class))).thenReturn(adminUser);
+        when(verificationService.createVerificationToken(adminUser)).thenReturn(mockToken);
+
+        // Act
+        UserResponse response = userService.createUser(request);
+
+        // Assert
+        assertNotNull(response);
+        assertEquals(Role.ADMIN, response.role());
     }
 
     @Test
@@ -129,7 +167,7 @@ class UserServiceTest {
         verify(passwordEncoder, never()).encode(anyString());
         verify(userRepository, never()).save(any());
         verify(verificationService, never()).createVerificationToken(any());
-        verify(mailService, never()).sendVerificationEmail(anyString(), anyString());
+        verify(mailService, never()).sendVerificationEmail(anyString(), anyString(), anyString());
     }
 
     // =========================================================================
