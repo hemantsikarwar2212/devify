@@ -66,6 +66,13 @@ Devify implements zero-dependency distributed tracing and audit logging:
 *   **MDC User Context Enrichment**: `JwtAuthenticationFilter` enriches MDC with `user=<email>` upon validating incoming JWTs, allowing all application and security logs in the request thread to be correlated by user and trace.
 *   **SLF4J Audit Facade (`AuthLogger`)**: Emits structured security events (`LOGIN_SUCCESS`, `LOGIN_FAILURE`, `TOKEN_REFRESH`, `LOGOUT`) in `logfmt` format, natively queryable and indexable by Grafana Loki and linkable to Grafana Tempo traces.
 
+### 🌐 Out-of-the-Box CORS Architecture
+Devify ships with zero-configuration CORS support built directly into `SecurityConfig`:
+*   Allows cross-origin requests from standard frontend development ports (`5173`, `3000`, `8080`, `8082`) and `devify.frontend-url`.
+*   Supports cookies and credentials (`allowCredentials=true`).
+*   Preconfigures all standard HTTP methods (`GET, POST, PUT, DELETE, PATCH, OPTIONS`) and headers (`Authorization, Content-Type, traceparent, X-Request-ID`).
+*   Permits instant override via `devify.cors.*` properties or environment variables (`DEVIFY_CORS_ALLOWED_ORIGINS`).
+
 ---
 
 ## 3. Core Request Flows
@@ -134,6 +141,27 @@ sequenceDiagram
     App-->>Browser: 302 Redirect to Frontend URL + /oauth2/redirect (No tokens in query!)
 ```
 
+### 📋 Flow 3: Current User Profile Retrieval (`GET /auth/me`)
+```mermaid
+sequenceDiagram
+    autonumber
+    actor Browser as Client Browser
+    participant Filter as JwtAuthenticationFilter
+    participant API as AuthController
+    participant Service as AuthService
+    participant DB as PostgreSQL DB
+    
+    Browser->>Filter: GET /auth/me (Header: Authorization: Bearer <AccessJWT>)
+    Filter->>Filter: Parse & Validate JWT signature (JwtService)
+    Filter->>Filter: Populate SecurityContext with user email
+    Filter->>API: Forward authenticated request
+    API->>Service: getCurrentUser(authenticatedEmail)
+    Service->>DB: Query User by Email
+    DB-->>Service: Return User Entity
+    Service-->>API: Map to UserResponse (id, name, email, role, emailVerified)
+    API-->>Browser: HTTP 200 OK (JSON User Profile)
+```
+
 ### 📋 Flow 4: Token Refresh Rotation (Sliding Window)
 ```mermaid
 sequenceDiagram
@@ -155,6 +183,30 @@ sequenceDiagram
     API-->>Browser: HTTP 200 (JSON Payload)
 ```
 
+### 📋 Flow 5: Authenticated Password Change & Multi-Device Session Revocation
+```mermaid
+sequenceDiagram
+    autonumber
+    actor Browser as Client Browser
+    participant Filter as JwtAuthenticationFilter
+    participant API as AuthController
+    participant Service as AuthService
+    participant DB as PostgreSQL DB
+    
+    Browser->>Filter: POST /auth/change-password (Header: Bearer <Token>, {currentPassword, newPassword})
+    Filter->>Filter: Validate JWT and establish SecurityContext
+    Filter->>API: Forward to AuthController
+    API->>Service: changePassword(authenticatedEmail, request)
+    Service->>DB: Query User by Email
+    DB-->>Service: Return User
+    Note over Service: Validate currentPassword with BCrypt<br/>Ensure newPassword != currentPassword
+    Service->>Service: BCrypt encode newPassword
+    Service->>DB: Save updated password hash to users table
+    Service->>DB: Revoke all active sessions (sessionRepository.revokeAllByUserId)
+    Service-->>API: Return ChangePasswordResponse (success=true)
+    API-->>Browser: HTTP 200 OK (Please log in with new password)
+```
+
 ---
 
 ## 4. Architectural Scorecard
@@ -162,3 +214,4 @@ sequenceDiagram
 *   **Authentication Modularity**: **High**. Reusable Spring Boot auto-configuration permits immediate drop-in integration without code copying.
 *   **Secure by Default**: **High**. Host application routes default to protected unless explicitly added to `devify.security.public-paths`.
 *   **Credential Handoff Security**: **High**. Using short-lived transient cookies eliminates URL credential exposure risks.
+*   **Out-of-the-Box Frontend Readiness**: **High**. Preconfigured CORS, `/auth/me` user profile discovery, and unified `/auth/register` endpoints.

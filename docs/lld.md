@@ -86,11 +86,14 @@ com.example.devify_backend
  │    └── AuthLogger.java       (SLF4J facade for domain audit events in Grafana logfmt)
  ├── auth                       (Direct auth controller routes)
  │    ├── controller
- │    │    └── AuthController.java (Local logins, logout, and token refresh endpoints)
+ │    │    └── AuthController.java (Direct auth endpoints: /register, /login, /refresh, /me, /change-password, /logout)
+ │    ├── dto
+ │    │    ├── ChangePasswordRequest.java (Validation for old and new password fields)
+ │    │    └── ChangePasswordResponse.java (Result message and boolean flag)
  │    └── service
- │         └── AuthService.java (Audited auth service with token rotation)
+ │         └── AuthService.java (Audited auth service with token rotation and password changes)
  ├── security                   (Filters, Passwords, and OAuth callback handlers)
- │    ├── SecurityConfig.java   (Web Security chain, PasswordEncoder bean, and dynamic public paths)
+ │    ├── SecurityConfig.java   (Web Security chain, CorsConfigurationSource, PasswordEncoder, and dynamic public paths)
  │    ├── JwtAuthenticationFilter.java (Parses Authorization Bearer token header, binds MDC user)
  │    ├── JwtService.java       (Token signature parser and generator)
  │    ├── CustomUserDetailsService.java (Binds JPA repository users to security context)
@@ -98,7 +101,7 @@ com.example.devify_backend
  │         ├── OAuth2AuthenticationSuccessHandler.java (Drives Solution A transient cookies setup)
  │         └── OAuth2AuthenticationFailureHandler.java
  ├── session                    (Database refresh sessions)
- ├── user                       (User models and services)
+ ├── user                       (User models, controllers, and services)
  ├── verification               (Email registration tokens)
  └── passwordreset              (Password recovery tokens)
 ```
@@ -114,6 +117,25 @@ com.example.devify_backend
 ---
 
 ## 3. High-Priority Algorithms & Handlers
+
+### 🔑 Authenticated Password Change & Invalidation Algorithm
+Located in `AuthService.changePassword(String email, ChangePasswordRequest request)`:
+1. **User Resolution**: Retrieves the authenticated user via email from the `UserRepository`.
+2. **Current Password Verification**: Compares `request.getCurrentPassword()` with the stored hash using `passwordEncoder.matches(...)`. Throws `InvalidCredentialsException("Current password is incorrect")` if mismatched.
+3. **Difference Check**: Validates that `request.getCurrentPassword()` is not identical to `request.getNewPassword()`. Throws `SamePasswordException` if equal.
+4. **Hash & Persist**: Encodes `request.getNewPassword()` with BCrypt (`12` rounds default) and updates `user.setPassword(...)`.
+5. **Multi-Device Session Invalidation**: Immediately invokes `sessionRepository.revokeAllByUserId(user.getId())` to force sign-out across all devices/refresh tokens.
+6. **Audit Event**: Logs `PASSWORD_CHANGE_SUCCESS` via `AuthLogger`.
+
+### 🌐 Out-of-the-Box CORS Configuration Algorithm
+Configured via `CorsConfigurationSource` bean in `SecurityConfig.java`:
+1. Collects default allowed frontend origins: `http://localhost:5173`, `http://localhost:3000`, `http://localhost:8080`, `http://localhost:8082`.
+2. Ingests configured `appProperties.getFrontendUrl()` and `appProperties.getCors().getAllowedOrigins()`.
+3. Normalizes and registers URL mapping on `/**`:
+   - `allowedMethods`: `GET, POST, PUT, DELETE, PATCH, OPTIONS`.
+   - `allowedHeaders`: `*` (including `Authorization`, `Content-Type`, `traceparent`, `X-Request-ID`).
+   - `allowCredentials`: `true`.
+   - `maxAge`: `3600L` (1 hour preflight cache).
 
 ### 🔑 OAuth Principal Extraction & Identity Resolution
 In [OAuth2AuthenticationSuccessHandler.java](file:///d:/devify/main/backend/devify-auth-starter/src/main/java/com/example/devify_backend/security/oauth2/handler/OAuth2AuthenticationSuccessHandler.java), we dynamically resolve profiles based on provider:

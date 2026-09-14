@@ -47,6 +47,18 @@ When it finds Devify, it automatically registers all Devify controllers (routes 
 *   **Analogy**: Imagine checking into a hotel and instead of showing your ID and filling out forms, you show them your verified Google profile card.
 *   **How it works**: When you click "Login with Google", the browser redirects to Google's secure login screen. Once you log in there, Google sends a verified identity card (ID Token) back to Devify. Devify reads your name and email from it, registers you in the database if you're new, and signs a Devify Access Token to log you in.
 
+### 👤 4. The Profile Endpoint (`/auth/me`): "Who Am I?"
+*   **Analogy**: Once inside a building with your badge, you can stop at any info desk and ask: *"What are my account details?"*
+*   **How it works**: Your frontend (React, Vue, iOS) presents your Access Token to `GET /auth/me`. The server reads the identity from the token and returns your full profile (name, email, role, and verification status) so your app can display *"Welcome, Jane!"* and customize the UI.
+
+### 🔐 5. Changing Passwords & Remote Logout
+*   **Analogy**: Changing the front door lock and throwing away all old physical keys.
+*   **How it works**: When an authenticated user calls `POST /auth/change-password` with their old and new password, Devify verifies their old password, securely hashes the new one, and **automatically revokes every active refresh token session** across all laptops, phones, and tablets. If an attacker had an open session somewhere, they are instantly locked out and forced to log in with the new password!
+
+### 🌐 6. CORS (Cross-Origin Resource Sharing)
+*   **Analogy**: Security guards at the border deciding which foreign delivery trucks are allowed inside.
+*   **How it works**: Modern web development separates the frontend (`http://localhost:5173` running Vite/React) from the backend (`http://localhost:8080`). Browsers block cross-domain requests by default. Devify automatically allows standard frontend development servers (`5173`, `3000`, etc.) with full credentials support so you never get stuck on `CORS header missing` errors.
+
 ---
 
 ## 🛡️ Anti-Hijack & Security Policies
