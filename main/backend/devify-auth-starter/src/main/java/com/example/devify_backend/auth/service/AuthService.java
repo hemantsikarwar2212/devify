@@ -205,7 +205,7 @@ public class AuthService {
 
     sessionService.revokeAllSessions(user);
 
-    return new com.example.devify_backend.auth.dto.ChangePasswordResponse("Password changed successfully. Please log in again.");
+    return new com.example.devify_backend.auth.dto.ChangePasswordResponse("Password changed successfully. Please log in again.", true);
   }
 
 }

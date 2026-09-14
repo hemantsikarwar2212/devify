@@ -310,7 +310,7 @@ class AuthControllerTest {
             "OldPassword123!", "NewPassword123!"
         );
         com.example.devify_backend.auth.dto.ChangePasswordResponse response = new com.example.devify_backend.auth.dto.ChangePasswordResponse(
-            "Password changed successfully. Please log in again."
+            "Password changed successfully. Please log in again.", true
         );
 
         when(authService.changePassword(eq("current@example.com"), any())).thenReturn(response);
