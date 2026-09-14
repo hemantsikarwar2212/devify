@@ -101,8 +101,23 @@ mailService.sendVerificationEmail(
           User user = userRepository.findById(userId).orElseThrow(
             () -> new UserNotFoundException("User Not Found")
           );  
-user.setRole(request.getRole());
-User savedUser = userRepository.save(user);
-return new UpdateRoleResponse("Role updated successfully",savedUser.getRole());
+  user.setRole(request.getRole());
+  User savedUser = userRepository.save(user);
+  return new UpdateRoleResponse("Role updated successfully",savedUser.getRole());
+    }
+
+  @Transactional(readOnly = true)
+  public UserResponse getUserByEmail(String email) {
+    User user = userRepository.findByEmail(email).orElseThrow(
+        () -> new UserNotFoundException("User Not Found")
+    );
+    return new UserResponse(
+        user.getId(),
+        user.getName(),
+        user.getEmail(),
+        user.getRole(),
+        user.isEnabled(),
+        user.isEmailVerified()
+    );
   }
 }

@@ -13,6 +13,10 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 import com.example.devify_backend.config.AppProperties;
 import com.example.devify_backend.security.JwtAuthenticationEntryPoint;
 
+import org.springframework.web.cors.CorsConfiguration;
+import org.springframework.web.cors.CorsConfigurationSource;
+import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -44,6 +48,36 @@ public class SecurityConfig {
   @ConditionalOnMissingBean(org.springframework.security.crypto.password.PasswordEncoder.class)
   public org.springframework.security.crypto.password.PasswordEncoder passwordEncoder() {
     return new org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder();
+  }
+
+  @Bean
+  @ConditionalOnMissingBean(CorsConfigurationSource.class)
+  public CorsConfigurationSource corsConfigurationSource() {
+    CorsConfiguration configuration = new CorsConfiguration();
+
+    List<String> origins = new ArrayList<>();
+    if (appProperties != null && appProperties.getCors() != null && appProperties.getCors().getAllowedOrigins() != null) {
+      origins.addAll(appProperties.getCors().getAllowedOrigins());
+    }
+    if (appProperties != null && appProperties.getFrontendUrl() != null && !origins.contains(appProperties.getFrontendUrl())) {
+      origins.add(appProperties.getFrontendUrl());
+    }
+    if (origins.isEmpty()) {
+      origins.add("http://localhost:5173");
+      origins.add("http://localhost:3000");
+    }
+
+    configuration.setAllowedOriginPatterns(origins);
+    configuration.setAllowedMethods(appProperties != null && appProperties.getCors() != null && appProperties.getCors().getAllowedMethods() != null 
+        ? appProperties.getCors().getAllowedMethods() 
+        : List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
+    configuration.setAllowedHeaders(List.of("*"));
+    configuration.setAllowCredentials(true);
+    configuration.setMaxAge(3600L);
+
+    UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
+    source.registerCorsConfiguration("/**", configuration);
+    return source;
   }
 
   @Bean
@@ -79,6 +113,7 @@ public class SecurityConfig {
     }
 
     http
+        .cors(cors -> cors.configurationSource(corsConfigurationSource()))
         .csrf(csrf -> csrf.disable())
         .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
         .exceptionHandling(exception -> exception.authenticationEntryPoint(authenticationEntryPoint))

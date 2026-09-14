@@ -70,6 +70,9 @@ class AuthControllerTest {
     @MockitoBean
     private com.example.devify_backend.security.oauth2.handler.OAuth2AuthenticationFailureHandler oauth2FailureHandler;
 
+    @MockitoBean
+    private com.example.devify_backend.user.service.UserService userService;
+
     // =========================================================================
     // POST /auth/login
     // =========================================================================
@@ -245,5 +248,78 @@ class AuthControllerTest {
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.message").value("Verification email sent"));
+    }
+
+    // =========================================================================
+    // POST /auth/register
+    // =========================================================================
+
+    @Test
+    @DisplayName("POST /auth/register: Should register user and return 201 Created")
+    void register_WhenValidRequest_ShouldReturn201Created() throws Exception {
+        com.example.devify_backend.user.dto.CreateUserRequest request = new com.example.devify_backend.user.dto.CreateUserRequest();
+        request.name = "Jane Doe";
+        request.email = "jane@example.com";
+        request.password = "Password123!";
+
+        com.example.devify_backend.user.dto.UserResponse response = new com.example.devify_backend.user.dto.UserResponse(
+            1L, "Jane Doe", "jane@example.com", com.example.devify_backend.user.enums.Role.USER, false, false
+        );
+
+        when(userService.createUser(any())).thenReturn(response);
+
+        mockMvc.perform(post("/auth/register")
+                        .with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.id").value(1))
+                .andExpect(jsonPath("$.email").value("jane@example.com"));
+    }
+
+    // =========================================================================
+    // GET /auth/me
+    // =========================================================================
+
+    @Test
+    @WithMockUser(username = "current@example.com")
+    @DisplayName("GET /auth/me: Should return current user profile when authenticated")
+    void currentUser_WhenAuthenticated_ShouldReturnUserProfile() throws Exception {
+        com.example.devify_backend.user.dto.UserResponse response = new com.example.devify_backend.user.dto.UserResponse(
+            2L, "Current User", "current@example.com", com.example.devify_backend.user.enums.Role.USER, true, true
+        );
+
+        when(authService.getCurrentUser("current@example.com")).thenReturn(response);
+
+        mockMvc.perform(get("/auth/me"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(2))
+                .andExpect(jsonPath("$.email").value("current@example.com"))
+                .andExpect(jsonPath("$.name").value("Current User"));
+    }
+
+    // =========================================================================
+    // POST /auth/change-password
+    // =========================================================================
+
+    @Test
+    @WithMockUser(username = "current@example.com")
+    @DisplayName("POST /auth/change-password: Should change password and return 200 OK")
+    void changePassword_WhenValid_ShouldReturn200OK() throws Exception {
+        com.example.devify_backend.auth.dto.ChangePasswordRequest request = new com.example.devify_backend.auth.dto.ChangePasswordRequest(
+            "OldPassword123!", "NewPassword123!"
+        );
+        com.example.devify_backend.auth.dto.ChangePasswordResponse response = new com.example.devify_backend.auth.dto.ChangePasswordResponse(
+            "Password changed successfully. Please log in again."
+        );
+
+        when(authService.changePassword(eq("current@example.com"), any())).thenReturn(response);
+
+        mockMvc.perform(post("/auth/change-password")
+                        .with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.message").value("Password changed successfully. Please log in again."));
     }
 }

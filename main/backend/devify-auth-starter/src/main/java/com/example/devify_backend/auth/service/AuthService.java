@@ -169,4 +169,43 @@ public class AuthService {
         "Logged out from all devices");
   }
 
+  public com.example.devify_backend.user.dto.UserResponse getCurrentUser(String email) {
+    User user = userRepository.findByEmail(email)
+        .orElseThrow(() -> new InvalidCredentialsException("User not found"));
+
+    return new com.example.devify_backend.user.dto.UserResponse(
+        user.getId(),
+        user.getName(),
+        user.getEmail(),
+        user.getRole(),
+        user.isEnabled(),
+        user.isEmailVerified()
+    );
+  }
+
+  @Transactional
+  public com.example.devify_backend.auth.dto.ChangePasswordResponse changePassword(
+      String email,
+      com.example.devify_backend.auth.dto.ChangePasswordRequest request) {
+
+    User user = userRepository.findByEmail(email)
+        .orElseThrow(() -> new InvalidCredentialsException("User not found"));
+
+    if (!passwordEncoder.matches(request.currentPassword(), user.getPassword())) {
+      throw new InvalidCredentialsException("Current password does not match");
+    }
+
+    if (passwordEncoder.matches(request.newPassword(), user.getPassword())) {
+      throw new com.example.devify_backend.exception.passwordResetException.SamePasswordException(
+          "New password must be different from current password");
+    }
+
+    user.setPassword(passwordEncoder.encode(request.newPassword()));
+    userRepository.save(user);
+
+    sessionService.revokeAllSessions(user);
+
+    return new com.example.devify_backend.auth.dto.ChangePasswordResponse("Password changed successfully. Please log in again.");
+  }
+
 }

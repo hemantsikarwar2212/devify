@@ -41,9 +41,8 @@ public ResponseEntity<UserResponse> createUser(
   }
   
   @GetMapping("/me")
-  public String currentUser(Authentication authentication) {
-
-    return authentication.getName();
+  public ResponseEntity<UserResponse> currentUser(Authentication authentication) {
+    return ResponseEntity.ok(userService.getUserByEmail(authentication.getName()));
   }
 
 @PreAuthorize("hasRole('ADMIN')")

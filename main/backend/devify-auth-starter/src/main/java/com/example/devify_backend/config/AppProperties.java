@@ -25,6 +25,27 @@ public class AppProperties {
     private final Observability observability = new Observability();
     private final Loki loki = new Loki();
     private final Admin admin = new Admin();
+    private final Cors cors = new Cors();
+
+    @Getter
+    @Setter
+    public static class Cors {
+        private boolean enabled = true;
+        private java.util.List<String> allowedOrigins = new java.util.ArrayList<>(java.util.List.of(
+            "http://localhost:3000",
+            "http://localhost:5173",
+            "http://localhost:8080",
+            "http://localhost:8082"
+        ));
+        private java.util.List<String> allowedMethods = new java.util.ArrayList<>(java.util.List.of(
+            "GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"
+        ));
+        private java.util.List<String> allowedHeaders = new java.util.ArrayList<>(java.util.List.of(
+            "*"
+        ));
+        private boolean allowCredentials = true;
+        private long maxAge = 3600L;
+    }
 
     @Getter
     @Setter

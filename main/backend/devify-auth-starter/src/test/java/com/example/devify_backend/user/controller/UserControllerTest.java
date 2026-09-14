@@ -127,11 +127,17 @@ class UserControllerTest {
 
     @Test
     @WithMockUser(username = "current@example.com")
-    @DisplayName("GET /users/me: Should return current user email when authenticated")
-    void currentUser_WhenAuthenticated_ShouldReturnUsername() throws Exception {
+    @DisplayName("GET /users/me: Should return current user response when authenticated")
+    void currentUser_WhenAuthenticated_ShouldReturnUserResponse() throws Exception {
+        UserResponse mockResponse = new UserResponse(1L, "Current User", "current@example.com", Role.USER, true, true);
+        when(userService.getUserByEmail("current@example.com")).thenReturn(mockResponse);
+
         mockMvc.perform(get("/users/me").with(user("current@example.com")))
                 .andExpect(status().isOk())
-                .andExpect(content().string("current@example.com"));
+                .andExpect(jsonPath("$.id").value(1))
+                .andExpect(jsonPath("$.email").value("current@example.com"))
+                .andExpect(jsonPath("$.name").value("Current User"))
+                .andExpect(jsonPath("$.role").value("USER"));
     }
 
     // =========================================================================

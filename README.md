@@ -1,6 +1,29 @@
-# 🛡️ Devify Authentication Workspace
+# 🛡️ Devify — Drop-in Authentication Starter for Spring Boot
 
-Devify is a modular, secure, and reusable authentication starter framework built with **Spring Boot 3.4.2** and **Spring Security 6.x**. It allows developers to drop in username/password registration, email verification, session-backed token rotation, and Google/GitHub OAuth2 logins into any Spring Boot application instantly.
+Devify is a modular, secure, and production-ready authentication starter library for **Spring Boot 3.4.x** and **Spring Security 6.x**. It provides everything small, medium, or enterprise Spring Boot projects need for auth in minutes:
+- **Direct Auth**: Email/password registration, login, email verification (link & OTP), password reset.
+- **JWT & Session Management**: Stateless access tokens with sliding refresh token rotation and multi-device session revocation.
+- **Social OAuth2**: Built-in Google & GitHub OAuth2 with transient cookie handoff.
+- **Out-of-the-box CORS**: Preconfigured for modern SPA frontends (Vite, React, Next.js, Vue on ports 5173, 3000, 8080, etc.).
+- **User Profile API**: First-class `GET /auth/me` and `POST /auth/change-password` endpoints.
+- **Distributed Observability**: W3C OpenTelemetry `traceparent` propagation and structured `logfmt` audit logging.
+- **Zero Boilerplate**: Drop in the dependency, set environment variables, and start coding business logic.
+
+---
+
+## 📦 Maven Starter Dependency
+
+Add the starter dependency to your consumer Spring Boot application's `pom.xml`:
+
+```xml
+<dependency>
+    <groupId>com.example</groupId>
+    <artifactId>devify-auth-starter</artifactId>
+    <version>0.0.1-SNAPSHOT</version>
+</dependency>
+```
+
+> **Note**: To publish the starter locally to your Maven cache (`~/.m2`), run `mvn clean install` inside `main/backend/devify-auth-starter`.
 
 ---
 
@@ -8,69 +31,146 @@ Devify is a modular, secure, and reusable authentication starter framework built
 
 ```
 devify/
- ├── docs/                          # Architecture and Usage documentation
+ ├── docs/                          # Architecture & in-depth guides
  │    ├── beginners_guide.md        # 🔰 Concepts explained with analogies
  │    ├── hld.md                    # 📐 High-Level architecture and flows
  │    ├── lld.md                    # 📐 Class package diagrams and database schemas
- │    └── how_to_use.md             # 🚀 Setup, developer credentials, and API routes
+ │    └── how_to_use.md             # 🚀 Setup, developer credentials, and API specifications
  ├── main/
  │    └── backend/
  │         ├── devify-auth-starter/ # 📦 Reusable Spring Boot Auto-Configuration Starter
  │         └── devify-backend/      # 📦 Sample Consumer Host Application
- └── README.md                      # This landing guide
+ └── README.md                      # This guide
 ```
 
 ---
 
-## 🚀 Quick Start Guide
+## ⚡ Quick Start
 
-### 1. Build and Publish the Starter
-First, compile and install the starter library module to your local Maven repository cache:
+### 1. Build and Install the Starter
 ```bash
 cd main/backend/devify-auth-starter
-mvn clean install
+mvn clean install -DskipTests
 ```
-This runs 96 test cases verifying JWT verification, OAuth callback mapping, sliding sessions, and OpenTelemetry trace propagation.
 
 ### 2. Configure Environment (`.env`)
-Devify is 100% environment-driven. Simply copy the root [`.env.example`](file:///d:/devify/.env.example) to `.env`:
+Devify is 100% environment-driven. Copy [`.env.example`](file:///d:/devify/.env.example) to `.env`:
 ```bash
 cp .env.example .env
 ```
 
-### 3. Run with Docker Compose (Recommended)
+### 3. Run with Docker Compose
 Spin up PostgreSQL, Mailpit (mock SMTP), and the backend in one command:
 ```bash
 docker compose up -d
 ```
 - **Backend API:** `http://localhost:8080`
-- **Mailpit Web UI (Email Viewer):** `http://localhost:8025` (view verification and password reset emails)
+- **Mailpit Web UI (Email Viewer):** `http://localhost:8025`
 - **PostgreSQL:** `localhost:5432`
 
-> **Note:** To use your own database (e.g. Supabase, Neon, AWS RDS), set `DB_URL` in `.env` and start services without the dockerized database:
-> ```bash
-> docker compose up -d backend mailpit
-> ```
-
-### 4. Or Run Manually via Maven
-Start the host application:
+### 4. Or Run Directly via Maven
 ```bash
 cd main/backend/devify-backend
 mvn spring-boot:run
 ```
 
-### 5. Run Consumer Integration Tests
-Verify endpoint policies, dynamic public paths matching, and role permissions:
-```bash
-cd main/backend/devify-backend
-mvn clean test
+---
+
+## 🌐 API Reference
+
+All `/auth` endpoints are also aliased to `/api/auth` for standard frontend convenience.
+
+| Method | Path | Auth Required | Description |
+| :--- | :--- | :---: | :--- |
+| `POST` | `/auth/register` or `/users` | ❌ No | Register a new user account with email and password |
+| `POST` | `/auth/login` | ❌ No | Authenticate user; returns JWT `accessToken` & `refreshToken` |
+| `POST` | `/auth/refresh` | ❌ No | Rotate refresh token; returns fresh access & refresh tokens |
+| `GET` | `/auth/me` or `/users/me` | ✅ Bearer JWT | Returns current authenticated user profile (`id`, `name`, `email`, `role`, `emailVerified`) |
+| `POST` | `/auth/change-password` | ✅ Bearer JWT | Change password with old/new validation and auto-revocation of active sessions |
+| `POST` | `/auth/logout` | ❌ No | Invalidate a single refresh token session |
+| `GET` | `/auth/sessions` | ✅ Bearer JWT | List all active sessions for current user |
+| `POST` | `/auth/logout-device` | ✅ Bearer JWT | Invalidate a specific device session by `sessionId` |
+| `POST` | `/auth/logout-all` | ✅ Bearer JWT | Remote logout: Invalidate all active sessions for user |
+| `GET` | `/auth/verify` | ❌ No | Verify email address via verification token |
+| `POST` | `/auth/forgot-password` | ❌ No | Send password reset email link/token |
+| `POST` | `/auth/reset-password` | ❌ No | Reset password using token and new password |
+| `GET` | `/oauth2/authorization/google` | ❌ No | Initiate Google OAuth2 login flow |
+| `GET` | `/oauth2/authorization/github` | ❌ No | Initiate GitHub OAuth2 login flow |
+
+### 🔑 User Profile Example (`GET /auth/me`)
+
+**Request Header:**
+```http
+Authorization: Bearer <your_access_token>
+```
+
+**Response (HTTP 200 OK):**
+```json
+{
+  "id": 1,
+  "name": "Jane Doe",
+  "email": "jane@example.com",
+  "role": "USER",
+  "emailVerified": true
+}
+```
+
+### 🔒 Change Password Example (`POST /auth/change-password`)
+
+**Request Header:**
+```http
+Authorization: Bearer <your_access_token>
+Content-Type: application/json
+```
+
+**Request Body:**
+```json
+{
+  "currentPassword": "OldPassword123!",
+  "newPassword": "NewStrongPassword456!"
+}
+```
+
+**Response (HTTP 200 OK):**
+```json
+{
+  "message": "Password changed successfully. Please log in again with your new password.",
+  "success": true
+}
+```
+
+---
+
+## 🌐 Out-of-the-Box CORS Support
+
+Devify preconfigures CORS for modern frontend development servers with credentials support enabled.
+
+### Default Allowed Origins:
+- `http://localhost:5173` (Vite / Svelte / Vue)
+- `http://localhost:3000` (Next.js / Create-React-App)
+- `http://localhost:8080` (Local Host / Static Dev)
+- `http://localhost:8082` (Secondary Dev Port)
+- Plus any origin configured in `APP_FRONTEND_URL` or `devify.frontend-url`.
+
+### Customizing CORS:
+In your `.env` or `application.properties`:
+```properties
+# Comma-separated list of additional allowed origins
+devify.cors.allowed-origins=https://myapp.com,https://staging.myapp.com,http://localhost:5173
+
+# Allowed HTTP methods (defaults to GET, POST, PUT, DELETE, PATCH, OPTIONS)
+devify.cors.allowed-methods=GET,POST,PUT,DELETE,PATCH,OPTIONS
+
+# Allowed headers (defaults to Authorization, Content-Type, X-Requested-With, Accept, Origin, traceparent, X-Request-ID)
+devify.cors.allowed-headers=*
+
+# Allow cookies and credentials
+devify.cors.allow-credentials=true
 ```
 
 ---
 
 ## ⚙️ Environment Configuration Reference (`.env`)
-
-Here is the complete template of supported environment variables for zero-code deployments:
 
 ```env
 # ==============================================================================
@@ -84,6 +184,9 @@ PORT=8080
 DEVIFY_NAME=Devify
 APP_BASE_URL=http://localhost:8080
 APP_FRONTEND_URL=http://localhost:5173
+
+# CORS (Optional - defaults to common frontend dev ports)
+DEVIFY_CORS_ALLOWED_ORIGINS=http://localhost:5173,http://localhost:3000,http://localhost:8080
 
 # Database (PostgreSQL / MySQL / Oracle — Falls back to in-memory H2 if omitted)
 DB_URL=jdbc:postgresql://localhost:5432/devify
@@ -107,18 +210,17 @@ MAIL_FROM=noreply@devify.com
 OAUTH2_ENABLED=true
 OAUTH2_REDIRECT_URI=http://localhost:5173/oauth2/redirect
 
-# Google OAuth2 (Toggle true/false & credentials)
+# Google OAuth2
 GOOGLE_OAUTH_ENABLED=true
 GOOGLE_CLIENT_ID=your_google_client_id.apps.googleusercontent.com
 GOOGLE_CLIENT_SECRET=your_google_client_secret
 
-# GitHub OAuth2 (Toggle true/false & credentials)
+# GitHub OAuth2
 GITHUB_OAUTH_ENABLED=true
 GITHUB_CLIENT_ID=your_github_client_id
 GITHUB_CLIENT_SECRET=your_github_client_secret
 
 # Observability & Distributed Tracing
-# Provider-neutral: Works with OpenTelemetry (OTLP), Grafana Loki, Datadog, Splunk, CloudWatch, etc.
 LOG_PROVIDER=stdout
 LOG_LEVEL_AUDIT=INFO
 LOG_FILE=
@@ -128,12 +230,6 @@ LOG_URL=https://logs-prod-us-central1.grafana.net/loki/api/v1/push
 LOG_USER=your_collector_user_id
 LOG_TOKEN=your_collector_api_token
 ```
-
-### 💡 Key Design Highlights:
-* **Zero-Setup Database Fallback**: If `DB_URL` is omitted, Devify boots cleanly with an in-memory H2 database for zero-config testing.
-* **Granular OAuth2 Provider Controls**: Enable or disable Google (`GOOGLE_OAUTH_ENABLED=false`) or GitHub (`GITHUB_OAUTH_ENABLED=false`) independently, or disable OAuth entirely (`OAUTH2_ENABLED=false`).
-* **Universal Observability**: Devify is completely vendor-neutral. Emits W3C OpenTelemetry `traceparent` headers into SLF4J MDC and formats structured security audit logs in standard key-value `logfmt` compatible with **any** SIEM / aggregator (OpenTelemetry, Grafana Loki, Datadog, Splunk, Elastic/ELK, AWS CloudWatch). Optionally specify `LOG_URL` & `LOG_TOKEN` to route logs remotely.
-
 
 ---
 

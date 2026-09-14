@@ -123,7 +123,7 @@ mvn clean test
 ### 🌐 Direct Authentication API
 
 #### 1. Registration
-*   **Route**: `POST /users` (PermitAll)
+*   **Routes**: `POST /auth/register` or `POST /users` (PermitAll)
 *   **Request Payload**:
     ```json
     {
@@ -175,7 +175,40 @@ mvn clean test
     ```
 *   **Success Response** (HTTP 200 OK): Returns a new access token and a rotated refresh token UUID.
 
-#### 5. Logout
+#### 5. Get Current User Profile
+*   **Routes**: `GET /auth/me` or `GET /users/me` (Bearer JWT required)
+*   **Headers**: `Authorization: Bearer <access_token>`
+*   **Success Response** (HTTP 200 OK):
+    ```json
+    {
+      "id": 1,
+      "name": "Alex Mercer",
+      "email": "alex@example.com",
+      "role": "USER",
+      "emailVerified": true
+    }
+    ```
+
+#### 6. Change Password
+*   **Route**: `POST /auth/change-password` (Bearer JWT required)
+*   **Headers**: `Authorization: Bearer <access_token>`
+*   **Request Payload**:
+    ```json
+    {
+      "currentPassword": "StrongPassword123!",
+      "newPassword": "BrandNewPassword456!"
+    }
+    ```
+*   **Success Response** (HTTP 200 OK):
+    ```json
+    {
+      "message": "Password changed successfully. Please log in again with your new password.",
+      "success": true
+    }
+    ```
+*   **Security Behavior**: Automatically revokes all existing refresh token sessions across all devices.
+
+#### 7. Logout
 *   **Route**: `POST /auth/logout` (PermitAll)
 *   **Request Payload**:
     ```json

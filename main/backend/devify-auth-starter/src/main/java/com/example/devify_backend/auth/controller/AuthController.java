@@ -35,23 +35,48 @@ import com.example.devify_backend.verification.dto.ResendVerificationResponse;
 // import com.example.devify_backend.passwordreset.service.PasswordResetService;
 
 
+import com.example.devify_backend.user.service.UserService;
+import com.example.devify_backend.user.dto.CreateUserRequest;
+import com.example.devify_backend.user.dto.UserResponse;
+import com.example.devify_backend.auth.dto.ChangePasswordRequest;
+import com.example.devify_backend.auth.dto.ChangePasswordResponse;
+import org.springframework.http.HttpStatus;
+
 import jakarta.validation.Valid;
 
 @RestController
-@RequestMapping("/auth")
-public class AuthController{
+@RequestMapping({"/auth", "/api/auth"})
+public class AuthController {
   private final AuthService authService;
   private final VerificationService verificationService;
-  // private final PasswordResetService passwordResetService;
+  private final UserService userService;
 
-
-  // constructor for dependency injection
-  public AuthController(AuthService authService,VerificationService verificationService) {
+  public AuthController(
+      AuthService authService,
+      VerificationService verificationService,
+      UserService userService) {
     this.authService = authService;
     this.verificationService = verificationService;
-    // this.passwordResetService = passwordResetService;
+    this.userService = userService;
   }
 
+  @PostMapping("/register")
+  @ResponseStatus(HttpStatus.CREATED)
+  public UserResponse register(@Valid @RequestBody CreateUserRequest request) {
+    return userService.createUser(request);
+  }
+
+  @GetMapping("/me")
+  public UserResponse currentUser(Authentication authentication) {
+    return authService.getCurrentUser(authentication.getName());
+  }
+
+  @PostMapping("/change-password")
+  public ChangePasswordResponse changePassword(
+      @Valid @RequestBody ChangePasswordRequest request,
+      Authentication authentication) {
+    return authService.changePassword(authentication.getName(), request);
+  }
 
   // login a user and return a login response
   @PostMapping("/login")
