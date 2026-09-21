@@ -36,16 +36,18 @@ public class AdminBootstrapInitializer implements ApplicationRunner {
         }
 
         String email = adminConfig.getEmail().trim().toLowerCase();
+        if (adminConfig.getPassword() == null || adminConfig.getPassword().isBlank()) {
+            log.warn("devify.auth.bootstrap: Admin email configured ({}) but no password specified in devify.admin.password. Admin bootstrapping skipped for security.", email);
+            return;
+        }
+
         if (userRepository.findByEmail(email).isEmpty()) {
             User admin = new User();
             admin.setName(adminConfig.getName() != null && !adminConfig.getName().isBlank() 
                     ? adminConfig.getName() 
                     : "Devify Admin");
             admin.setEmail(email);
-            String rawPassword = adminConfig.getPassword() != null && !adminConfig.getPassword().isBlank() 
-                    ? adminConfig.getPassword() 
-                    : "Admin@123456";
-            admin.setPassword(passwordEncoder.encode(rawPassword));
+            admin.setPassword(passwordEncoder.encode(adminConfig.getPassword().trim()));
             admin.setRole(Role.ADMIN);
             admin.setEnabled(true);
             admin.setEmailVerified(true);

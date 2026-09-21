@@ -24,7 +24,7 @@ import com.example.devify_backend.exception.passwordResetException.PasswordReset
 import com.example.devify_backend.exception.passwordResetException.PasswordResetTokenRevokedException;
 import com.example.devify_backend.exception.passwordResetException.PasswordResetTokenUsedException;
 import com.example.devify_backend.passwordreset.entity.PasswordResetToken;
-import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import com.example.devify_backend.exception.passwordResetException.SamePasswordException;
 
 @Service
@@ -34,7 +34,7 @@ public class PasswordResetService {
     private final UserRepository userRepository;
     private final MailService mailService;
     private final SessionService sessionService;
-    private final BCryptPasswordEncoder passwordEncoder;
+    private final PasswordEncoder passwordEncoder;
     private final TokenGenerator tokenGenerator;
     private final AppProperties appProperties;
 
@@ -43,7 +43,7 @@ public class PasswordResetService {
             UserRepository userRepository,
             MailService mailService,
             SessionService sessionService,
-            BCryptPasswordEncoder passwordEncoder,
+            PasswordEncoder passwordEncoder,
             TokenGenerator tokenGenerator,
             AppProperties appProperties) {
 

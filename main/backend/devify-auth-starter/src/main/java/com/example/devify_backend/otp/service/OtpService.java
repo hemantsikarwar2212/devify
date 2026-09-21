@@ -16,7 +16,7 @@ import com.example.devify_backend.user.entity.User;
 import com.example.devify_backend.user.repository.UserRepository;
 import com.example.devify_backend.verification.entity.EmailVerificationToken;
 import com.example.devify_backend.verification.repository.EmailVerificationTokenRepository;
-import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -32,7 +32,7 @@ public class OtpService {
     private final PasswordResetTokenRepository resetTokenRepository;
     private final MailService mailService;
     private final SessionService sessionService;
-    private final BCryptPasswordEncoder passwordEncoder;
+    private final PasswordEncoder passwordEncoder;
     private final TokenGenerator tokenGenerator;
     private final AppProperties appProperties;
 
@@ -41,7 +41,7 @@ public class OtpService {
                       PasswordResetTokenRepository resetTokenRepository,
                       MailService mailService,
                       SessionService sessionService,
-                      BCryptPasswordEncoder passwordEncoder,
+                      PasswordEncoder passwordEncoder,
                       TokenGenerator tokenGenerator,
                       AppProperties appProperties) {
         this.userRepository = userRepository;

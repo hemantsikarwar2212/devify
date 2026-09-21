@@ -6,6 +6,9 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 import java.time.LocalDateTime;
+import com.example.devify_backend.exception.verificationException.EmailAlreadyVerifiedException;
+import com.example.devify_backend.exception.verificationException.InvalidVerificationTokenException;
+import com.example.devify_backend.exception.verificationException.VerificationTokenExpiredException;
 import com.example.devify_backend.exception.verificationException.EmailNotVerifiedException;
 import com.example.devify_backend.exception.authException.InvalidCredentialsException;
 import com.example.devify_backend.exception.sessionException.SessionAccessDeniedException;
@@ -43,7 +46,9 @@ public class GlobalExceptionHandler {
       PasswordResetTokenExpiredException.class,
       PasswordResetTokenRevokedException.class,
       PasswordResetTokenUsedException.class,
-      SamePasswordException.class
+      SamePasswordException.class,
+      InvalidVerificationTokenException.class,
+      VerificationTokenExpiredException.class
   })
   public ResponseEntity<ApiError> handleBadRequest(RuntimeException ex) {
     return buildErrorResponse(ex.getMessage(), HttpStatus.BAD_REQUEST);
@@ -58,9 +63,12 @@ public class GlobalExceptionHandler {
     return buildErrorResponse(errorMessage.isEmpty() ? "Validation failed" : errorMessage, HttpStatus.BAD_REQUEST);
   }
 
-  // Handle user already exists exception (409 Conflict)
-  @ExceptionHandler(UserAlreadyExistsException.class)
-  public ResponseEntity<ApiError> handleUserAlreadyExists(UserAlreadyExistsException ex) {
+  // Handle conflict exceptions: user already exists or email already verified (409 Conflict)
+  @ExceptionHandler({
+      UserAlreadyExistsException.class,
+      EmailAlreadyVerifiedException.class
+  })
+  public ResponseEntity<ApiError> handleConflict(RuntimeException ex) {
     return buildErrorResponse(ex.getMessage(), HttpStatus.CONFLICT);
   }
 
