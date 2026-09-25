@@ -59,8 +59,7 @@ public class UserService {
     user.setName(request.name);
     user.setEmail(request.email);
     user.setPassword(passwordEncoder.encode(request.password));
-    boolean isFirstUser = userRepository.count() == 0;
-    user.setRole(isFirstUser ? Role.ADMIN : Role.USER);
+    user.setRole(Role.USER);
 
     user.setEnabled(false);
     user.setEmailVerified(false);

@@ -31,8 +31,7 @@ public class SessionService {
     this.appProperties = appProperties;
   }
 // create a new session for a user
-  public Session createSession(User user) {
-
+  public Session createSession(User user, String ipAddress, String userAgent) {
 
     Session session = new Session();
 
@@ -45,8 +44,16 @@ public class SessionService {
     session.setCreatedAt(now);
     session.setExpiresAt(now.plus(appProperties.getJwt().getRefreshExpiration()));
     session.setRevoked(false);
+    session.setIpAddress(ipAddress);
+    session.setUserAgent(userAgent);
+    session.setDeviceType(parseDeviceType(userAgent));
 
     return sessionRepository.save(session);
+  }
+
+  // Backward-compatible overload for internal callers (e.g., OAuth2)
+  public Session createSession(User user) {
+    return createSession(user, null, null);
   }
 
 
@@ -105,20 +112,10 @@ public List<SessionResponse> getUserSessions(
 
 
 
-// revoke all sessions for a user
+// revoke all sessions for a user (bulk update)
 @Transactional
 public void revokeAllSessions(User user) {
-
-    List<Session> sessions = sessionRepository.findAllByUser(user);
-
-    LocalDateTime now = LocalDateTime.now();
-
-    for (Session session : sessions) {
-        if (!session.isRevoked()) {
-            session.setRevoked(true);
-           
-        }
-    }
+    sessionRepository.revokeAllByUser(user);
 }
 
 // convert session to session response
@@ -129,7 +126,10 @@ private SessionResponse toSessionResponse(
       session.getId(),
       session.getCreatedAt().toString(),
       session.getExpiresAt().toString(),
-      session.isRevoked());
+      session.isRevoked(),
+      session.getIpAddress(),
+      session.getUserAgent(),
+      session.getDeviceType());
 }
 
 
@@ -158,4 +158,19 @@ public void revokeSessionById(
 
   sessionRepository.save(session);
 }
+
+// Simple User-Agent to device type parser
+private String parseDeviceType(String userAgent) {
+    if (userAgent == null || userAgent.isBlank()) {
+        return "Unknown";
+    }
+    String ua = userAgent.toLowerCase();
+    if (ua.contains("mobile") || ua.contains("android") || ua.contains("iphone")) {
+        return "Mobile";
+    } else if (ua.contains("tablet") || ua.contains("ipad")) {
+        return "Tablet";
+    } else {
+        return "Desktop";
+    }
 }
+}

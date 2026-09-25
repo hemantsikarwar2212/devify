@@ -35,4 +35,13 @@ public class Session {
     private LocalDateTime expiresAt;
 
     private boolean revoked;
+
+    @Column(length = 45)
+    private String ipAddress;
+
+    @Column(length = 512)
+    private String userAgent;
+
+    @Column(length = 20)
+    private String deviceType;
 }

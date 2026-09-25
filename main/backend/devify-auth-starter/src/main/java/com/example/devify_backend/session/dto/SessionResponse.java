@@ -14,4 +14,10 @@ public class SessionResponse {
   private String expiresAt;
 
   private boolean revoked;
+
+  private String ipAddress;
+
+  private String userAgent;
+
+  private String deviceType;
 }

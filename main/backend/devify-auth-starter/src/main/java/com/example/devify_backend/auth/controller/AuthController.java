@@ -29,11 +29,7 @@ import com.example.devify_backend.verification.service.VerificationService;
 import com.example.devify_backend.verification.dto.ResendVerificationRequest;
 import com.example.devify_backend.verification.dto.ResendVerificationResponse;
 
-
-// import com.example.devify_backend.passwordreset.dto.ForgotPasswordRequest;
-// import com.example.devify_backend.passwordreset.dto.ForgotPasswordResponse;
-// import com.example.devify_backend.passwordreset.service.PasswordResetService;
-
+import com.example.devify_backend.auth.dto.VerifyEmailResponse;
 
 import com.example.devify_backend.user.service.UserService;
 import com.example.devify_backend.user.dto.CreateUserRequest;
@@ -42,6 +38,7 @@ import com.example.devify_backend.auth.dto.ChangePasswordRequest;
 import com.example.devify_backend.auth.dto.ChangePasswordResponse;
 import org.springframework.http.HttpStatus;
 
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 
 @RestController
@@ -80,8 +77,9 @@ public class AuthController {
 
   // login a user and return a login response
   @PostMapping("/login")
-  public LoginResponse login(@Valid @RequestBody LoginRequest request) {
-    return authService.login(request);
+  public LoginResponse login(@Valid @RequestBody LoginRequest request,
+      HttpServletRequest httpRequest) {
+    return authService.login(request, httpRequest);
   }
 
 
@@ -126,12 +124,12 @@ public class AuthController {
 
 //////Email verification endpoints ///////////////////////
   @GetMapping(value = "/verify", params = "token")
-  public ResponseEntity<String> verifyEmail(
+  public ResponseEntity<VerifyEmailResponse> verifyEmail(
         @RequestParam String token) {
 
     verificationService.verifyEmailToken(token);
 
-    return ResponseEntity.ok("Email verified successfully");
+    return ResponseEntity.ok(new VerifyEmailResponse("Email verified successfully", true));
 }
 
 

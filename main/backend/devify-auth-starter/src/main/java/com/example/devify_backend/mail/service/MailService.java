@@ -3,12 +3,17 @@ package com.example.devify_backend.mail.service;
 import com.example.devify_backend.config.AppProperties;
 import jakarta.mail.MessagingException;
 import jakarta.mail.internet.MimeMessage;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
+import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 
 @Service
 public class MailService {
+
+    private static final Logger log = LoggerFactory.getLogger(MailService.class);
 
     private final JavaMailSender mailSender;
     private final AppProperties appProperties;
@@ -18,10 +23,12 @@ public class MailService {
         this.appProperties = appProperties;
     }
 
+    @Async
     public void sendVerificationEmail(String to, String verificationLink) {
         sendVerificationEmail(to, verificationLink, null);
     }
 
+    @Async
     public void sendVerificationEmail(String to, String verificationLink, String otpCode) {
         String appName = appProperties.getName() != null ? appProperties.getName() : "Devify";
         String subject = "Verify your " + appName + " account";
@@ -74,10 +81,12 @@ public class MailService {
         sendHtmlEmail(to, subject, htmlContent);
     }
 
+    @Async
     public void sendPasswordResetEmail(String to, String resetLink) {
         sendPasswordResetEmail(to, resetLink, null);
     }
 
+    @Async
     public void sendPasswordResetEmail(String to, String resetLink, String otpCode) {
         String appName = appProperties.getName() != null ? appProperties.getName() : "Devify";
         String subject = "Reset your " + appName + " password";
@@ -140,7 +149,7 @@ public class MailService {
             helper.setText(htmlContent, true);
             mailSender.send(message);
         } catch (MessagingException e) {
-            throw new RuntimeException("Failed to send HTML email to " + to, e);
+            log.error("Failed to send email to {}: {}", to, e.getMessage(), e);
         }
     }
 }

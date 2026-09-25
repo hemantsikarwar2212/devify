@@ -89,7 +89,6 @@ class UserServiceTest {
                 .build();
 
         when(userRepository.findByEmail("jane@example.com")).thenReturn(Optional.empty());
-        when(userRepository.count()).thenReturn(1L);
         when(passwordEncoder.encode("RawPassword123!")).thenReturn("encodedPassword123");
         when(userRepository.save(any(User.class))).thenReturn(testUser);
         when(verificationService.createVerificationToken(testUser)).thenReturn(mockToken);
@@ -111,39 +110,41 @@ class UserServiceTest {
     }
 
     @Test
-    @DisplayName("createUser: Should assign ADMIN role when registering the first user")
-    void createUser_WhenFirstUser_ShouldAssignAdminRole() {
+    @DisplayName("createUser: Should always assign USER role even for the first user")
+    void createUser_WhenFirstUser_ShouldStillAssignUserRole() {
         // Arrange
         CreateUserRequest request = new CreateUserRequest();
         request.name = "Root Admin";
         request.email = "admin@example.com";
         request.password = "RawPassword123!";
 
-        User adminUser = new User();
-        adminUser.setId(1L);
-        adminUser.setName("Root Admin");
-        adminUser.setEmail("admin@example.com");
-        adminUser.setRole(Role.ADMIN);
+        User savedUser = new User();
+        savedUser.setId(1L);
+        savedUser.setName("Root Admin");
+        savedUser.setEmail("admin@example.com");
+        savedUser.setRole(Role.USER);
+        savedUser.setEnabled(false);
+        savedUser.setEmailVerified(false);
 
         EmailVerificationToken mockToken = EmailVerificationToken.builder()
                 .id(UUID.randomUUID())
                 .token("mock-admin-token")
                 .rawOtp("654321")
-                .user(adminUser)
+                .user(savedUser)
                 .build();
 
         when(userRepository.findByEmail("admin@example.com")).thenReturn(Optional.empty());
-        when(userRepository.count()).thenReturn(0L);
         when(passwordEncoder.encode("RawPassword123!")).thenReturn("encodedPassword123");
-        when(userRepository.save(any(User.class))).thenReturn(adminUser);
-        when(verificationService.createVerificationToken(adminUser)).thenReturn(mockToken);
+        when(userRepository.save(any(User.class))).thenReturn(savedUser);
+        when(verificationService.createVerificationToken(savedUser)).thenReturn(mockToken);
 
         // Act
         UserResponse response = userService.createUser(request);
 
-        // Assert
+        // Assert — admin creation is now handled by AdminBootstrapInitializer, not registration
         assertNotNull(response);
-        assertEquals(Role.ADMIN, response.role());
+        assertEquals(Role.USER, response.role());
+        verify(userRepository, never()).count();
     }
 
     @Test

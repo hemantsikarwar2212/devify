@@ -6,6 +6,7 @@ import com.example.devify_backend.exception.sessionException.SessionAccessDenied
 import com.example.devify_backend.security.JwtService;
 import com.example.devify_backend.user.entity.User;
 import com.example.devify_backend.user.repository.UserRepository;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.transaction.Transactional;
 
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -55,7 +56,7 @@ public class AuthService {
   private com.example.devify_backend.logging.AuthLogger authLogger = new com.example.devify_backend.logging.AuthLogger();
 
   // login a user and return a login response
-  public LoginResponse login(LoginRequest request) {
+  public LoginResponse login(LoginRequest request, HttpServletRequest httpRequest) {
 
     User user = userRepository.findByEmail(request.email)
         .orElseThrow(() -> {
@@ -77,7 +78,9 @@ public class AuthService {
     }
 
     String accessToken = jwtService.generateToken(user);
-    Session session = sessionService.createSession(user);
+    String ipAddress = extractClientIp(httpRequest);
+    String userAgent = httpRequest.getHeader("User-Agent");
+    Session session = sessionService.createSession(user, ipAddress, userAgent);
     String refreshToken = session.getRefreshToken();
 
     authLogger.loginSuccess(user.getEmail(), "LOCAL", null);
@@ -206,6 +209,15 @@ public class AuthService {
     sessionService.revokeAllSessions(user);
 
     return new com.example.devify_backend.auth.dto.ChangePasswordResponse("Password changed successfully. Please log in again.", true);
+  }
+
+  // Extract client IP, supporting X-Forwarded-For for reverse proxies
+  private String extractClientIp(HttpServletRequest request) {
+    String xForwardedFor = request.getHeader("X-Forwarded-For");
+    if (xForwardedFor != null && !xForwardedFor.isBlank()) {
+      return xForwardedFor.split(",")[0].trim();
+    }
+    return request.getRemoteAddr();
   }
 
 }

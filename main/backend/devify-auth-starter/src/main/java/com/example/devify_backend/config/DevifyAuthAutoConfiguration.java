@@ -7,11 +7,13 @@ import org.springframework.boot.context.properties.EnableConfigurationProperties
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
+import org.springframework.scheduling.annotation.EnableAsync;
 
 @Configuration
 @AutoConfiguration
 @ConditionalOnProperty(prefix = "devify.auth", name = "enabled", havingValue = "true", matchIfMissing = true)
 @EnableConfigurationProperties(AppProperties.class)
+@EnableAsync
 @ComponentScan(basePackages = "com.example.devify_backend")
 @EntityScan(basePackages = "com.example.devify_backend")
 @EnableJpaRepositories(basePackages = "com.example.devify_backend")
