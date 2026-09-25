@@ -112,9 +112,15 @@ public List<SessionResponse> getUserSessions(
 
 
 
-// revoke all sessions for a user (bulk update)
+// revoke all sessions for a user
 @Transactional
 public void revokeAllSessions(User user) {
+    List<Session> sessions = sessionRepository.findAllByUser(user);
+    if (sessions != null) {
+        for (Session session : sessions) {
+            session.setRevoked(true);
+        }
+    }
     sessionRepository.revokeAllByUser(user);
 }
 

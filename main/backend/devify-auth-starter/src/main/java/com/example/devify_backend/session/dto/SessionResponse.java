@@ -20,4 +20,8 @@ public class SessionResponse {
   private String userAgent;
 
   private String deviceType;
+
+  public SessionResponse(Long id, String createdAt, String expiresAt, boolean revoked) {
+    this(id, createdAt, expiresAt, revoked, null, null, null);
+  }
 }

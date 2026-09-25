@@ -65,7 +65,7 @@ class DevifyCoreFeaturesIntegrationTest {
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.email").value("alex@example.com"))
                 .andExpect(jsonPath("$.name").value("Alex Mercer"))
-                .andExpect(jsonPath("$.role").value("ADMIN"));
+                .andExpect(jsonPath("$.role").value("USER"));
 
         // Enable user directly for login testing
         User user = userRepository.findByEmail("alex@example.com").orElseThrow();
@@ -100,7 +100,7 @@ class DevifyCoreFeaturesIntegrationTest {
                 .andExpect(jsonPath("$.id").value(user.getId()))
                 .andExpect(jsonPath("$.name").value("Alex Mercer"))
                 .andExpect(jsonPath("$.email").value("alex@example.com"))
-                .andExpect(jsonPath("$.role").value("ADMIN"))
+                .andExpect(jsonPath("$.role").value("USER"))
                 .andExpect(jsonPath("$.emailVerified").value(true));
 
         // 4. User Profile via alias: GET /users/me

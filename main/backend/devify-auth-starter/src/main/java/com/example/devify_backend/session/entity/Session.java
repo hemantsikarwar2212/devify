@@ -44,4 +44,8 @@ public class Session {
 
     @Column(length = 20)
     private String deviceType;
+
+    public Session(Long id, User user, String refreshToken, LocalDateTime createdAt, LocalDateTime expiresAt, boolean revoked) {
+        this(id, user, refreshToken, createdAt, expiresAt, revoked, null, null, null);
+    }
 }

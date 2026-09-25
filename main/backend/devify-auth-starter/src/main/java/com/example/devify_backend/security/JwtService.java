@@ -33,6 +33,17 @@ public class JwtService {
     this.signingKey = Keys.hmacShaKeyFor(secret.getBytes(StandardCharsets.UTF_8));
   }
 
+  public void validateSecretKey() {
+    init();
+  }
+
+  private Key getSigningKey() {
+    if (this.signingKey == null) {
+      init();
+    }
+    return this.signingKey;
+  }
+
   //JWT 
   public String generateToken(User user) {
 
@@ -46,7 +57,7 @@ public class JwtService {
         .setIssuedAt(new Date())
         .setExpiration(
             new Date(System.currentTimeMillis() + appProperties.getJwt().getAccessExpiration().toMillis()))
-        .signWith(signingKey, SignatureAlgorithm.HS256);
+        .signWith(getSigningKey(), SignatureAlgorithm.HS256);
 
     if (appProperties.getJwt().getIssuer() != null) {
       builder.setIssuer(appProperties.getJwt().getIssuer());
@@ -59,7 +70,7 @@ public class JwtService {
   public String extractEmail(String token) {
 
     return Jwts.parserBuilder()
-        .setSigningKey(signingKey)
+        .setSigningKey(getSigningKey())
         .build()
         .parseClaimsJws(token)
         .getBody()

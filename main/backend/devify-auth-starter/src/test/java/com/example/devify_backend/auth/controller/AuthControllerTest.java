@@ -85,7 +85,7 @@ class AuthControllerTest {
         request.password = "password123";
 
         LoginResponse loginResponse = new LoginResponse("access-token-123", "refresh-token-123");
-        when(authService.login(any(LoginRequest.class))).thenReturn(loginResponse);
+        when(authService.login(any(LoginRequest.class), any())).thenReturn(loginResponse);
 
         mockMvc.perform(post("/auth/login")
                         .with(csrf())
@@ -95,7 +95,7 @@ class AuthControllerTest {
                 .andExpect(jsonPath("$.accessToken").value("access-token-123"))
                 .andExpect(jsonPath("$.refreshToken").value("refresh-token-123"));
 
-        verify(authService, times(1)).login(any(LoginRequest.class));
+        verify(authService, times(1)).login(any(LoginRequest.class), any());
     }
 
     @Test
@@ -224,7 +224,8 @@ class AuthControllerTest {
 
         mockMvc.perform(get("/auth/verify").param("token", "valid-token"))
                 .andExpect(status().isOk())
-                .andExpect(content().string("Email verified successfully"));
+                .andExpect(jsonPath("$.message").value("Email verified successfully"))
+                .andExpect(jsonPath("$.success").value(true));
 
         verify(verificationService, times(1)).verifyEmailToken("valid-token");
     }

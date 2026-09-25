@@ -26,6 +26,15 @@ public class AppProperties {
     private final Loki loki = new Loki();
     private final Admin admin = new Admin();
     private final Cors cors = new Cors();
+    private final RateLimit rateLimit = new RateLimit();
+
+    @Getter
+    @Setter
+    public static class RateLimit {
+        private boolean enabled = true;
+        private int maxRequests = 10;
+        private int windowSeconds = 60;
+    }
 
     @Getter
     @Setter

@@ -56,6 +56,10 @@ public class AuthService {
   private com.example.devify_backend.logging.AuthLogger authLogger = new com.example.devify_backend.logging.AuthLogger();
 
   // login a user and return a login response
+  public LoginResponse login(LoginRequest request) {
+    return login(request, null);
+  }
+
   public LoginResponse login(LoginRequest request, HttpServletRequest httpRequest) {
 
     User user = userRepository.findByEmail(request.email)
@@ -78,9 +82,14 @@ public class AuthService {
     }
 
     String accessToken = jwtService.generateToken(user);
-    String ipAddress = extractClientIp(httpRequest);
-    String userAgent = httpRequest.getHeader("User-Agent");
-    Session session = sessionService.createSession(user, ipAddress, userAgent);
+    Session session;
+    if (httpRequest != null) {
+      String ipAddress = extractClientIp(httpRequest);
+      String userAgent = httpRequest.getHeader("User-Agent");
+      session = sessionService.createSession(user, ipAddress, userAgent);
+    } else {
+      session = sessionService.createSession(user);
+    }
     String refreshToken = session.getRefreshToken();
 
     authLogger.loginSuccess(user.getEmail(), "LOCAL", null);
