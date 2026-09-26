@@ -170,8 +170,8 @@ class AuthServiceTest {
     // =========================================================================
 
     @Test
-    @DisplayName("refresh: Should rotate tokens and revoke old session when refresh token is valid")
-    void refresh_WhenRefreshTokenIsValid_ShouldRotateTokens() {
+    @DisplayName("refresh: Should rotate tokens, preserve device metadata, and revoke old session")
+    void refresh_WhenRefreshTokenIsValid_ShouldRotateTokensAndRetainMetadata() {
         // Arrange
         RefreshRequest request = new RefreshRequest();
         request.setRefreshToken("old-refresh-token");
@@ -179,6 +179,8 @@ class AuthServiceTest {
         Session validOldSession = new Session();
         validOldSession.setUser(testUser);
         validOldSession.setRefreshToken("old-refresh-token");
+        validOldSession.setIpAddress("192.168.1.50");
+        validOldSession.setUserAgent("Mozilla/5.0 Mobile");
 
         Session newSession = new Session();
         newSession.setUser(testUser);
@@ -186,7 +188,7 @@ class AuthServiceTest {
 
         when(sessionService.validateSession("old-refresh-token")).thenReturn(validOldSession);
         when(jwtService.generateToken(testUser)).thenReturn("new-access-token");
-        when(sessionService.createSession(testUser)).thenReturn(newSession);
+        when(sessionService.createSession(testUser, "192.168.1.50", "Mozilla/5.0 Mobile")).thenReturn(newSession);
 
         // Act
         RefreshResponse response = authService.refresh(request);
@@ -197,7 +199,7 @@ class AuthServiceTest {
         assertEquals("new-refresh-token", response.getRefreshToken());
         verify(sessionService, times(1)).validateSession("old-refresh-token");
         verify(jwtService, times(1)).generateToken(testUser);
-        verify(sessionService, times(1)).createSession(testUser);
+        verify(sessionService, times(1)).createSession(testUser, "192.168.1.50", "Mozilla/5.0 Mobile");
         verify(sessionService, times(1)).revokeSession("old-refresh-token");
     }
 

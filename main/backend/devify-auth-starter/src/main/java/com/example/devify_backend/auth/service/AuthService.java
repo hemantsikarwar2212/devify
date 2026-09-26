@@ -107,10 +107,13 @@ public class AuthService {
     String accessToken = jwtService.generateToken(session.getUser());
 
     Session newSession = sessionService.createSession(
-        session.getUser());
+        session.getUser(),
+        session.getIpAddress(),
+        session.getUserAgent()
+    );
 
     sessionService.revokeSession(request.getRefreshToken());
-    authLogger.tokenRefreshed(session.getUser().getEmail(), null);
+    authLogger.tokenRefreshed(session.getUser().getEmail(), session.getIpAddress());
 
     return new RefreshResponse(accessToken, newSession.getRefreshToken());
   }
