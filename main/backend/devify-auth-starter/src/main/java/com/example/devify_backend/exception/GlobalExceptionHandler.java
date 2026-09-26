@@ -28,6 +28,8 @@ import com.example.devify_backend.exception.passwordResetException.SamePasswordE
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+
+  private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(GlobalExceptionHandler.class);
   
   // Handlers for 401 Unauthorized exceptions
   @ExceptionHandler({
@@ -92,6 +94,7 @@ public class GlobalExceptionHandler {
   // Generic exception fallback (500 Internal Server Error)
   @ExceptionHandler(Exception.class)
   public ResponseEntity<ApiError> handleGenericException(Exception ex) {
+    log.error("Internal Server Error: ", ex);
     return buildErrorResponse("Something went wrong", HttpStatus.INTERNAL_SERVER_ERROR);
   }
 

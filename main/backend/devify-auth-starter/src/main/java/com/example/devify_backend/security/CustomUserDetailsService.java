@@ -32,6 +32,10 @@ public class CustomUserDetailsService
     return new org.springframework.security.core.userdetails.User(
         user.getEmail(),
         user.getPassword(),
+        user.isEnabled(),
+        true,
+        true,
+        true,
         List.of(
             new SimpleGrantedAuthority(
                 SecurityConstants.ROLE_PREFIX + user.getRole().name())));
