@@ -13,7 +13,8 @@ import java.util.UUID;
 @Builder
 @Entity
 @Table(name = "password_reset_tokens", indexes = {
-    @Index(name = "idx_password_reset_tokens_user_id", columnList = "user_id")
+    @Index(name = "idx_password_reset_tokens_user_id", columnList = "user_id"),
+    @Index(name = "idx_password_reset_tokens_expires_at", columnList = "expires_at")
 })
 public class PasswordResetToken {
 

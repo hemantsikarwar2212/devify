@@ -1,4 +1,9 @@
 {
     "git.ignoreLimitWarning": true,
-    "liveServer.settings.port": 5501
+    "liveServer.settings.port": 5501,
+    "typescript.disableAutomaticTypeAcquisition": true,
+    "typescript.tsserver.maxTsServerMemory": 512,
+    "typescript.tsserver.experimental.enableProjectDiagnostics": false,
+    "javascript.validate.enable": false,
+    "typescript.validate.enable": false
 }

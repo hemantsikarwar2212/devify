@@ -27,6 +27,14 @@ public class AppProperties {
     private final Admin admin = new Admin();
     private final Cors cors = new Cors();
     private final RateLimit rateLimit = new RateLimit();
+    private final Cleanup cleanup = new Cleanup();
+
+    @Getter
+    @Setter
+    public static class Cleanup {
+        private boolean enabled = true;
+        private String cron = "0 0 3 * * ?";
+    }
 
     @Getter
     @Setter

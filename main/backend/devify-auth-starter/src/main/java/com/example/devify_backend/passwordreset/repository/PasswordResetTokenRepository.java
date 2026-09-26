@@ -13,4 +13,8 @@ public interface PasswordResetTokenRepository extends JpaRepository<PasswordRese
     Optional<PasswordResetToken> findByToken(String token);
     List<PasswordResetToken> findAllByUser(User user);
     Optional<PasswordResetToken> findTopByUserAndRevokedFalseOrderByCreatedAtDesc(User user);
+
+    @org.springframework.data.jpa.repository.Modifying
+    @org.springframework.data.jpa.repository.Query("DELETE FROM PasswordResetToken t WHERE t.expiresAt < :cutoff")
+    int deleteExpiredTokens(@org.springframework.data.repository.query.Param("cutoff") java.time.LocalDateTime cutoff);
 }

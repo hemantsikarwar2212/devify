@@ -15,7 +15,8 @@ import jakarta.persistence.*;
 @NoArgsConstructor
 @Entity
 @Table(name = "sessions", indexes = {
-    @Index(name = "idx_sessions_user_id", columnList = "user_id")
+    @Index(name = "idx_sessions_user_id", columnList = "user_id"),
+    @Index(name = "idx_sessions_expires_at", columnList = "expires_at")
 })
 public class Session {
 

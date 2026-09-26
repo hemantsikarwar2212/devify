@@ -14,6 +14,7 @@ import org.springframework.scheduling.annotation.EnableAsync;
 @ConditionalOnProperty(prefix = "devify.auth", name = "enabled", havingValue = "true", matchIfMissing = true)
 @EnableConfigurationProperties(AppProperties.class)
 @EnableAsync
+@org.springframework.scheduling.annotation.EnableScheduling
 @ComponentScan(basePackages = "com.example.devify_backend")
 @EntityScan(basePackages = "com.example.devify_backend")
 @EnableJpaRepositories(basePackages = "com.example.devify_backend")

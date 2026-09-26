@@ -22,4 +22,8 @@ public interface SessionRepository
       @Modifying
       @Query("UPDATE Session s SET s.revoked = true WHERE s.user = :user AND s.revoked = false")
       int revokeAllByUser(@Param("user") User user);
+
+      @Modifying
+      @Query("DELETE FROM Session s WHERE s.expiresAt < :cutoff")
+      int deleteExpiredSessions(@Param("cutoff") java.time.LocalDateTime cutoff);
 }

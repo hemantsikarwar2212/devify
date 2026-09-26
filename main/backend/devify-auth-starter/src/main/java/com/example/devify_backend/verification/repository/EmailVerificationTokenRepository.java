@@ -13,4 +13,8 @@ public interface EmailVerificationTokenRepository extends JpaRepository<EmailVer
     Optional<EmailVerificationToken> findByToken(String token);
     List<EmailVerificationToken> findAllByUser(User user);
     Optional<EmailVerificationToken> findTopByUserAndRevokedFalseOrderByCreatedAtDesc(User user);
+
+    @org.springframework.data.jpa.repository.Modifying
+    @org.springframework.data.jpa.repository.Query("DELETE FROM EmailVerificationToken t WHERE t.expiresAt < :cutoff")
+    int deleteExpiredTokens(@org.springframework.data.repository.query.Param("cutoff") java.time.LocalDateTime cutoff);
 }

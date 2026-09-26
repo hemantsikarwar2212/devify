@@ -13,7 +13,8 @@ import java.util.UUID;
 @Builder
 @Entity
 @Table(name = "email_verification_tokens", indexes = {
-    @Index(name = "idx_email_verification_tokens_user_id", columnList = "user_id")
+    @Index(name = "idx_email_verification_tokens_user_id", columnList = "user_id"),
+    @Index(name = "idx_email_verification_tokens_expires_at", columnList = "expires_at")
 })
 public class EmailVerificationToken {
 
