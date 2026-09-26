@@ -30,7 +30,7 @@
 - Consumes: `AppProperties.RateLimit`, `CorsConfiguration`
 - Produces: Rate limiting coverage on `/api/auth/` routes and `/auth/reset-password`. Exposed headers `X-RateLimit-Limit`, `X-RateLimit-Remaining`, `Retry-After`, `X-Request-ID`.
 
-- [ ] **Step 1: Write tests for expanded rate limiting routes and CORS exposed headers**
+- [x] **Step 1: Write tests for expanded rate limiting routes and CORS exposed headers**
 
 In `RateLimitFilterTest.java`:
 ```java
@@ -63,12 +63,12 @@ void shouldExposeRateLimitAndTraceHeaders() {
 }
 ```
 
-- [ ] **Step 2: Run tests to verify failure**
+- [x] **Step 2: Run tests to verify failure**
 
 Run: `mvn test -Dtest=RateLimitFilterTest,SecurityConfigTest` in `main/backend/devify-auth-starter`.
 Expected: FAIL on missing paths and null exposed headers.
 
-- [ ] **Step 3: Update `RateLimitFilter.java` and `SecurityConfig.java`**
+- [x] **Step 3: Update `RateLimitFilter.java` and `SecurityConfig.java`**
 
 In `RateLimitFilter.java`:
 ```java
@@ -100,12 +100,12 @@ In `SecurityConfig.java`:
     ));
 ```
 
-- [ ] **Step 4: Run tests to verify they pass**
+- [x] **Step 4: Run tests to verify they pass**
 
 Run: `mvn test -Dtest=RateLimitFilterTest,SecurityConfigTest` in `main/backend/devify-auth-starter`.
 Expected: PASS.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add main/backend/devify-auth-starter/src/main/java/com/example/devify_backend/security/ratelimit/RateLimitFilter.java main/backend/devify-auth-starter/src/main/java/com/example/devify_backend/security/SecurityConfig.java main/backend/devify-auth-starter/src/test/java/com/example/devify_backend/security/
@@ -125,7 +125,7 @@ git commit -m "feat(security): expand rate limit paths to OTP/reset and expose h
 - Consumes: `user.isEnabled()`, SLF4J Logger
 - Produces: `UserDetails` with `enabled = user.isEnabled()`; `GlobalExceptionHandler` logs uncaught exceptions.
 
-- [ ] **Step 1: Write test verifying disabled user reflection in UserDetails**
+- [x] **Step 1: Write test verifying disabled user reflection in UserDetails**
 
 In `CustomUserDetailsServiceTest.java` or `JwtServiceTest.java`:
 ```java
@@ -145,12 +145,12 @@ void disabledUser_ShouldReflectInUserDetails() {
 }
 ```
 
-- [ ] **Step 2: Run test to verify it fails**
+- [x] **Step 2: Run test to verify it fails**
 
 Run: `mvn test -Dtest=CustomUserDetailsServiceTest` in `main/backend/devify-auth-starter`.
 Expected: FAIL (`expected false but was true`).
 
-- [ ] **Step 3: Update `CustomUserDetailsService.java` and `GlobalExceptionHandler.java`**
+- [x] **Step 3: Update `CustomUserDetailsService.java` and `GlobalExceptionHandler.java`**
 
 In `CustomUserDetailsService.java`:
 ```java
@@ -179,12 +179,12 @@ In `GlobalExceptionHandler.java`:
   }
 ```
 
-- [ ] **Step 4: Run tests to verify they pass**
+- [x] **Step 4: Run tests to verify they pass**
 
 Run: `mvn test -Dtest=CustomUserDetailsServiceTest` in `main/backend/devify-auth-starter`.
 Expected: PASS.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add main/backend/devify-auth-starter/src/main/java/com/example/devify_backend/security/CustomUserDetailsService.java main/backend/devify-auth-starter/src/main/java/com/example/devify_backend/exception/GlobalExceptionHandler.java
@@ -205,7 +205,7 @@ git commit -m "fix(security): propagate user.isEnabled() to UserDetails and log 
 - Consumes: Predecessor `Session.getIpAddress()`, `Session.getUserAgent()`, `Session.getDeviceType()`
 - Produces: Refreshed sessions retain client device metadata; password DTOs enforce unified regex.
 
-- [ ] **Step 1: Write test for session metadata preservation on refresh**
+- [x] **Step 1: Write test for session metadata preservation on refresh**
 
 In `SessionServiceTest.java` or `AuthServiceTest.java`:
 ```java
@@ -224,12 +224,12 @@ void refresh_ShouldRetainDeviceMetadata() {
 }
 ```
 
-- [ ] **Step 2: Run test to verify it fails**
+- [x] **Step 2: Run test to verify it fails**
 
 Run: `mvn test -Dtest=AuthServiceTest` in `main/backend/devify-auth-starter`.
 Expected: FAIL on `createSession(user, ip, ua)` not called.
 
-- [ ] **Step 3: Update `AuthService.java`, `ChangePasswordRequest.java`, and `ResetPasswordOtpRequest.java`**
+- [x] **Step 3: Update `AuthService.java`, `ChangePasswordRequest.java`, and `ResetPasswordOtpRequest.java`**
 
 In `AuthService.java`:
 ```java
@@ -277,12 +277,12 @@ In `ResetPasswordOtpRequest.java`:
     String newPassword
 ```
 
-- [ ] **Step 4: Run tests to verify they pass**
+- [x] **Step 4: Run tests to verify they pass**
 
 Run: `mvn test -Dtest=AuthServiceTest` in `main/backend/devify-auth-starter`.
 Expected: PASS.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add main/backend/devify-auth-starter/src/main/java/com/example/devify_backend/auth/service/AuthService.java main/backend/devify-auth-starter/src/main/java/com/example/devify_backend/auth/dto/ChangePasswordRequest.java main/backend/devify-auth-starter/src/main/java/com/example/devify_backend/otp/dto/ResetPasswordOtpRequest.java
@@ -303,7 +303,7 @@ git commit -m "fix(session): retain device metadata across token refresh and uni
 - Consumes: Transient cookies `access_token` and `refresh_token`
 - Produces: Redirect URL without tokens in query parameters; removed dead `/users/profile` endpoint.
 
-- [ ] **Step 1: Write test verifying OAuth2 redirect URL does not contain tokens in query parameters**
+- [x] **Step 1: Write test verifying OAuth2 redirect URL does not contain tokens in query parameters**
 
 In `OAuth2AuthenticationSuccessHandlerTest.java`:
 ```java
@@ -315,12 +315,12 @@ void onAuthenticationSuccess_ShouldNotAppendTokensToQueryString() throws Excepti
 }
 ```
 
-- [ ] **Step 2: Run test to verify it fails**
+- [x] **Step 2: Run test to verify it fails**
 
 Run: `mvn test -Dtest=OAuth2AuthenticationSuccessHandlerTest` in `main/backend/devify-auth-starter`.
 Expected: FAIL on redirect URL containing query parameters.
 
-- [ ] **Step 3: Update `OAuth2AuthenticationSuccessHandler.java` and `UserController.java`**
+- [x] **Step 3: Update `OAuth2AuthenticationSuccessHandler.java` and `UserController.java`**
 
 In `OAuth2AuthenticationSuccessHandler.java`:
 ```java
@@ -339,12 +339,12 @@ Remove the dead dummy endpoint:
   // }
 ```
 
-- [ ] **Step 4: Run tests to verify they pass**
+- [x] **Step 4: Run tests to verify they pass**
 
 Run: `mvn test -Dtest=OAuth2AuthenticationSuccessHandlerTest,UserControllerTest` in `main/backend/devify-auth-starter`.
 Expected: PASS.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add main/backend/devify-auth-starter/src/main/java/com/example/devify_backend/security/oauth2/handler/OAuth2AuthenticationSuccessHandler.java main/backend/devify-auth-starter/src/main/java/com/example/devify_backend/user/controller/UserController.java
@@ -365,7 +365,7 @@ git commit -m "fix(oauth2): remove query tokens from redirect URL and remove dea
 - Consumes: Spring AutoConfiguration
 - Produces: `@ConditionalOnMissingBean` on `MailService` and `TokenGenerator`.
 
-- [ ] **Step 1: Write test verifying custom MailService bean override**
+- [x] **Step 1: Write test verifying custom MailService bean override**
 
 In `DevifyAuthAutoConfigurationTest.java`:
 ```java
@@ -376,11 +376,11 @@ void customMailService_ShouldOverrideDefault() {
 }
 ```
 
-- [ ] **Step 2: Run test to verify behavior**
+- [x] **Step 2: Run test to verify behavior**
 
 Run: `mvn test -Dtest=DevifyAuthAutoConfigurationTest` in `main/backend/devify-auth-starter`.
 
-- [ ] **Step 3: Add `@ConditionalOnMissingBean` configurations**
+- [x] **Step 3: Add `@ConditionalOnMissingBean` configurations**
 
 In `DevifyCoreServicesConfig.java`:
 ```java
@@ -411,12 +411,12 @@ public class DevifyCoreServicesConfig {
 ```
 Remove `@Service` / `@Component` from `MailService` and `TokenGenerator` so they are created via `DevifyCoreServicesConfig`.
 
-- [ ] **Step 4: Run tests to verify they pass**
+- [x] **Step 4: Run tests to verify they pass**
 
 Run: `mvn test -Dtest=DevifyAuthAutoConfigurationTest` in `main/backend/devify-auth-starter`.
 Expected: PASS.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add main/backend/devify-auth-starter/src/main/java/com/example/devify_backend/config/DevifyCoreServicesConfig.java main/backend/devify-auth-starter/src/main/java/com/example/devify_backend/mail/service/MailService.java main/backend/devify-auth-starter/src/main/java/com/example/devify_backend/security/util/TokenGenerator.java
@@ -431,19 +431,19 @@ git commit -m "feat(starter): provide @ConditionalOnMissingBean for MailService 
 - Test all: `main/backend/devify-auth-starter`
 - Test all: `main/backend/devify-backend`
 
-- [ ] **Step 1: Run all starter tests**
+- [x] **Step 1: Run all starter tests**
 Run: `mvn test` in `d:\devify\main\backend\devify-auth-starter`
 Expected: 115+ tests passing, 0 failures, 0 errors.
 
-- [ ] **Step 2: Install starter to local cache**
+- [x] **Step 2: Install starter to local cache**
 Run: `mvn clean install -DskipTests` in `d:\devify\main\backend\devify-auth-starter`
 Expected: BUILD SUCCESS.
 
-- [ ] **Step 3: Run all consumer application tests**
+- [x] **Step 3: Run all consumer application tests**
 Run: `mvn test` in `d:\devify\main\backend\devify-backend`
 Expected: All 8 tests passing, 0 failures, 0 errors.
 
-- [ ] **Step 4: Final commit and verification note**
+- [x] **Step 4: Final commit and verification note**
 ```bash
 git status
 ```
