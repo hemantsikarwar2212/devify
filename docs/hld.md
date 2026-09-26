@@ -18,7 +18,10 @@ Devify is designed as a reusable starter package, consisting of two modules:
 
 ```mermaid
 graph TD
-    Client[Web / Mobile Client] -->|HTTPS Requests| SecurityFilterChain[Spring Security 6 Filter Chain]
+    Client[Web / Mobile Client] -->|HTTP Requests| TraceFilter[TraceFilter: W3C traceparent / X-Request-ID]
+    TraceFilter -->|Pre-Auth Security| RateLimit[RateLimitFilter: In-Memory Sliding Window]
+    RateLimit -->|Within Limit| SecurityFilterChain[Spring Security 6 Filter Chain]
+    RateLimit -->|Exceeded Limit| TooManyRequests[HTTP 429 Too Many Requests]
     SecurityFilterChain -->|PermitAll Auth Endpoints| AuthController[AuthController]
     SecurityFilterChain -->|Bearer JWT Header| JwtFilter[JwtAuthenticationFilter]
     SecurityFilterChain -->|OAuth Authorization Requests| OAuthFilters[OAuth2 Login Filters]
@@ -30,6 +33,7 @@ graph TD
         OAuthFilters -->|OAuth Redirection Handshake| GitHub[GitHub Identity Provider]
         OAuthFilters -->|Success Callback| SuccessHandler[OAuth2AuthenticationSuccessHandler]
         SuccessHandler -->|Issue Tokens & Link| SessionService[SessionService]
+        TokenCleanup[TokenCleanupService: Daily 3:00 AM Cron] -.->|Purge Expired| DB[(PostgreSQL / MySQL DB)]
     end
 
     subgraph devify-backend [Consumer Application Module]
@@ -65,6 +69,18 @@ Devify implements zero-dependency distributed tracing and audit logging:
 *   **W3C Distributed Tracing**: `TraceFilter` intercepts every incoming HTTP request at `Ordered.HIGHEST_PRECEDENCE`. It reads standard W3C `traceparent` or `X-Request-ID` headers (or creates a 128-bit hex UUID), populating SLF4J MDC with `traceId` and `spanId`.
 *   **MDC User Context Enrichment**: `JwtAuthenticationFilter` enriches MDC with `user=<email>` upon validating incoming JWTs, allowing all application and security logs in the request thread to be correlated by user and trace.
 *   **SLF4J Audit Facade (`AuthLogger`)**: Emits structured security events (`LOGIN_SUCCESS`, `LOGIN_FAILURE`, `TOKEN_REFRESH`, `LOGOUT`) in `logfmt` format, natively queryable and indexable by Grafana Loki and linkable to Grafana Tempo traces.
+
+### 🛡️ Sliding-Window Rate Limiting Engine
+Devify intercepts incoming requests with `RateLimitFilter` at `@Order(Ordered.HIGHEST_PRECEDENCE + 1)`:
+*   **Per-IP Token Bucket**: Utilizes a high-performance in-memory `ConcurrentHashMap` with periodic stale window pruning to track request counters per IP address.
+*   **Reverse Proxy Aware**: Evaluates `X-Forwarded-For` header IPs to ensure accurate rate limiting behind CDNs or load balancers.
+*   **Standards-Compliant Response**: Provides `X-RateLimit-Limit`, `X-RateLimit-Remaining`, and `Retry-After` headers, returning HTTP 429 when limits are breached.
+
+### 🧹 Automated Database Cleanup & Token Eviction
+Devify schedules proactive maintenance via `TokenCleanupService`:
+*   **Daily Cron Purge**: Executes at 3:00 AM daily (`0 0 3 * * ?`) using Spring's `@Scheduled` infrastructure.
+*   **Bulk Atomic Deletes**: Issues direct `@Modifying` queries against `sessions`, `email_verification_tokens`, and `password_reset_tokens` for records where `expires_at < NOW()`.
+*   **Index-Optimized**: Relies on dedicated B-Tree indexes (`idx_*_expires_at`) to ensure sub-millisecond range deletes without database table locking.
 
 ### 🌐 Out-of-the-Box CORS Architecture
 Devify ships with zero-configuration CORS support built directly into `SecurityConfig`:

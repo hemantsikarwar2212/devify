@@ -56,8 +56,12 @@ Tracks active user devices/refresh tokens. Class mapping: `com.example.devify_ba
 *   `id`: Primary key.
 *   `user_id`: Foreign key referencing `users(id)`, non-null.
 *   `refresh_token`: UUID String, `unique = true`, `nullable = false`.
+*   `ip_address`: String (captured client IP, supports `X-Forwarded-For`).
+*   `user_agent`: String (client browser/device User-Agent string, length 512).
+*   `device_type`: String (parsed device classification: `Mobile`, `Tablet`, `Desktop`, or `Unknown`).
 *   `revoked`: Boolean (used to blacklist compromised or logged-out tokens).
 *   `expires_at`: Timestamp.
+*   *Indexes*: `idx_sessions_user_id` on `user_id`, `idx_sessions_expires_at` on `expires_at` (optimized for cleanup range scans).
 
 ### 📋 `oauth_identities` Table
 Maps local accounts to federated login profiles. Class mapping: `com.example.devify_backend.auth.oauth2.entity.OAuthIdentity`.
@@ -97,9 +101,14 @@ com.example.devify_backend
  │    ├── JwtAuthenticationFilter.java (Parses Authorization Bearer token header, binds MDC user)
  │    ├── JwtService.java       (Token signature parser and generator)
  │    ├── CustomUserDetailsService.java (Binds JPA repository users to security context)
+ │    ├── ratelimit
+ │    │    └── RateLimitFilter.java (Sliding window token bucket filter at Ordered.HIGHEST_PRECEDENCE + 1)
  │    └── oauth2/handler
  │         ├── OAuth2AuthenticationSuccessHandler.java (Drives Solution A transient cookies setup)
  │         └── OAuth2AuthenticationFailureHandler.java
+ ├── cleanup                    (Automated Token Eviction & Lifecycle Maintenance)
+ │    └── service
+ │         └── TokenCleanupService.java (@Scheduled daily 3 AM cron bulk purge for expired tokens)
  ├── session                    (Database refresh sessions)
  ├── user                       (User models, controllers, and services)
  ├── verification               (Email registration tokens)

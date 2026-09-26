@@ -2,8 +2,10 @@
 
 Devify is a modular, secure, and production-ready authentication starter library for **Spring Boot 3.4.x** and **Spring Security 6.x**. It provides everything small, medium, or enterprise Spring Boot projects need for auth in minutes:
 - **Direct Auth**: Email/password registration, login, email verification (link & OTP), password reset.
-- **JWT & Session Management**: Stateless access tokens with sliding refresh token rotation and multi-device session revocation.
+- **JWT & Session Management**: Stateless access tokens with sliding refresh token rotation, device metadata tracking (IP, User-Agent, Device Type), and multi-device session revocation.
 - **Social OAuth2**: Built-in Google & GitHub OAuth2 with transient cookie handoff.
+- **In-Memory Rate Limiting**: Sliding-window token bucket filter returning `X-RateLimit-*` headers and HTTP 429 on abuse.
+- **Automated Database Cleanup**: Daily `@Scheduled` cron purging expired sessions and tokens via indexed queries.
 - **Out-of-the-box CORS**: Preconfigured for modern SPA frontends (Vite, React, Next.js, Vue on ports 5173, 3000, 8080, etc.).
 - **User Profile API**: First-class `GET /auth/me` and `POST /auth/change-password` endpoints.
 - **Distributed Observability**: W3C OpenTelemetry `traceparent` propagation and structured `logfmt` audit logging.
@@ -139,6 +141,28 @@ Content-Type: application/json
 }
 ```
 
+### 📱 Active Sessions Example (`GET /auth/sessions`)
+
+**Request Header:**
+```http
+Authorization: Bearer <your_access_token>
+```
+
+**Response (HTTP 200 OK):**
+```json
+[
+  {
+    "id": 14,
+    "createdAt": "2026-09-26T20:00:00",
+    "expiresAt": "2026-10-11T20:00:00",
+    "revoked": false,
+    "ipAddress": "192.168.1.100",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36...",
+    "deviceType": "Desktop"
+  }
+]
+```
+
 ---
 
 ## 🌐 Out-of-the-Box CORS Support
@@ -187,6 +211,15 @@ APP_FRONTEND_URL=http://localhost:5173
 
 # CORS (Optional - defaults to common frontend dev ports)
 DEVIFY_CORS_ALLOWED_ORIGINS=http://localhost:5173,http://localhost:3000,http://localhost:8080
+
+# Rate Limiting (In-Memory Sliding Window)
+DEVIFY_RATE_LIMIT_ENABLED=true
+DEVIFY_RATE_LIMIT_MAX_REQUESTS=10
+DEVIFY_RATE_LIMIT_WINDOW_SECONDS=60
+
+# Automated Database Token Cleanup (Daily Purge)
+DEVIFY_CLEANUP_ENABLED=true
+DEVIFY_CLEANUP_CRON=0 0 3 * * ?
 
 # Database (PostgreSQL / MySQL / Oracle — Falls back to in-memory H2 if omitted)
 DB_URL=jdbc:postgresql://localhost:5432/devify

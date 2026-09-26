@@ -146,7 +146,13 @@ mvn clean test
 
 #### 2. Verify Email
 *   **Route**: `GET /auth/verify?token=<VerificationToken>` (PermitAll)
-*   **Success Response** (HTTP 200 OK): `"Email verified successfully"`
+*   **Success Response** (HTTP 200 OK):
+    ```json
+    {
+      "message": "Email verified successfully",
+      "success": true
+    }
+    ```
 
 #### 3. Login
 *   **Route**: `POST /auth/login` (PermitAll)
@@ -248,7 +254,10 @@ mvn clean test
         "id": 12,
         "createdAt": "2026-08-29T21:00:00",
         "expiresAt": "2026-09-13T21:00:00",
-        "revoked": false
+        "revoked": false,
+        "ipAddress": "192.168.1.10",
+        "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)...",
+        "deviceType": "Desktop"
       }
     ]
     ```
@@ -313,4 +322,74 @@ WARN [devify-backend,e8a10f92b7c44e99a712f518e98716a2,91a24bc102e381f5,] devify.
 
 In Grafana Loki, query directly by:
 `{app="devify-backend"} | logfmt | event="LOGIN_SUCCESS"`
+
+---
+
+## 7. Rate Limiting Protection
+
+Devify includes a high-performance, in-memory sliding-window rate limiting filter (`RateLimitFilter`) positioned before Spring Security (`@Order(Ordered.HIGHEST_PRECEDENCE + 1)`).
+
+### 📋 Configuration via `application.properties`
+```properties
+# Enable or disable rate limiting (defaults to true)
+devify.rate-limit.enabled=true
+
+# Maximum allowed requests per IP within the time window (default: 10)
+devify.rate-limit.max-requests=10
+
+# Sliding time window duration in seconds (default: 60)
+devify.rate-limit.window-seconds=60
+```
+
+### 🛡️ Protected Endpoints
+Rate limiting monitors client IP addresses (including reverse proxy `X-Forwarded-For` headers) across sensitive endpoints:
+* `/auth/login` and `/api/auth/login`
+* `/auth/register` and `/api/auth/register`
+* `/users` (POST)
+* `/auth/forgot-password`
+* `/auth/resend-verification`
+* `/auth/verify`
+
+### 🔍 Response Headers & 429 Status
+Requests within the limit return standard rate limiting headers:
+* `X-RateLimit-Limit`: Maximum requests permitted per window.
+* `X-RateLimit-Remaining`: Remaining requests available in the current window.
+
+When the limit is breached, the filter immediately short-circuits the request with **HTTP 429 Too Many Requests**:
+```http
+HTTP/1.1 429 Too Many Requests
+Content-Type: application/json
+Retry-After: 45
+X-RateLimit-Limit: 10
+X-RateLimit-Remaining: 0
+
+{
+  "status": 429,
+  "message": "Too many requests. Please try again in 45 seconds.",
+  "retryAfter": 45
+}
+```
+
+---
+
+## 8. Automated Database Cleanup & Token Eviction
+
+Devify includes a scheduled database maintenance service (`TokenCleanupService`) that automatically purges expired records to prevent database bloat over time.
+
+### 📋 Configuration via `application.properties`
+```properties
+# Enable or disable automated token cleanup (defaults to true)
+devify.cleanup.enabled=true
+
+# Cron expression for scheduled execution (defaults to daily at 3:00 AM)
+devify.cleanup.cron=0 0 3 * * ?
+```
+
+### 🧹 Purged Tables
+* `sessions`: Records where `expires_at < NOW()`.
+* `email_verification_tokens`: Records where `expires_at < NOW()`.
+* `password_reset_tokens`: Records where `expires_at < NOW()`.
+
+All three tables feature B-tree indexes on `expires_at` (`idx_sessions_expires_at`, `idx_email_verification_tokens_expires_at`, `idx_password_reset_tokens_expires_at`), ensuring fast index range deletes without table locks.
+
 
