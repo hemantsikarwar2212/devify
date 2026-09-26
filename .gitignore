@@ -54,3 +54,4 @@ desktop.ini
 
 # Agent / Scratch temporary files
 .agents/tmp/
+graphify-out/
