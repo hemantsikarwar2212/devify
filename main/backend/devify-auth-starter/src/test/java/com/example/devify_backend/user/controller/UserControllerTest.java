@@ -102,26 +102,6 @@ class UserControllerTest {
     }
 
     // =========================================================================
-    // GET /users/profile
-    // =========================================================================
-
-    @Test
-    @WithMockUser
-    @DisplayName("GET /users/profile: Should return 200 OK when authenticated")
-    void profile_WhenAuthenticated_ShouldReturn200OK() throws Exception {
-        mockMvc.perform(get("/users/profile"))
-                .andExpect(status().isOk())
-                .andExpect(content().string("Protected Profile API"));
-    }
-
-    @Test
-    @DisplayName("GET /users/profile: Should return 401 Unauthorized when unauthenticated")
-    void profile_WhenUnauthenticated_ShouldReturn401Unauthorized() throws Exception {
-        mockMvc.perform(get("/users/profile"))
-                .andExpect(status().isUnauthorized());
-    }
-
-    // =========================================================================
     // GET /users/me
     // =========================================================================
 

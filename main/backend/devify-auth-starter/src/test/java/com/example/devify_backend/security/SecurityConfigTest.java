@@ -107,9 +107,9 @@ class SecurityConfigTest {
     // =========================================================================
 
     @Test
-    @DisplayName("Security: GET /users/profile should return 401 Unauthorized without token")
-    void profile_WithoutAuth_ShouldReturn401() throws Exception {
-        mockMvc.perform(get("/users/profile"))
+    @DisplayName("Security: GET /users/me should return 401 Unauthorized without token")
+    void me_WithoutAuth_ShouldReturn401() throws Exception {
+        mockMvc.perform(get("/users/me"))
                 .andExpect(status().isUnauthorized());
     }
 

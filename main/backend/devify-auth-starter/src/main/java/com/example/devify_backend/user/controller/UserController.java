@@ -35,11 +35,6 @@ public ResponseEntity<UserResponse> createUser(
             userService.createUser(request));
 }
 
-  @GetMapping("/profile")
-  public String profile() {
-    return "Protected Profile API";
-  }
-  
   @GetMapping("/me")
   public ResponseEntity<UserResponse> currentUser(Authentication authentication) {
     return ResponseEntity.ok(userService.getUserByEmail(authentication.getName()));
