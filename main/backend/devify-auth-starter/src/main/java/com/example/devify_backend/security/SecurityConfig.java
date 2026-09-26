@@ -72,6 +72,13 @@ public class SecurityConfig {
         ? appProperties.getCors().getAllowedMethods() 
         : List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
     configuration.setAllowedHeaders(List.of("*"));
+    configuration.setExposedHeaders(List.of(
+        "X-RateLimit-Limit",
+        "X-RateLimit-Remaining",
+        "Retry-After",
+        "X-Request-ID",
+        "traceparent"
+    ));
     configuration.setAllowCredentials(true);
     configuration.setMaxAge(3600L);
 

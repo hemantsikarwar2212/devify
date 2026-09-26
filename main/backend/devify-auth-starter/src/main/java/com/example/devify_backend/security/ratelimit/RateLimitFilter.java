@@ -31,7 +31,12 @@ public class RateLimitFilter extends OncePerRequestFilter {
             "/users",
             "/auth/forgot-password",
             "/auth/resend-verification",
-            "/auth/verify"
+            "/auth/verify",
+            "/auth/reset-password",
+            "/api/auth/verify-otp",
+            "/api/auth/resend-otp",
+            "/api/auth/reset-password-otp",
+            "/auth/change-password"
     );
 
     public RateLimitFilter() {

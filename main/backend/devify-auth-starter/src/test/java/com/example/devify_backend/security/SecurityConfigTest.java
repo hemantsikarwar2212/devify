@@ -18,6 +18,7 @@ import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
+import static org.junit.jupiter.api.Assertions.*;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -148,5 +149,19 @@ class SecurityConfigTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"role\":\"ADMIN\"}"))
                 .andExpect(status().isForbidden());
+    }
+
+    @Autowired
+    private SecurityConfig securityConfig;
+
+    @Test
+    @DisplayName("CORS: should expose rate limit and trace headers")
+    void shouldExposeRateLimitAndTraceHeaders() {
+        org.springframework.web.cors.CorsConfiguration config = securityConfig.corsConfigurationSource().getCorsConfiguration(new org.springframework.mock.web.MockHttpServletRequest());
+        assertNotNull(config);
+        assertNotNull(config.getExposedHeaders());
+        assertTrue(config.getExposedHeaders().contains("X-RateLimit-Remaining"));
+        assertTrue(config.getExposedHeaders().contains("Retry-After"));
+        assertTrue(config.getExposedHeaders().contains("X-Request-ID"));
     }
 }

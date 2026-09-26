@@ -66,4 +66,22 @@ class RateLimitFilterTest {
         assertEquals(200, resOther.getStatus());
         verify(chain, times(1)).doFilter(reqOther, resOther);
     }
+
+    @Test
+    @DisplayName("RateLimit: Should rate limit OTP and reset password endpoints")
+    void shouldRateLimitOtpAndResetEndpoints() throws Exception {
+        FilterChain chain = mock(FilterChain.class);
+        MockHttpServletRequest req = new MockHttpServletRequest("POST", "/api/auth/verify-otp");
+        req.setRemoteAddr("10.0.0.5");
+        MockHttpServletResponse res = new MockHttpServletResponse();
+
+        for (int i = 0; i < 2; i++) {
+            rateLimitFilter.doFilter(req, res, chain);
+        }
+        assertEquals(200, res.getStatus());
+
+        MockHttpServletResponse blocked = new MockHttpServletResponse();
+        rateLimitFilter.doFilter(req, blocked, chain);
+        assertEquals(429, blocked.getStatus());
+    }
 }
