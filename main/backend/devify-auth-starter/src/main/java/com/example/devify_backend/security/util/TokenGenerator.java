@@ -1,13 +1,11 @@
 package com.example.devify_backend.security.util;
 
-import org.springframework.stereotype.Component;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.security.SecureRandom;
 import java.util.Base64;
 
-@Component
 public class TokenGenerator {
     private final SecureRandom random = new SecureRandom();
 
