@@ -31,7 +31,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
         PasswordResetController.class,
         HealthController.class
 })
-@Import({SecurityConfig.class, JwtAuthenticationEntryPoint.class})
+@Import(SecurityConfig.class)
 class SecurityConfigTest {
 
     @Autowired

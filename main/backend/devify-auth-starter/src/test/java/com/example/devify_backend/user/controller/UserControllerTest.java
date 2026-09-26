@@ -2,7 +2,6 @@ package com.example.devify_backend.user.controller;
 
 import com.example.devify_backend.auth.dto.UpdateRoleResponse;
 import com.example.devify_backend.security.CustomUserDetailsService;
-import com.example.devify_backend.security.JwtAuthenticationEntryPoint;
 import com.example.devify_backend.security.JwtService;
 import com.example.devify_backend.security.SecurityConfig;
 import com.example.devify_backend.user.dto.CreateUserRequest;
@@ -29,10 +28,8 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-import com.example.devify_backend.security.JwtAuthenticationEntryPoint;
-
 @WebMvcTest(UserController.class)
-@Import({SecurityConfig.class, JwtAuthenticationEntryPoint.class})
+@Import(SecurityConfig.class)
 class UserControllerTest {
 
     @Autowired

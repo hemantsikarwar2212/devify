@@ -9,7 +9,6 @@ import com.example.devify_backend.auth.dto.RefreshRequest;
 import com.example.devify_backend.auth.dto.RefreshResponse;
 import com.example.devify_backend.auth.service.AuthService;
 import com.example.devify_backend.security.CustomUserDetailsService;
-import com.example.devify_backend.security.JwtAuthenticationEntryPoint;
 import com.example.devify_backend.security.JwtService;
 import com.example.devify_backend.session.dto.SessionResponse;
 import com.example.devify_backend.verification.dto.ResendVerificationRequest;
@@ -40,10 +39,8 @@ import com.example.devify_backend.security.SecurityConfig;
 import org.springframework.context.annotation.Import;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 
-import com.example.devify_backend.security.JwtAuthenticationEntryPoint;
-
 @WebMvcTest(AuthController.class)
-@Import({SecurityConfig.class, JwtAuthenticationEntryPoint.class})
+@Import(SecurityConfig.class)
 class AuthControllerTest {
 
     @Autowired

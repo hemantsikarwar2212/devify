@@ -6,7 +6,6 @@ import com.example.devify_backend.passwordreset.dto.ResetPasswordRequest;
 import com.example.devify_backend.passwordreset.dto.ResetPasswordResponse;
 import com.example.devify_backend.passwordreset.service.PasswordResetService;
 import com.example.devify_backend.security.CustomUserDetailsService;
-import com.example.devify_backend.security.JwtAuthenticationEntryPoint;
 import com.example.devify_backend.security.JwtService;
 import com.example.devify_backend.security.SecurityConfig;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -26,7 +25,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @WebMvcTest(PasswordResetController.class)
-@Import({SecurityConfig.class, JwtAuthenticationEntryPoint.class})
+@Import(SecurityConfig.class)
 class PasswordResetControllerTest {
 
     @Autowired

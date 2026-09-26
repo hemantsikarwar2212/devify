@@ -1,10 +1,19 @@
 package com.example.devify_backend.auth.dto;
-import lombok.Data;
-
-
-
-@Data
 public class LogoutDeviceRequest {
   
- private Long sessionId;
+  private Long sessionId;
+
+  public LogoutDeviceRequest() {}
+
+  public LogoutDeviceRequest(Long sessionId) {
+    this.sessionId = sessionId;
+  }
+
+  public Long getSessionId() {
+    return sessionId;
+  }
+
+  public void setSessionId(Long sessionId) {
+    this.sessionId = sessionId;
+  }
 }

@@ -1,13 +1,9 @@
 package com.example.devify_backend.auth.dto;
 
-import lombok.AllArgsConstructor;
-import lombok.Data;
-
-@Data
-@AllArgsConstructor
-public class LoginResponse {
-
-  private String accessToken;
-
-  private String refreshToken;
+public record LoginResponse(
+    String accessToken,
+    String refreshToken
+) {
+    public String getAccessToken() { return accessToken; }
+    public String getRefreshToken() { return refreshToken; }
 }

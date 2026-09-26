@@ -31,7 +31,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
       HttpServletResponse response,
       FilterChain filterChain) throws ServletException, IOException {
 
-    String authHeader = request.getHeader(SecurityConstants.AUTHORIZATION_HEADER);
+    String authHeader = request.getHeader(org.springframework.http.HttpHeaders.AUTHORIZATION);
 
     if (authHeader == null || !authHeader.startsWith(SecurityConstants.BEARER_PREFIX)) {
       filterChain.doFilter(request, response);

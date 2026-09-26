@@ -1,11 +1,5 @@
 package com.example.devify_backend.auth.dto;
 
-import lombok.AllArgsConstructor;
-import lombok.Data;
-
-@Data
-@AllArgsConstructor
-public class LogoutResponse {
-
-  private String message;
+public record LogoutResponse(String message) {
+  public String getMessage() { return message; }
 }
