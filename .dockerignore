@@ -1,0 +1,44 @@
+# ==============================================================================
+# 🛑 Docker Ignore — Devify Workspace Root
+# Prevents secrets, build artifacts, git history and docs from entering the build context
+# ==============================================================================
+
+# Version control
+.git/
+.gitignore
+
+# Secrets and environment configs
+.env
+.env.*
+!.env.example
+application-local.properties
+
+# Build artifacts and caches
+**/target/
+**/build/
+*.jar
+*.war
+*.class
+
+# Documentation & Tool artifacts (not needed for binary build)
+docs/
+review/
+*.md
+
+# IDE configurations
+.idea/
+.vscode/
+**/.idea/
+**/.vscode/
+*.iml
+*.ipr
+*.iws
+
+# Logs
+*.log
+logs/
+**/logs/
+
+# Scratch & Tool caches
+graphify-out/
+.agents/
