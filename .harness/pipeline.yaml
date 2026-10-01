@@ -1,0 +1,96 @@
+pipeline:
+  name: Devify CI CD Pipeline
+  identifier: Devify_CI_CD_Pipeline
+  projectIdentifier: default_project
+  orgIdentifier: default
+  tags: {}
+  stages:
+    - stage:
+        name: Build and Test
+        identifier: build_and_test
+        type: CI
+        spec:
+          cloneCodebase: true
+          platform:
+            os: Linux
+            arch: Amd64
+          runtime:
+            type: Cloud
+          execution:
+            steps:
+              - step:
+                  type: Run
+                  name: Run All Tests
+                  identifier: run_tests
+                  spec:
+                    connectorRef: account.harnessImage
+                    image: maven:3.9.9-eclipse-temurin-17-alpine
+                    shell: Sh
+                    command: |
+                      echo "==> Building and testing devify-auth-starter..."
+                      mvn -f main/backend/devify-auth-starter/pom.xml clean test
+
+                      echo "==> Installing starter to local m2 cache..."
+                      mvn -f main/backend/devify-auth-starter/pom.xml install -DskipTests
+
+                      echo "==> Testing consumer devify-backend..."
+                      mvn -f main/backend/devify-backend/pom.xml clean test
+
+    - stage:
+        name: Publish to Maven Central
+        identifier: publish_to_maven_central
+        type: CI
+        when:
+          pipelineStatus: Success
+          condition: <+pipeline.triggerType> == "MANUAL" || <+trigger.type> == "TAG"
+        spec:
+          cloneCodebase: true
+          platform:
+            os: Linux
+            arch: Amd64
+          runtime:
+            type: Cloud
+          execution:
+            steps:
+              - step:
+                  type: Run
+                  name: Sign and Publish to Sonatype Central
+                  identifier: sign_and_publish
+                  spec:
+                    connectorRef: account.harnessImage
+                    image: maven:3.9.9-eclipse-temurin-17-alpine
+                    shell: Sh
+                    envVariables:
+                      MAVEN_CENTRAL_USERNAME: <+secrets.getValue("SONATYPE_USERNAME")>
+                      MAVEN_CENTRAL_PASSWORD: <+secrets.getValue("SONATYPE_PASSWORD")>
+                      GPG_KEY: <+secrets.getValue("MAVEN_GPG_PRIVATE_KEY")>
+                      GPG_PASSPHRASE: <+secrets.getValue("MAVEN_GPG_PASSPHRASE")>
+                    command: |
+                      set -e
+                      apk add --no-cache gnupg
+
+                      echo "==> Configuring Maven settings with Sonatype Central Portal token..."
+                      mkdir -p ~/.m2
+                      cat <<EOF > ~/.m2/settings.xml
+                      <settings>
+                        <servers>
+                          <server>
+                            <id>central</id>
+                            <username>${MAVEN_CENTRAL_USERNAME}</username>
+                            <password>${MAVEN_CENTRAL_PASSWORD}</password>
+                          </server>
+                        </servers>
+                      </settings>
+                      EOF
+
+                      echo "==> Importing GPG private key..."
+                      echo "${GPG_KEY}" | gpg --batch --import --pinentry-mode loopback
+
+                      echo "==> Building, signing, and deploying devify-auth-starter to Central Portal..."
+                      mvn -f main/backend/devify-auth-starter/pom.xml clean deploy \
+                        -P release \
+                        -DskipTests \
+                        -Dgpg.passphrase="${GPG_PASSPHRASE}" \
+                        --no-transfer-progress
+
+                      echo "==> Successfully published to Sonatype Central!"
