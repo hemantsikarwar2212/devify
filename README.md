@@ -19,9 +19,9 @@ Add the starter dependency to your consumer Spring Boot application's `pom.xml`:
 
 ```xml
 <dependency>
-    <groupId>com.example</groupId>
+    <groupId>io.github.hemantsikarwar2212</groupId>
     <artifactId>devify-auth-starter</artifactId>
-    <version>0.0.1-SNAPSHOT</version>
+    <version>1.0.0</version>
 </dependency>
 ```
 

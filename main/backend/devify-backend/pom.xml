@@ -21,9 +21,9 @@
 	<dependencies>
 		<!-- Devify Authentication Reusable Starter -->
 		<dependency>
-			<groupId>com.example</groupId>
+			<groupId>io.github.hemantsikarwar2212</groupId>
 			<artifactId>devify-auth-starter</artifactId>
-			<version>0.0.1-SNAPSHOT</version>
+			<version>1.0.0</version>
 		</dependency>
 
 		<!-- In-memory H2 fallback & production PostgreSQL driver -->

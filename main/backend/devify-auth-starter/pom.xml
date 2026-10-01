@@ -8,11 +8,35 @@
 		<version>3.4.2</version>
 		<relativePath/> <!-- lookup parent from repository -->
 	</parent>
-	<groupId>com.example</groupId>
+	<groupId>io.github.hemantsikarwar2212</groupId>
 	<artifactId>devify-auth-starter</artifactId>
-	<version>0.0.1-SNAPSHOT</version>
-	<name>devify-auth-starter</name>
-	<description>Reusable Spring Boot Authentication Starter</description>
+	<version>1.0.0</version>
+	<name>Devify Auth Starter</name>
+	<description>Zero-dependency, production-grade reusable authentication and security starter for Spring Boot 3 applications</description>
+	<url>https://github.com/hemantsikarwar2212/devify</url>
+
+	<licenses>
+		<license>
+			<name>Apache License, Version 2.0</name>
+			<url>https://www.apache.org/licenses/LICENSE-2.0.txt</url>
+			<distribution>repo</distribution>
+		</license>
+	</licenses>
+
+	<developers>
+		<developer>
+			<id>hemantsikarwar2212</id>
+			<name>Hemant Sikarwar</name>
+			<email>hemant.sikarwar7300@gmail.com</email>
+			<url>https://github.com/hemantsikarwar2212</url>
+		</developer>
+	</developers>
+
+	<scm>
+		<connection>scm:git:git://github.com/hemantsikarwar2212/devify.git</connection>
+		<developerConnection>scm:git:ssh://github.com:hemantsikarwar2212/devify.git</developerConnection>
+		<url>https://github.com/hemantsikarwar2212/devify</url>
+	</scm>
 
 	<properties>
 		<java.version>17</java.version>
@@ -105,7 +129,77 @@
 					</annotationProcessorPaths>
 				</configuration>
 			</plugin>
+
+			<!-- Source JAR plugin required for Maven Central -->
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-source-plugin</artifactId>
+				<executions>
+					<execution>
+						<id>attach-sources</id>
+						<goals>
+							<goal>jar-no-fork</goal>
+						</goals>
+					</execution>
+				</executions>
+			</plugin>
+
+			<!-- Javadoc JAR plugin required for Maven Central -->
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-javadoc-plugin</artifactId>
+				<configuration>
+					<doclint>none</doclint>
+				</configuration>
+				<executions>
+					<execution>
+						<id>attach-javadocs</id>
+						<goals>
+							<goal>jar</goal>
+						</goals>
+					</execution>
+				</executions>
+			</plugin>
 		</plugins>
 	</build>
+
+	<profiles>
+		<!-- Active only during release/deployment to Central -->
+		<profile>
+			<id>release</id>
+			<build>
+				<plugins>
+					<!-- GPG Signing Plugin -->
+					<plugin>
+						<groupId>org.apache.maven.plugins</groupId>
+						<artifactId>maven-gpg-plugin</artifactId>
+						<version>3.2.7</version>
+						<executions>
+							<execution>
+								<id>sign-artifacts</id>
+								<phase>verify</phase>
+								<goals>
+									<goal>sign</goal>
+								</goals>
+							</execution>
+						</executions>
+					</plugin>
+
+					<!-- Modern Sonatype Central Publishing Plugin -->
+					<plugin>
+						<groupId>org.sonatype.central</groupId>
+						<artifactId>central-publishing-maven-plugin</artifactId>
+						<version>0.6.0</version>
+						<extensions>true</extensions>
+						<configuration>
+							<publishingServerId>central</publishingServerId>
+							<autoPublish>true</autoPublish>
+							<waitUntil>published</waitUntil>
+						</configuration>
+					</plugin>
+				</plugins>
+			</build>
+		</profile>
+	</profiles>
 
 </project>
