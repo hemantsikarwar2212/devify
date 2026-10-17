@@ -12,7 +12,7 @@
 	<artifactId>devify-auth-starter</artifactId>
 	<version>1.0.0</version>
 	<name>Devify Auth Starter</name>
-	<description>Zero-dependency, production-grade reusable authentication and security starter for Spring Boot 3 applications</description>
+	<description>Production-grade reusable authentication and security starter for Spring Boot 3 applications</description>
 	<url>https://github.com/hemantsikarwar2212/devify</url>
 
 	<licenses>
@@ -36,10 +36,12 @@
 		<connection>scm:git:git://github.com/hemantsikarwar2212/devify.git</connection>
 		<developerConnection>scm:git:ssh://github.com:hemantsikarwar2212/devify.git</developerConnection>
 		<url>https://github.com/hemantsikarwar2212/devify</url>
+		<tag>HEAD</tag>
 	</scm>
 
 	<properties>
 		<java.version>17</java.version>
+		<jjwt.version>0.11.5</jjwt.version>
 	</properties>
 
 	<dependencies>
@@ -71,18 +73,18 @@
 		<dependency>
 			<groupId>io.jsonwebtoken</groupId>
 			<artifactId>jjwt-api</artifactId>
-			<version>0.11.5</version>
+			<version>${jjwt.version}</version>
 		</dependency>
 		<dependency>
 			<groupId>io.jsonwebtoken</groupId>
 			<artifactId>jjwt-impl</artifactId>
-			<version>0.11.5</version>
+			<version>${jjwt.version}</version>
 			<scope>runtime</scope>
 		</dependency>
 		<dependency>
 			<groupId>io.jsonwebtoken</groupId>
 			<artifactId>jjwt-jackson</artifactId>
-			<version>0.11.5</version>
+			<version>${jjwt.version}</version>
 			<scope>runtime</scope>
 		</dependency>
 
@@ -125,6 +127,11 @@
 							<groupId>org.projectlombok</groupId>
 							<artifactId>lombok</artifactId>
 							<version>${lombok.version}</version>
+						</path>
+						<path>
+							<groupId>org.springframework.boot</groupId>
+							<artifactId>spring-boot-configuration-processor</artifactId>
+							<version>${project.parent.version}</version>
 						</path>
 					</annotationProcessorPaths>
 				</configuration>
@@ -174,6 +181,12 @@
 						<groupId>org.apache.maven.plugins</groupId>
 						<artifactId>maven-gpg-plugin</artifactId>
 						<version>3.2.7</version>
+						<configuration>
+							<gpgArguments>
+								<arg>--pinentry-mode</arg>
+								<arg>loopback</arg>
+							</gpgArguments>
+						</configuration>
 						<executions>
 							<execution>
 								<id>sign-artifacts</id>
